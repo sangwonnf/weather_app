@@ -31,6 +31,15 @@ dependencies:
   flutter:
     sdk: flutter
 
+#  #isar
+#  isar: ^3.1.0+1
+#  isar_flutter_libs: ^3.1.0+1
+#  isar_generator: ^3.1.0
+
+  #state management
+  bloc_concurrency: ^0.2.5
+  flutter_bloc: ^8.1.6
+
   dio: ^5.7.0
   retrofit: ^4.4.2
   go_router: ^14.6.2
@@ -40,11 +49,14 @@ dependencies:
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
   build_runner: ^2.4.13
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  mockito: ^5.4.4
   flutter_lints: ^5.0.0
   freezed: ^2.5.2
   json_serializable: ^6.7.0
@@ -61,6 +73,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

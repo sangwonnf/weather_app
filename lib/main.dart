@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:weather_app/presentation/pages/home/home_page.dart';
 
 void main() async {
-  runApp(const MyApp());
+  runApp(
+    const MyApp(),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -16,8 +19,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: Container()
+      home: HomePage(),
     );
   }
 }
-
