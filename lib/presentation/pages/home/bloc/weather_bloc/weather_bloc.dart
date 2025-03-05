@@ -4,6 +4,9 @@ import 'package:weather_app/common/utils/logger.dart';
 import 'package:weather_app/domain/usecase/home.usecase.dart';
 import 'package:weather_app/domain/usecase/weather/get_weather.usecase.dart';
 
+import '../../../../../common/utils/constants.dart';
+import '../../../../../common/utils/error.response.dart';
+import '../../../../../domain/model/common/result.dart';
 import '../../../../../domain/model/weather_module/weather_result/weather_result.model.dart';
 
 part 'weather_bloc.freezed.dart';
@@ -25,13 +28,27 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     FetchWeather event,
     Emitter emit,
   ) async {
+    emit(state.copyWith(status: Status.loading));
+
     String lat = event.lat;
     String long = event.long;
 
-    final response = await _homeUsecase.execute(
-      usecase: GetWeatherUsecase(lat, long),
-    );
+    Result<WeatherResult> response = await _homeUsecase.execute(usecase: GetWeatherUsecase(lat, long));
+    CustomLogger.logger.i(response);
 
-    CustomLogger.logger.d(response);
+    response.when(
+      success: (data) {
+        emit(state.copyWith(
+          status: Status.success,
+          weatherResult: data,
+        ));
+      },
+      failure: (ErrorResponse error) {
+        emit(state.copyWith(
+          status: Status.error,
+        ));
+      },
+    );
+   /// 에러 부분 재정의 및 구현해야됨
   }
 }

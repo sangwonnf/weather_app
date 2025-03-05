@@ -26,6 +26,7 @@ class WeatherResult with _$WeatherResult {
     required int id,
     required String name,
     required int cod,
+    required String message,
   }) = _Weather;
 
   factory WeatherResult.fromJson(Map<String, dynamic> json) =>

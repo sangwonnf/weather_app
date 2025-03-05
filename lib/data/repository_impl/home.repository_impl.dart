@@ -10,7 +10,7 @@ class HomeRespositoryImpl implements HomeRepository {
 
   @override
   Future<WeatherResult> fetchWeather(String lat, String long) async {
-   final response = await _homeApi.fetchWeather('36.4323', '127.3873', 'c2671da24ff1716aaa0f267de927fca9');
+   final response = await _homeApi.fetchWeather(lat, long, 'c2671da24ff1716aaa0f267de927fca9');
    return response.toModel();
   }
 }

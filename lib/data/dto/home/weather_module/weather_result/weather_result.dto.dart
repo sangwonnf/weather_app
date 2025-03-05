@@ -28,6 +28,7 @@ class WeatherResultDto with _$WeatherResultDto {
     @Default(-1) int id,
     @Default('') String name,
     @Default(-1) int cod,
+    @Default('') String message,
   }) = _WeatherDto;
 
   factory WeatherResultDto.fromJson(Map<String, dynamic> json) =>

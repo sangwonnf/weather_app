@@ -30,6 +30,7 @@ extension WeatherResultEx on WeatherResultDto {
       id: id,
       name: name,
       cod: cod,
+      message: message,
     );
   }
 }
