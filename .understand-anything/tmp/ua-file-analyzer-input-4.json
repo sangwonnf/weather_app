@@ -1,0 +1,8 @@
+{
+  "projectRoot": "/Users/parksang-won/StudioProjects/sangwon/weather_app",
+  "batchFiles": [
+    {"path": "lib/main.dart", "language": "dart", "sizeLines": 59, "fileCategory": "code"},
+    {"path": "test/widget_test.dart", "language": "dart", "sizeLines": 21, "fileCategory": "code"}
+  ],
+  "batchImportData": {}
+}

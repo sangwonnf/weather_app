@@ -1,0 +1,147 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/main.dart",
+      "type": "file",
+      "name": "main.dart",
+      "filePath": "lib/main.dart",
+      "summary": "Flutter 앱의 메인 진입점으로, SharedPreferences·파일 로깅·Isar 데이터베이스를 순차적으로 초기화한 뒤 Riverpod ProviderScope로 앱을 실행합니다. 루트 위젯 WeatherApp이 앱 테마와 GoRouter 라우팅을 구성합니다.",
+      "tags": ["entry-point", "riverpod", "초기화", "라우팅", "테마"],
+      "complexity": "simple",
+      "languageNotes": "async main에서 서비스 초기화를 await로 직렬화한 뒤 runApp을 호출하는 전형적인 Flutter 부트스트랩 패턴입니다. ProviderScope가 위젯 트리 최상단에서 Riverpod 상태 컨테이너를 제공합니다."
+    },
+    {
+      "id": "function:lib/main.dart:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "lib/main.dart",
+      "lineRange": [12, 30],
+      "summary": "WidgetsFlutterBinding 초기화 후 StorageUtils, LoggerUtils, DatabaseService(Isar)를 순서대로 초기화하고, 시작 로그를 남긴 뒤 ProviderScope로 감싼 WeatherApp을 실행하는 비동기 진입 함수입니다.",
+      "tags": ["entry-point", "초기화", "async", "bootstrap"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/main.dart:WeatherApp",
+      "type": "class",
+      "name": "WeatherApp",
+      "filePath": "lib/main.dart",
+      "lineRange": [34, 59],
+      "summary": "MaterialApp.router 기반의 루트 StatelessWidget으로, 앱 이름·라이트/다크 테마·시스템 테마 모드·GoRouter 라우터 설정(AppRouterRiverpod.router)을 앱 전체에 적용합니다.",
+      "tags": ["component", "루트-위젯", "테마", "라우팅"],
+      "complexity": "simple",
+      "languageNotes": "MaterialApp.router와 routerConfig를 사용해 go_router 기반 선언적 라우팅을 적용하며, themeMode: ThemeMode.system으로 시스템 다크 모드를 자동으로 따라갑니다."
+    },
+    {
+      "id": "function:lib/main.dart:build",
+      "type": "function",
+      "name": "build",
+      "filePath": "lib/main.dart",
+      "lineRange": [38, 58],
+      "summary": "WeatherApp의 build 메서드로, AppStrings.appName·AppTheme의 라이트/다크 테마·AppRouterRiverpod.router를 주입한 MaterialApp.router를 생성합니다.",
+      "tags": ["component", "테마", "라우팅"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:test/widget_test.dart",
+      "type": "file",
+      "name": "widget_test.dart",
+      "filePath": "test/widget_test.dart",
+      "summary": "WeatherApp 위젯을 렌더링한 뒤 MaterialApp이 정상적으로 로드되는지 확인하는 기본 스모크 위젯 테스트입니다.",
+      "tags": ["test", "widget-test", "smoke-test"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:WeatherApp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:WeatherApp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/constants/app_strings.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/theme/app_theme.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/router/app_router_riverpod.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/database/database_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/logger_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/storage_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:test/widget_test.dart",
+      "target": "file:lib/main.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:test/widget_test.dart",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

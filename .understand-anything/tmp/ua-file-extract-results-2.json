@@ -1,0 +1,5132 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": ".metadata",
+      "language": "unknown",
+      "fileCategory": "code",
+      "totalLines": 45,
+      "nonEmptyLines": 40,
+      "metrics": {}
+    },
+    {
+      "path": ".understand-anything/.understandignore",
+      "language": "unknown",
+      "fileCategory": "code",
+      "totalLines": 70,
+      "nonEmptyLines": 63,
+      "metrics": {}
+    },
+    {
+      "path": ".understand-anything/config.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "sections": [
+        {
+          "heading": "outputLanguage",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "assets/data/weather_data.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 105,
+      "nonEmptyLines": 105,
+      "sections": [
+        {
+          "heading": "current_weather",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "forecast",
+          "level": 1,
+          "line": 17
+        },
+        {
+          "heading": "locations",
+          "level": 1,
+          "line": 69
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "assets/fonts/Pretendard-Bold.otf",
+      "language": "otf",
+      "fileCategory": "code",
+      "totalLines": 45708,
+      "nonEmptyLines": 45547,
+      "metrics": {}
+    },
+    {
+      "path": "assets/fonts/Pretendard-Medium.otf",
+      "language": "otf",
+      "fileCategory": "code",
+      "totalLines": 46818,
+      "nonEmptyLines": 46626,
+      "metrics": {}
+    },
+    {
+      "path": "assets/fonts/Pretendard-Regular.otf",
+      "language": "otf",
+      "fileCategory": "code",
+      "totalLines": 51539,
+      "nonEmptyLines": 51334,
+      "metrics": {}
+    },
+    {
+      "path": "assets/fonts/Pretendard-SemiBold.otf",
+      "language": "otf",
+      "fileCategory": "code",
+      "totalLines": 46548,
+      "nonEmptyLines": 46382,
+      "metrics": {}
+    },
+    {
+      "path": "assets/images/.gitkeep",
+      "language": "unknown",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 0,
+      "metrics": {}
+    },
+    {
+      "path": "lib/core/constants/app_colors.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 115,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "AppColors._",
+          "startLine": 10,
+          "endLine": 10,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppColors",
+          "startLine": 9,
+          "endLine": 115,
+          "methods": [
+            "AppColors._"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppColors._",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "AppColors",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/constants/app_sizes.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 88,
+      "nonEmptyLines": 74,
+      "functions": [
+        {
+          "name": "AppSizes._",
+          "startLine": 5,
+          "endLine": 5,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppSizes",
+          "startLine": 4,
+          "endLine": 88,
+          "methods": [
+            "AppSizes._"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppSizes._",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "AppSizes",
+          "line": 4,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/constants/app_strings.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 90,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "AppStrings._",
+          "startLine": 2,
+          "endLine": 2,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppStrings",
+          "startLine": 1,
+          "endLine": 90,
+          "methods": [
+            "AppStrings._"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppStrings._",
+          "line": 2,
+          "isDefault": false
+        },
+        {
+          "name": "AppStrings",
+          "line": 1,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/database/database_service.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 21,
+      "functions": [
+        {
+          "name": "instance",
+          "startLine": 8,
+          "endLine": 8,
+          "params": []
+        },
+        {
+          "name": "close",
+          "startLine": 20,
+          "endLine": 20,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabaseService",
+          "startLine": 5,
+          "endLine": 26,
+          "methods": [
+            "instance",
+            "close"
+          ],
+          "properties": [
+            "_isar"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "instance",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "close",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "DatabaseService",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "instance",
+          "callee": "getApplicationDocumentsDirectory",
+          "lineNumber": 11
+        },
+        {
+          "caller": "instance",
+          "callee": "open",
+          "lineNumber": 12
+        },
+        {
+          "caller": "close",
+          "callee": "close",
+          "lineNumber": 22
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/errors/exceptions.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 70,
+      "nonEmptyLines": 50,
+      "functions": [
+        {
+          "name": "toString",
+          "startLine": 11,
+          "endLine": 11,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 20,
+          "endLine": 20,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 29,
+          "endLine": 29,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 38,
+          "endLine": 38,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 47,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 60,
+          "endLine": 60,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 69,
+          "endLine": 69,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "ServerException",
+          "startLine": 1,
+          "endLine": 12,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message",
+            "statusCode"
+          ]
+        },
+        {
+          "name": "CacheException",
+          "startLine": 14,
+          "endLine": 21,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message"
+          ]
+        },
+        {
+          "name": "NetworkException",
+          "startLine": 23,
+          "endLine": 30,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message"
+          ]
+        },
+        {
+          "name": "LocationException",
+          "startLine": 32,
+          "endLine": 39,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message"
+          ]
+        },
+        {
+          "name": "PermissionException",
+          "startLine": 41,
+          "endLine": 48,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message"
+          ]
+        },
+        {
+          "name": "ValidationException",
+          "startLine": 50,
+          "endLine": 61,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message",
+            "errors"
+          ]
+        },
+        {
+          "name": "UnknownException",
+          "startLine": 63,
+          "endLine": 70,
+          "methods": [
+            "toString"
+          ],
+          "properties": [
+            "message"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "toString",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "ServerException",
+          "line": 1,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "CacheException",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "NetworkException",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "LocationException",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "PermissionException",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "ValidationException",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 69,
+          "isDefault": false
+        },
+        {
+          "name": "UnknownException",
+          "line": 63,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 14,
+        "functionCount": 7,
+        "classCount": 7
+      }
+    },
+    {
+      "path": "lib/core/errors/failures.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 40,
+      "functions": [
+        {
+          "name": "props",
+          "startLine": 9,
+          "endLine": 9,
+          "params": []
+        },
+        {
+          "name": "props",
+          "startLine": 21,
+          "endLine": 21,
+          "params": []
+        },
+        {
+          "name": "props",
+          "startLine": 49,
+          "endLine": 49,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "Failure",
+          "startLine": 3,
+          "endLine": 10,
+          "methods": [
+            "props"
+          ],
+          "properties": [
+            "message"
+          ]
+        },
+        {
+          "name": "ServerFailure",
+          "startLine": 12,
+          "endLine": 22,
+          "methods": [
+            "props"
+          ],
+          "properties": [
+            "statusCode"
+          ]
+        },
+        {
+          "name": "CacheFailure",
+          "startLine": 24,
+          "endLine": 26,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "NetworkFailure",
+          "startLine": 28,
+          "endLine": 30,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "LocationFailure",
+          "startLine": 32,
+          "endLine": 34,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "PermissionFailure",
+          "startLine": 36,
+          "endLine": 38,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "ValidationFailure",
+          "startLine": 40,
+          "endLine": 50,
+          "methods": [
+            "props"
+          ],
+          "properties": [
+            "errors"
+          ]
+        },
+        {
+          "name": "UnknownFailure",
+          "startLine": 52,
+          "endLine": 54,
+          "methods": [],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "props",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "Failure",
+          "line": 3,
+          "isDefault": false
+        },
+        {
+          "name": "props",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "ServerFailure",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "CacheFailure",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "NetworkFailure",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "LocationFailure",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "PermissionFailure",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "props",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "ValidationFailure",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "UnknownFailure",
+          "line": 52,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 11,
+        "functionCount": 3,
+        "classCount": 8
+      }
+    },
+    {
+      "path": "lib/core/router/app_router_riverpod.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 73,
+      "nonEmptyLines": 69,
+      "classes": [
+        {
+          "name": "AppRouterRiverpod",
+          "startLine": 14,
+          "endLine": 73,
+          "methods": [],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppRouterRiverpod",
+          "line": 14,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/theme/app_text_styles.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 207,
+      "nonEmptyLines": 180,
+      "functions": [
+        {
+          "name": "AppTextStyles._",
+          "startLine": 11,
+          "endLine": 11,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppTextStyles",
+          "startLine": 10,
+          "endLine": 207,
+          "methods": [
+            "AppTextStyles._"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppTextStyles._",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "AppTextStyles",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/theme/app_theme.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 266,
+      "nonEmptyLines": 242,
+      "functions": [
+        {
+          "name": "AppTheme._",
+          "startLine": 11,
+          "endLine": 11,
+          "params": []
+        },
+        {
+          "name": "lightTheme",
+          "startLine": 13,
+          "endLine": 13,
+          "params": []
+        },
+        {
+          "name": "darkTheme",
+          "startLine": 245,
+          "endLine": 245,
+          "params": []
+        },
+        {
+          "name": "_buildTextTheme",
+          "startLine": 247,
+          "endLine": 247,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppTheme",
+          "startLine": 10,
+          "endLine": 266,
+          "methods": [
+            "AppTheme._",
+            "lightTheme",
+            "darkTheme",
+            "_buildTextTheme"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppTheme._",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "lightTheme",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "darkTheme",
+          "line": 245,
+          "isDefault": false
+        },
+        {
+          "name": "AppTheme",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "lightTheme",
+          "callee": "_buildTextTheme",
+          "lineNumber": 14
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ThemeData",
+          "lineNumber": 16
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ColorScheme",
+          "lineNumber": 23
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "AppBarTheme",
+          "lineNumber": 41
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "IconThemeData",
+          "lineNumber": 50
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "CardThemeData",
+          "lineNumber": 54
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 57
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 58
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ElevatedButtonThemeData",
+          "lineNumber": 65
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "styleFrom",
+          "lineNumber": 66
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "Size",
+          "lineNumber": 72
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 73
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 74
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "FilledButtonThemeData",
+          "lineNumber": 80
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "styleFrom",
+          "lineNumber": 81
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "Size",
+          "lineNumber": 86
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 87
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 88
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlinedButtonThemeData",
+          "lineNumber": 94
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "styleFrom",
+          "lineNumber": 95
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "Size",
+          "lineNumber": 98
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 100
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 101
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 103
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "TextButtonThemeData",
+          "lineNumber": 107
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "styleFrom",
+          "lineNumber": 108
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "Size",
+          "lineNumber": 110
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 111
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 112
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 114
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "InputDecorationTheme",
+          "lineNumber": 119
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlineInputBorder",
+          "lineNumber": 122
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 123
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlineInputBorder",
+          "lineNumber": 126
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 127
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlineInputBorder",
+          "lineNumber": 130
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 131
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "BorderSide",
+          "lineNumber": 132
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlineInputBorder",
+          "lineNumber": 134
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 135
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "BorderSide",
+          "lineNumber": 136
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "OutlineInputBorder",
+          "lineNumber": 138
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 139
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "BorderSide",
+          "lineNumber": 140
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "EdgeInsets",
+          "lineNumber": 142
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 147
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 148
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "IconThemeData",
+          "lineNumber": 154
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "BottomNavigationBarThemeData",
+          "lineNumber": 160
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "DividerThemeData",
+          "lineNumber": 169
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "BottomSheetThemeData",
+          "lineNumber": 176
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 180
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "vertical",
+          "lineNumber": 181
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 181
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "DialogThemeData",
+          "lineNumber": 186
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 190
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 191
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 194
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "SnackBarThemeData",
+          "lineNumber": 198
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 200
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 203
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 204
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "FloatingActionButtonThemeData",
+          "lineNumber": 210
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "copyWith",
+          "lineNumber": 215
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 216
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 217
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ChipThemeData",
+          "lineNumber": 221
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "EdgeInsets",
+          "lineNumber": 225
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "RoundedRectangleBorder",
+          "lineNumber": 229
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "circular",
+          "lineNumber": 230
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ListTileThemeData",
+          "lineNumber": 234
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "symmetric",
+          "lineNumber": 235
+        },
+        {
+          "caller": "lightTheme",
+          "callee": "ProgressIndicatorThemeData",
+          "lineNumber": 239
+        },
+        {
+          "caller": "_buildTextTheme",
+          "callee": "TextTheme",
+          "lineNumber": 248
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/core/utils/logger_utils.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 746,
+      "nonEmptyLines": 645,
+      "functions": [
+        {
+          "name": "LoggerUtils._",
+          "startLine": 15,
+          "endLine": 15,
+          "params": []
+        },
+        {
+          "name": "init",
+          "startLine": 28,
+          "endLine": 32,
+          "params": [
+            "logLevel",
+            "enableFileLogging",
+            "enableConsoleLogging"
+          ]
+        },
+        {
+          "name": "setLogLevel",
+          "startLine": 46,
+          "endLine": 46,
+          "params": [
+            "level"
+          ]
+        },
+        {
+          "name": "setFileLogging",
+          "startLine": 52,
+          "endLine": 52,
+          "params": [
+            "enabled"
+          ]
+        },
+        {
+          "name": "setConsoleLogging",
+          "startLine": 58,
+          "endLine": 58,
+          "params": [
+            "enabled"
+          ]
+        },
+        {
+          "name": "debug",
+          "startLine": 64,
+          "endLine": 70,
+          "params": [
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "info",
+          "startLine": 75,
+          "endLine": 81,
+          "params": [
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "warning",
+          "startLine": 86,
+          "endLine": 92,
+          "params": [
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "error",
+          "startLine": 97,
+          "endLine": 103,
+          "params": [
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "fatal",
+          "startLine": 108,
+          "endLine": 114,
+          "params": [
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "network",
+          "startLine": 119,
+          "endLine": 128,
+          "params": [
+            "method",
+            "url",
+            "statusCode",
+            "duration",
+            "headers",
+            "requestBody",
+            "responseBody",
+            "error"
+          ]
+        },
+        {
+          "name": "performance",
+          "startLine": 149,
+          "endLine": 153,
+          "params": [
+            "operation",
+            "duration",
+            "data"
+          ]
+        },
+        {
+          "name": "userAction",
+          "startLine": 169,
+          "endLine": 173,
+          "params": [
+            "action",
+            "screen",
+            "data"
+          ]
+        },
+        {
+          "name": "lifecycle",
+          "startLine": 189,
+          "endLine": 189,
+          "params": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "name": "database",
+          "startLine": 199,
+          "endLine": 205,
+          "params": [
+            "operation",
+            "table",
+            "query",
+            "duration",
+            "error"
+          ]
+        },
+        {
+          "name": "cache",
+          "startLine": 223,
+          "endLine": 229,
+          "params": [
+            "operation",
+            "key",
+            "hit",
+            "duration",
+            "error"
+          ]
+        },
+        {
+          "name": "memory",
+          "startLine": 247,
+          "endLine": 247,
+          "params": [
+            "context",
+            "data"
+          ]
+        },
+        {
+          "name": "security",
+          "startLine": 262,
+          "endLine": 268,
+          "params": [
+            "event",
+            "userId",
+            "action",
+            "success",
+            "error"
+          ]
+        },
+        {
+          "name": "_log",
+          "startLine": 284,
+          "endLine": 291,
+          "params": [
+            "level",
+            "message",
+            "tag",
+            "error",
+            "stackTrace",
+            "data"
+          ]
+        },
+        {
+          "name": "_logToConsole",
+          "startLine": 330,
+          "endLine": 330,
+          "params": [
+            "level",
+            "message"
+          ]
+        },
+        {
+          "name": "_logToFile",
+          "startLine": 351,
+          "endLine": 351,
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "name": "_writeLogToFile",
+          "startLine": 362,
+          "endLine": 362,
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "name": "_rotateLogsIfNeeded",
+          "startLine": 380,
+          "endLine": 380,
+          "params": []
+        },
+        {
+          "name": "_rotateLogFiles",
+          "startLine": 398,
+          "endLine": 398,
+          "params": []
+        },
+        {
+          "name": "_getCallerInfo",
+          "startLine": 429,
+          "endLine": 429,
+          "params": []
+        },
+        {
+          "name": "_formatData",
+          "startLine": 449,
+          "endLine": 449,
+          "params": [
+            "data"
+          ]
+        },
+        {
+          "name": "readLogFile",
+          "startLine": 471,
+          "endLine": 471,
+          "params": []
+        },
+        {
+          "name": "getLogFiles",
+          "startLine": 481,
+          "endLine": 481,
+          "params": []
+        },
+        {
+          "name": "getLogFileSize",
+          "startLine": 506,
+          "endLine": 506,
+          "params": []
+        },
+        {
+          "name": "clearLogs",
+          "startLine": 523,
+          "endLine": 523,
+          "params": []
+        },
+        {
+          "name": "exportLogs",
+          "startLine": 540,
+          "endLine": 540,
+          "params": []
+        },
+        {
+          "name": "measurePerformance",
+          "startLine": 569,
+          "endLine": 574,
+          "params": [
+            "operation",
+            "function",
+            "tag",
+            "data"
+          ]
+        },
+        {
+          "name": "measurePerformanceSync",
+          "startLine": 608,
+          "endLine": 613,
+          "params": [
+            "operation",
+            "function",
+            "tag",
+            "data"
+          ]
+        },
+        {
+          "name": "getLogStats",
+          "startLine": 647,
+          "endLine": 647,
+          "params": []
+        },
+        {
+          "name": "LogStats.empty",
+          "startLine": 716,
+          "endLine": 716,
+          "params": []
+        },
+        {
+          "name": "totalCount",
+          "startLine": 728,
+          "endLine": 728,
+          "params": []
+        },
+        {
+          "name": "warningAndErrorCount",
+          "startLine": 729,
+          "endLine": 729,
+          "params": []
+        },
+        {
+          "name": "errorRate",
+          "startLine": 731,
+          "endLine": 731,
+          "params": []
+        },
+        {
+          "name": "toString",
+          "startLine": 734,
+          "endLine": 734,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "LoggerUtils",
+          "startLine": 14,
+          "endLine": 685,
+          "methods": [
+            "LoggerUtils._",
+            "init",
+            "setLogLevel",
+            "setFileLogging",
+            "setConsoleLogging",
+            "debug",
+            "info",
+            "warning",
+            "error",
+            "fatal",
+            "network",
+            "performance",
+            "userAction",
+            "lifecycle",
+            "database",
+            "cache",
+            "memory",
+            "security",
+            "_log",
+            "_logToConsole",
+            "_logToFile",
+            "_writeLogToFile",
+            "_rotateLogsIfNeeded",
+            "_rotateLogFiles",
+            "_getCallerInfo",
+            "_formatData",
+            "readLogFile",
+            "getLogFiles",
+            "getLogFileSize",
+            "clearLogs",
+            "exportLogs",
+            "measurePerformance",
+            "measurePerformanceSync",
+            "getLogStats"
+          ],
+          "properties": [
+            "_isInitialized",
+            "_logLevel",
+            "_enableFileLogging",
+            "_enableConsoleLogging"
+          ]
+        },
+        {
+          "name": "LogLevel",
+          "startLine": 688,
+          "endLine": 694,
+          "methods": [],
+          "properties": [
+            "debug",
+            "info",
+            "warning",
+            "error",
+            "fatal"
+          ]
+        },
+        {
+          "name": "LogStats",
+          "startLine": 697,
+          "endLine": 746,
+          "methods": [
+            "LogStats.empty",
+            "totalCount",
+            "warningAndErrorCount",
+            "errorRate",
+            "toString"
+          ],
+          "properties": [
+            "debugCount",
+            "infoCount",
+            "warningCount",
+            "errorCount",
+            "fatalCount",
+            "totalSize",
+            "fileCount"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "LoggerUtils._",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "init",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "setLogLevel",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "setFileLogging",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "setConsoleLogging",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "debug",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "info",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "warning",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "error",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "fatal",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "network",
+          "line": 119,
+          "isDefault": false
+        },
+        {
+          "name": "performance",
+          "line": 149,
+          "isDefault": false
+        },
+        {
+          "name": "userAction",
+          "line": 169,
+          "isDefault": false
+        },
+        {
+          "name": "lifecycle",
+          "line": 189,
+          "isDefault": false
+        },
+        {
+          "name": "database",
+          "line": 199,
+          "isDefault": false
+        },
+        {
+          "name": "cache",
+          "line": 223,
+          "isDefault": false
+        },
+        {
+          "name": "memory",
+          "line": 247,
+          "isDefault": false
+        },
+        {
+          "name": "security",
+          "line": 262,
+          "isDefault": false
+        },
+        {
+          "name": "readLogFile",
+          "line": 471,
+          "isDefault": false
+        },
+        {
+          "name": "getLogFiles",
+          "line": 481,
+          "isDefault": false
+        },
+        {
+          "name": "getLogFileSize",
+          "line": 506,
+          "isDefault": false
+        },
+        {
+          "name": "clearLogs",
+          "line": 523,
+          "isDefault": false
+        },
+        {
+          "name": "exportLogs",
+          "line": 540,
+          "isDefault": false
+        },
+        {
+          "name": "measurePerformance",
+          "line": 569,
+          "isDefault": false
+        },
+        {
+          "name": "measurePerformanceSync",
+          "line": 608,
+          "isDefault": false
+        },
+        {
+          "name": "getLogStats",
+          "line": 647,
+          "isDefault": false
+        },
+        {
+          "name": "LoggerUtils",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "LogLevel",
+          "line": 688,
+          "isDefault": false
+        },
+        {
+          "name": "LogStats.empty",
+          "line": 716,
+          "isDefault": false
+        },
+        {
+          "name": "totalCount",
+          "line": 728,
+          "isDefault": false
+        },
+        {
+          "name": "warningAndErrorCount",
+          "line": 729,
+          "isDefault": false
+        },
+        {
+          "name": "errorRate",
+          "line": 731,
+          "isDefault": false
+        },
+        {
+          "name": "toString",
+          "line": 734,
+          "isDefault": false
+        },
+        {
+          "name": "LogStats",
+          "line": 697,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "init",
+          "callee": "_rotateLogsIfNeeded",
+          "lineNumber": 39
+        },
+        {
+          "caller": "init",
+          "callee": "info",
+          "lineNumber": 42
+        },
+        {
+          "caller": "setLogLevel",
+          "callee": "info",
+          "lineNumber": 48
+        },
+        {
+          "caller": "setFileLogging",
+          "callee": "info",
+          "lineNumber": 54
+        },
+        {
+          "caller": "setConsoleLogging",
+          "callee": "info",
+          "lineNumber": 60
+        },
+        {
+          "caller": "debug",
+          "callee": "_log",
+          "lineNumber": 71
+        },
+        {
+          "caller": "info",
+          "callee": "_log",
+          "lineNumber": 82
+        },
+        {
+          "caller": "warning",
+          "callee": "_log",
+          "lineNumber": 93
+        },
+        {
+          "caller": "error",
+          "callee": "_log",
+          "lineNumber": 104
+        },
+        {
+          "caller": "fatal",
+          "callee": "_log",
+          "lineNumber": 115
+        },
+        {
+          "caller": "network",
+          "callee": "_log",
+          "lineNumber": 145
+        },
+        {
+          "caller": "performance",
+          "callee": "_log",
+          "lineNumber": 160
+        },
+        {
+          "caller": "userAction",
+          "callee": "_log",
+          "lineNumber": 180
+        },
+        {
+          "caller": "lifecycle",
+          "callee": "_log",
+          "lineNumber": 190
+        },
+        {
+          "caller": "database",
+          "callee": "_log",
+          "lineNumber": 219
+        },
+        {
+          "caller": "cache",
+          "callee": "_log",
+          "lineNumber": 243
+        },
+        {
+          "caller": "memory",
+          "callee": "_log",
+          "lineNumber": 253
+        },
+        {
+          "caller": "security",
+          "callee": "_log",
+          "lineNumber": 280
+        },
+        {
+          "caller": "_log",
+          "callee": "log",
+          "lineNumber": 293
+        },
+        {
+          "caller": "_log",
+          "callee": "format",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_log",
+          "callee": "now",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_log",
+          "callee": "_getCallerInfo",
+          "lineNumber": 302
+        },
+        {
+          "caller": "_log",
+          "callee": "toUpperCase",
+          "lineNumber": 304
+        },
+        {
+          "caller": "_log",
+          "callee": "_formatData",
+          "lineNumber": 307
+        },
+        {
+          "caller": "_log",
+          "callee": "_logToConsole",
+          "lineNumber": 320
+        },
+        {
+          "caller": "_log",
+          "callee": "_logToFile",
+          "lineNumber": 325
+        },
+        {
+          "caller": "_logToConsole",
+          "callee": "log",
+          "lineNumber": 333
+        },
+        {
+          "caller": "_logToConsole",
+          "callee": "log",
+          "lineNumber": 336
+        },
+        {
+          "caller": "_logToConsole",
+          "callee": "log",
+          "lineNumber": 339
+        },
+        {
+          "caller": "_logToConsole",
+          "callee": "log",
+          "lineNumber": 342
+        },
+        {
+          "caller": "_logToConsole",
+          "callee": "log",
+          "lineNumber": 345
+        },
+        {
+          "caller": "_logToFile",
+          "callee": "_writeLogToFile",
+          "lineNumber": 353
+        },
+        {
+          "caller": "_logToFile",
+          "callee": "log",
+          "lineNumber": 356
+        },
+        {
+          "caller": "_writeLogToFile",
+          "callee": "getFilePath",
+          "lineNumber": 364
+        },
+        {
+          "caller": "_writeLogToFile",
+          "callee": "File",
+          "lineNumber": 365
+        },
+        {
+          "caller": "_writeLogToFile",
+          "callee": "writeAsString",
+          "lineNumber": 367
+        },
+        {
+          "caller": "_writeLogToFile",
+          "callee": "_rotateLogsIfNeeded",
+          "lineNumber": 373
+        },
+        {
+          "caller": "_rotateLogsIfNeeded",
+          "callee": "getFilePath",
+          "lineNumber": 382
+        },
+        {
+          "caller": "_rotateLogsIfNeeded",
+          "callee": "File",
+          "lineNumber": 383
+        },
+        {
+          "caller": "_rotateLogsIfNeeded",
+          "callee": "exists",
+          "lineNumber": 385
+        },
+        {
+          "caller": "_rotateLogsIfNeeded",
+          "callee": "length",
+          "lineNumber": 386
+        },
+        {
+          "caller": "_rotateLogsIfNeeded",
+          "callee": "_rotateLogFiles",
+          "lineNumber": 389
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 402
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 403
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "File",
+          "lineNumber": 405
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "exists",
+          "lineNumber": 406
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "delete",
+          "lineNumber": 408
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "rename",
+          "lineNumber": 410
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 416
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 417
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "File",
+          "lineNumber": 419
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "exists",
+          "lineNumber": 420
+        },
+        {
+          "caller": "_rotateLogFiles",
+          "callee": "rename",
+          "lineNumber": 421
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "toString",
+          "lineNumber": 431
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "split",
+          "lineNumber": 431
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "contains",
+          "lineNumber": 435
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "contains",
+          "lineNumber": 436
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "trim",
+          "lineNumber": 437
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "RegExp",
+          "lineNumber": 438
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "firstMatch",
+          "lineNumber": 438
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "group",
+          "lineNumber": 440
+        },
+        {
+          "caller": "_getCallerInfo",
+          "callee": "group",
+          "lineNumber": 440
+        },
+        {
+          "caller": "_formatData",
+          "callee": "StringBuffer",
+          "lineNumber": 450
+        },
+        {
+          "caller": "_formatData",
+          "callee": "forEach",
+          "lineNumber": 452
+        },
+        {
+          "caller": "_formatData",
+          "callee": "write",
+          "lineNumber": 453
+        },
+        {
+          "caller": "_formatData",
+          "callee": "write",
+          "lineNumber": 455
+        },
+        {
+          "caller": "_formatData",
+          "callee": "substring",
+          "lineNumber": 455
+        },
+        {
+          "caller": "_formatData",
+          "callee": "write",
+          "lineNumber": 457
+        },
+        {
+          "caller": "_formatData",
+          "callee": "toString",
+          "lineNumber": 457
+        },
+        {
+          "caller": "_formatData",
+          "callee": "write",
+          "lineNumber": 459
+        },
+        {
+          "caller": "_formatData",
+          "callee": "toString",
+          "lineNumber": 462
+        },
+        {
+          "caller": "_formatData",
+          "callee": "endsWith",
+          "lineNumber": 463
+        },
+        {
+          "caller": "_formatData",
+          "callee": "substring",
+          "lineNumber": 464
+        },
+        {
+          "caller": "readLogFile",
+          "callee": "getFilePath",
+          "lineNumber": 473
+        },
+        {
+          "caller": "readLogFile",
+          "callee": "readTextFile",
+          "lineNumber": 474
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 486
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "fileExists",
+          "lineNumber": 487
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "add",
+          "lineNumber": 488
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "getFilePath",
+          "lineNumber": 493
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "fileExists",
+          "lineNumber": 494
+        },
+        {
+          "caller": "getLogFiles",
+          "callee": "add",
+          "lineNumber": 495
+        },
+        {
+          "caller": "getLogFileSize",
+          "callee": "getLogFiles",
+          "lineNumber": 508
+        },
+        {
+          "caller": "getLogFileSize",
+          "callee": "getFileSize",
+          "lineNumber": 512
+        },
+        {
+          "caller": "clearLogs",
+          "callee": "getLogFiles",
+          "lineNumber": 525
+        },
+        {
+          "caller": "clearLogs",
+          "callee": "deleteFile",
+          "lineNumber": 528
+        },
+        {
+          "caller": "clearLogs",
+          "callee": "info",
+          "lineNumber": 531
+        },
+        {
+          "caller": "clearLogs",
+          "callee": "error",
+          "lineNumber": 534
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "getLogFiles",
+          "lineNumber": 542
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "StringBuffer",
+          "lineNumber": 543
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 545
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 546
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "now",
+          "lineNumber": 546
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 547
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 548
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "readTextFile",
+          "lineNumber": 552
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 555
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 556
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "writeln",
+          "lineNumber": 557
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "toString",
+          "lineNumber": 561
+        },
+        {
+          "caller": "exportLogs",
+          "callee": "error",
+          "lineNumber": 563
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "Stopwatch",
+          "lineNumber": 575
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "function",
+          "lineNumber": 578
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "stop",
+          "lineNumber": 579
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "performance",
+          "lineNumber": 581
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "stop",
+          "lineNumber": 589
+        },
+        {
+          "caller": "measurePerformance",
+          "callee": "error",
+          "lineNumber": 591
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "Stopwatch",
+          "lineNumber": 614
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "function",
+          "lineNumber": 617
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "stop",
+          "lineNumber": 618
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "performance",
+          "lineNumber": 620
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "stop",
+          "lineNumber": 628
+        },
+        {
+          "caller": "measurePerformanceSync",
+          "callee": "error",
+          "lineNumber": 630
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "readLogFile",
+          "lineNumber": 649
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "empty",
+          "lineNumber": 651
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "split",
+          "lineNumber": 654
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "contains",
+          "lineNumber": 662
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "contains",
+          "lineNumber": 663
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "contains",
+          "lineNumber": 664
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "contains",
+          "lineNumber": 665
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "contains",
+          "lineNumber": 666
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "getLogFileSize",
+          "lineNumber": 669
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "getLogFiles",
+          "lineNumber": 670
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "LogStats",
+          "lineNumber": 672
+        },
+        {
+          "caller": "getLogStats",
+          "callee": "empty",
+          "lineNumber": 682
+        },
+        {
+          "caller": "LogStats.empty",
+          "callee": "LogStats",
+          "lineNumber": 717
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 34,
+        "functionCount": 39,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "lib/core/utils/storage_utils.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 703,
+      "nonEmptyLines": 597,
+      "functions": [
+        {
+          "name": "StorageUtils._",
+          "startLine": 14,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "init",
+          "startLine": 19,
+          "endLine": 19,
+          "params": []
+        },
+        {
+          "name": "prefs",
+          "startLine": 24,
+          "endLine": 24,
+          "params": []
+        },
+        {
+          "name": "setString",
+          "startLine": 34,
+          "endLine": 34,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getString",
+          "startLine": 40,
+          "endLine": 40,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "setInt",
+          "startLine": 45,
+          "endLine": 45,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getInt",
+          "startLine": 51,
+          "endLine": 51,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "setDouble",
+          "startLine": 56,
+          "endLine": 56,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getDouble",
+          "startLine": 62,
+          "endLine": 62,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "setBool",
+          "startLine": 67,
+          "endLine": 67,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getBool",
+          "startLine": 73,
+          "endLine": 73,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "setStringList",
+          "startLine": 78,
+          "endLine": 78,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getStringList",
+          "startLine": 84,
+          "endLine": 84,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "setJson",
+          "startLine": 89,
+          "endLine": 89,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getJson",
+          "startLine": 95,
+          "endLine": 95,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "setJsonList",
+          "startLine": 107,
+          "endLine": 107,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getJsonList",
+          "startLine": 113,
+          "endLine": 113,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "remove",
+          "startLine": 129,
+          "endLine": 129,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "clear",
+          "startLine": 135,
+          "endLine": 135,
+          "params": []
+        },
+        {
+          "name": "containsKey",
+          "startLine": 141,
+          "endLine": 141,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "getAllKeys",
+          "startLine": 146,
+          "endLine": 146,
+          "params": []
+        },
+        {
+          "name": "getKeysByPattern",
+          "startLine": 151,
+          "endLine": 151,
+          "params": [
+            "pattern"
+          ]
+        },
+        {
+          "name": "getKeysByPrefix",
+          "startLine": 157,
+          "endLine": 157,
+          "params": [
+            "prefix"
+          ]
+        },
+        {
+          "name": "removeByPrefix",
+          "startLine": 162,
+          "endLine": 162,
+          "params": [
+            "prefix"
+          ]
+        },
+        {
+          "name": "getAppDocumentsDirectory",
+          "startLine": 172,
+          "endLine": 172,
+          "params": []
+        },
+        {
+          "name": "getAppSupportDirectory",
+          "startLine": 177,
+          "endLine": 177,
+          "params": []
+        },
+        {
+          "name": "getTempDirectory",
+          "startLine": 182,
+          "endLine": 182,
+          "params": []
+        },
+        {
+          "name": "getCacheDirectory",
+          "startLine": 187,
+          "endLine": 187,
+          "params": []
+        },
+        {
+          "name": "getFilePath",
+          "startLine": 196,
+          "endLine": 196,
+          "params": [
+            "fileName",
+            "inCache"
+          ]
+        },
+        {
+          "name": "getDirectoryPath",
+          "startLine": 204,
+          "endLine": 204,
+          "params": [
+            "dirName",
+            "inCache"
+          ]
+        },
+        {
+          "name": "fileExists",
+          "startLine": 220,
+          "endLine": 220,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "directoryExists",
+          "startLine": 226,
+          "endLine": 226,
+          "params": [
+            "dirPath"
+          ]
+        },
+        {
+          "name": "readTextFile",
+          "startLine": 232,
+          "endLine": 232,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "writeTextFile",
+          "startLine": 245,
+          "endLine": 245,
+          "params": [
+            "filePath",
+            "content"
+          ]
+        },
+        {
+          "name": "readBytesFile",
+          "startLine": 256,
+          "endLine": 256,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "writeBytesFile",
+          "startLine": 269,
+          "endLine": 269,
+          "params": [
+            "filePath",
+            "bytes"
+          ]
+        },
+        {
+          "name": "readJsonFile",
+          "startLine": 280,
+          "endLine": 280,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "writeJsonFile",
+          "startLine": 292,
+          "endLine": 292,
+          "params": [
+            "filePath",
+            "data"
+          ]
+        },
+        {
+          "name": "deleteFile",
+          "startLine": 302,
+          "endLine": 302,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "deleteDirectory",
+          "startLine": 315,
+          "endLine": 315,
+          "params": [
+            "dirPath",
+            "recursive"
+          ]
+        },
+        {
+          "name": "copyFile",
+          "startLine": 328,
+          "endLine": 328,
+          "params": [
+            "sourcePath",
+            "destinationPath"
+          ]
+        },
+        {
+          "name": "moveFile",
+          "startLine": 342,
+          "endLine": 342,
+          "params": [
+            "sourcePath",
+            "destinationPath"
+          ]
+        },
+        {
+          "name": "getFileSize",
+          "startLine": 356,
+          "endLine": 356,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "getFileModifiedTime",
+          "startLine": 369,
+          "endLine": 369,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "listDirectoryContents",
+          "startLine": 383,
+          "endLine": 386,
+          "params": [
+            "dirPath",
+            "recursive"
+          ]
+        },
+        {
+          "name": "listFiles",
+          "startLine": 399,
+          "endLine": 399,
+          "params": [
+            "dirPath",
+            "recursive"
+          ]
+        },
+        {
+          "name": "listDirectories",
+          "startLine": 405,
+          "endLine": 405,
+          "params": [
+            "dirPath",
+            "recursive"
+          ]
+        },
+        {
+          "name": "filterFilesByExtension",
+          "startLine": 411,
+          "endLine": 411,
+          "params": [
+            "files",
+            "extension"
+          ]
+        },
+        {
+          "name": "calculateDirectorySize",
+          "startLine": 416,
+          "endLine": 416,
+          "params": [
+            "dirPath"
+          ]
+        },
+        {
+          "name": "setCache",
+          "startLine": 435,
+          "endLine": 439,
+          "params": [
+            "key",
+            "value",
+            "expiry"
+          ]
+        },
+        {
+          "name": "getCache",
+          "startLine": 450,
+          "endLine": 450,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "clearCache",
+          "startLine": 473,
+          "endLine": 473,
+          "params": []
+        },
+        {
+          "name": "cleanExpiredCache",
+          "startLine": 481,
+          "endLine": 481,
+          "params": []
+        },
+        {
+          "name": "getCacheSize",
+          "startLine": 501,
+          "endLine": 501,
+          "params": []
+        },
+        {
+          "name": "setSetting",
+          "startLine": 509,
+          "endLine": 509,
+          "params": [
+            "key",
+            "value"
+          ]
+        },
+        {
+          "name": "getSetting",
+          "startLine": 531,
+          "endLine": 531,
+          "params": [
+            "key",
+            "defaultValue"
+          ]
+        },
+        {
+          "name": "clearSettings",
+          "startLine": 555,
+          "endLine": 555,
+          "params": []
+        },
+        {
+          "name": "getAllSettings",
+          "startLine": 563,
+          "endLine": 563,
+          "params": []
+        },
+        {
+          "name": "exportSettings",
+          "startLine": 584,
+          "endLine": 584,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "importSettings",
+          "startLine": 590,
+          "endLine": 590,
+          "params": [
+            "filePath"
+          ]
+        },
+        {
+          "name": "calculateStorageSize",
+          "startLine": 604,
+          "endLine": 604,
+          "params": []
+        },
+        {
+          "name": "cleanupStorage",
+          "startLine": 630,
+          "endLine": 630,
+          "params": []
+        },
+        {
+          "name": "createBackup",
+          "startLine": 653,
+          "endLine": 653,
+          "params": [
+            "backupPath"
+          ]
+        },
+        {
+          "name": "restoreBackup",
+          "startLine": 677,
+          "endLine": 677,
+          "params": [
+            "backupPath"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "StorageUtils",
+          "startLine": 13,
+          "endLine": 703,
+          "methods": [
+            "StorageUtils._",
+            "init",
+            "prefs",
+            "setString",
+            "getString",
+            "setInt",
+            "getInt",
+            "setDouble",
+            "getDouble",
+            "setBool",
+            "getBool",
+            "setStringList",
+            "getStringList",
+            "setJson",
+            "getJson",
+            "setJsonList",
+            "getJsonList",
+            "remove",
+            "clear",
+            "containsKey",
+            "getAllKeys",
+            "getKeysByPattern",
+            "getKeysByPrefix",
+            "removeByPrefix",
+            "getAppDocumentsDirectory",
+            "getAppSupportDirectory",
+            "getTempDirectory",
+            "getCacheDirectory",
+            "getFilePath",
+            "getDirectoryPath",
+            "fileExists",
+            "directoryExists",
+            "readTextFile",
+            "writeTextFile",
+            "readBytesFile",
+            "writeBytesFile",
+            "readJsonFile",
+            "writeJsonFile",
+            "deleteFile",
+            "deleteDirectory",
+            "copyFile",
+            "moveFile",
+            "getFileSize",
+            "getFileModifiedTime",
+            "listDirectoryContents",
+            "listFiles",
+            "listDirectories",
+            "filterFilesByExtension",
+            "calculateDirectorySize",
+            "setCache",
+            "getCache",
+            "clearCache",
+            "cleanExpiredCache",
+            "getCacheSize",
+            "setSetting",
+            "getSetting",
+            "clearSettings",
+            "getAllSettings",
+            "exportSettings",
+            "importSettings",
+            "calculateStorageSize",
+            "cleanupStorage",
+            "createBackup",
+            "restoreBackup"
+          ],
+          "properties": [
+            "_prefs"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "StorageUtils._",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "init",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "prefs",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "setString",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "getString",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "setInt",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "getInt",
+          "line": 51,
+          "isDefault": false
+        },
+        {
+          "name": "setDouble",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "getDouble",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "setBool",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "getBool",
+          "line": 73,
+          "isDefault": false
+        },
+        {
+          "name": "setStringList",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "getStringList",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "setJson",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "getJson",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "setJsonList",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "getJsonList",
+          "line": 113,
+          "isDefault": false
+        },
+        {
+          "name": "remove",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "clear",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "containsKey",
+          "line": 141,
+          "isDefault": false
+        },
+        {
+          "name": "getAllKeys",
+          "line": 146,
+          "isDefault": false
+        },
+        {
+          "name": "getKeysByPattern",
+          "line": 151,
+          "isDefault": false
+        },
+        {
+          "name": "getKeysByPrefix",
+          "line": 157,
+          "isDefault": false
+        },
+        {
+          "name": "removeByPrefix",
+          "line": 162,
+          "isDefault": false
+        },
+        {
+          "name": "getAppDocumentsDirectory",
+          "line": 172,
+          "isDefault": false
+        },
+        {
+          "name": "getAppSupportDirectory",
+          "line": 177,
+          "isDefault": false
+        },
+        {
+          "name": "getTempDirectory",
+          "line": 182,
+          "isDefault": false
+        },
+        {
+          "name": "getCacheDirectory",
+          "line": 187,
+          "isDefault": false
+        },
+        {
+          "name": "getFilePath",
+          "line": 196,
+          "isDefault": false
+        },
+        {
+          "name": "getDirectoryPath",
+          "line": 204,
+          "isDefault": false
+        },
+        {
+          "name": "fileExists",
+          "line": 220,
+          "isDefault": false
+        },
+        {
+          "name": "directoryExists",
+          "line": 226,
+          "isDefault": false
+        },
+        {
+          "name": "readTextFile",
+          "line": 232,
+          "isDefault": false
+        },
+        {
+          "name": "writeTextFile",
+          "line": 245,
+          "isDefault": false
+        },
+        {
+          "name": "readBytesFile",
+          "line": 256,
+          "isDefault": false
+        },
+        {
+          "name": "writeBytesFile",
+          "line": 269,
+          "isDefault": false
+        },
+        {
+          "name": "readJsonFile",
+          "line": 280,
+          "isDefault": false
+        },
+        {
+          "name": "writeJsonFile",
+          "line": 292,
+          "isDefault": false
+        },
+        {
+          "name": "deleteFile",
+          "line": 302,
+          "isDefault": false
+        },
+        {
+          "name": "deleteDirectory",
+          "line": 315,
+          "isDefault": false
+        },
+        {
+          "name": "copyFile",
+          "line": 328,
+          "isDefault": false
+        },
+        {
+          "name": "moveFile",
+          "line": 342,
+          "isDefault": false
+        },
+        {
+          "name": "getFileSize",
+          "line": 356,
+          "isDefault": false
+        },
+        {
+          "name": "getFileModifiedTime",
+          "line": 369,
+          "isDefault": false
+        },
+        {
+          "name": "listDirectoryContents",
+          "line": 383,
+          "isDefault": false
+        },
+        {
+          "name": "listFiles",
+          "line": 399,
+          "isDefault": false
+        },
+        {
+          "name": "listDirectories",
+          "line": 405,
+          "isDefault": false
+        },
+        {
+          "name": "filterFilesByExtension",
+          "line": 411,
+          "isDefault": false
+        },
+        {
+          "name": "calculateDirectorySize",
+          "line": 416,
+          "isDefault": false
+        },
+        {
+          "name": "setCache",
+          "line": 435,
+          "isDefault": false
+        },
+        {
+          "name": "getCache",
+          "line": 450,
+          "isDefault": false
+        },
+        {
+          "name": "clearCache",
+          "line": 473,
+          "isDefault": false
+        },
+        {
+          "name": "cleanExpiredCache",
+          "line": 481,
+          "isDefault": false
+        },
+        {
+          "name": "getCacheSize",
+          "line": 501,
+          "isDefault": false
+        },
+        {
+          "name": "setSetting",
+          "line": 509,
+          "isDefault": false
+        },
+        {
+          "name": "getSetting",
+          "line": 531,
+          "isDefault": false
+        },
+        {
+          "name": "clearSettings",
+          "line": 555,
+          "isDefault": false
+        },
+        {
+          "name": "getAllSettings",
+          "line": 563,
+          "isDefault": false
+        },
+        {
+          "name": "exportSettings",
+          "line": 584,
+          "isDefault": false
+        },
+        {
+          "name": "importSettings",
+          "line": 590,
+          "isDefault": false
+        },
+        {
+          "name": "calculateStorageSize",
+          "line": 604,
+          "isDefault": false
+        },
+        {
+          "name": "cleanupStorage",
+          "line": 630,
+          "isDefault": false
+        },
+        {
+          "name": "createBackup",
+          "line": 653,
+          "isDefault": false
+        },
+        {
+          "name": "restoreBackup",
+          "line": 677,
+          "isDefault": false
+        },
+        {
+          "name": "StorageUtils",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "init",
+          "callee": "getInstance",
+          "lineNumber": 20
+        },
+        {
+          "caller": "prefs",
+          "callee": "StateError",
+          "lineNumber": 26
+        },
+        {
+          "caller": "setString",
+          "callee": "init",
+          "lineNumber": 35
+        },
+        {
+          "caller": "setString",
+          "callee": "setString",
+          "lineNumber": 36
+        },
+        {
+          "caller": "getString",
+          "callee": "getString",
+          "lineNumber": 41
+        },
+        {
+          "caller": "setInt",
+          "callee": "init",
+          "lineNumber": 46
+        },
+        {
+          "caller": "setInt",
+          "callee": "setInt",
+          "lineNumber": 47
+        },
+        {
+          "caller": "getInt",
+          "callee": "getInt",
+          "lineNumber": 52
+        },
+        {
+          "caller": "setDouble",
+          "callee": "init",
+          "lineNumber": 57
+        },
+        {
+          "caller": "setDouble",
+          "callee": "setDouble",
+          "lineNumber": 58
+        },
+        {
+          "caller": "getDouble",
+          "callee": "getDouble",
+          "lineNumber": 63
+        },
+        {
+          "caller": "setBool",
+          "callee": "init",
+          "lineNumber": 68
+        },
+        {
+          "caller": "setBool",
+          "callee": "setBool",
+          "lineNumber": 69
+        },
+        {
+          "caller": "getBool",
+          "callee": "getBool",
+          "lineNumber": 74
+        },
+        {
+          "caller": "setStringList",
+          "callee": "init",
+          "lineNumber": 79
+        },
+        {
+          "caller": "setStringList",
+          "callee": "setStringList",
+          "lineNumber": 80
+        },
+        {
+          "caller": "getStringList",
+          "callee": "getStringList",
+          "lineNumber": 85
+        },
+        {
+          "caller": "setJson",
+          "callee": "jsonEncode",
+          "lineNumber": 90
+        },
+        {
+          "caller": "setJson",
+          "callee": "setString",
+          "lineNumber": 91
+        },
+        {
+          "caller": "getJson",
+          "callee": "getString",
+          "lineNumber": 96
+        },
+        {
+          "caller": "getJson",
+          "callee": "jsonDecode",
+          "lineNumber": 100
+        },
+        {
+          "caller": "setJsonList",
+          "callee": "jsonEncode",
+          "lineNumber": 108
+        },
+        {
+          "caller": "setJsonList",
+          "callee": "setString",
+          "lineNumber": 109
+        },
+        {
+          "caller": "getJsonList",
+          "callee": "getString",
+          "lineNumber": 114
+        },
+        {
+          "caller": "getJsonList",
+          "callee": "jsonDecode",
+          "lineNumber": 118
+        },
+        {
+          "caller": "getJsonList",
+          "callee": "cast",
+          "lineNumber": 120
+        },
+        {
+          "caller": "remove",
+          "callee": "init",
+          "lineNumber": 130
+        },
+        {
+          "caller": "remove",
+          "callee": "remove",
+          "lineNumber": 131
+        },
+        {
+          "caller": "clear",
+          "callee": "init",
+          "lineNumber": 136
+        },
+        {
+          "caller": "clear",
+          "callee": "clear",
+          "lineNumber": 137
+        },
+        {
+          "caller": "containsKey",
+          "callee": "containsKey",
+          "lineNumber": 142
+        },
+        {
+          "caller": "getAllKeys",
+          "callee": "getKeys",
+          "lineNumber": 147
+        },
+        {
+          "caller": "getKeysByPattern",
+          "callee": "RegExp",
+          "lineNumber": 152
+        },
+        {
+          "caller": "getKeysByPattern",
+          "callee": "getAllKeys",
+          "lineNumber": 153
+        },
+        {
+          "caller": "getKeysByPattern",
+          "callee": "where",
+          "lineNumber": 153
+        },
+        {
+          "caller": "getKeysByPattern",
+          "callee": "hasMatch",
+          "lineNumber": 153
+        },
+        {
+          "caller": "getKeysByPattern",
+          "callee": "toSet",
+          "lineNumber": 153
+        },
+        {
+          "caller": "getKeysByPrefix",
+          "callee": "getAllKeys",
+          "lineNumber": 158
+        },
+        {
+          "caller": "getKeysByPrefix",
+          "callee": "where",
+          "lineNumber": 158
+        },
+        {
+          "caller": "getKeysByPrefix",
+          "callee": "startsWith",
+          "lineNumber": 158
+        },
+        {
+          "caller": "getKeysByPrefix",
+          "callee": "toSet",
+          "lineNumber": 158
+        },
+        {
+          "caller": "removeByPrefix",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 163
+        },
+        {
+          "caller": "removeByPrefix",
+          "callee": "remove",
+          "lineNumber": 165
+        },
+        {
+          "caller": "getAppDocumentsDirectory",
+          "callee": "getApplicationDocumentsDirectory",
+          "lineNumber": 173
+        },
+        {
+          "caller": "getAppSupportDirectory",
+          "callee": "getApplicationSupportDirectory",
+          "lineNumber": 178
+        },
+        {
+          "caller": "getTempDirectory",
+          "callee": "getTemporaryDirectory",
+          "lineNumber": 183
+        },
+        {
+          "caller": "getCacheDirectory",
+          "callee": "getLibraryDirectory",
+          "lineNumber": 189
+        },
+        {
+          "caller": "getCacheDirectory",
+          "callee": "getExternalCacheDirectories",
+          "lineNumber": 191
+        },
+        {
+          "caller": "getCacheDirectory",
+          "callee": "then",
+          "lineNumber": 191
+        },
+        {
+          "caller": "getFilePath",
+          "callee": "getTempDirectory",
+          "lineNumber": 198
+        },
+        {
+          "caller": "getFilePath",
+          "callee": "getAppDocumentsDirectory",
+          "lineNumber": 199
+        },
+        {
+          "caller": "getDirectoryPath",
+          "callee": "getTempDirectory",
+          "lineNumber": 206
+        },
+        {
+          "caller": "getDirectoryPath",
+          "callee": "getAppDocumentsDirectory",
+          "lineNumber": 207
+        },
+        {
+          "caller": "getDirectoryPath",
+          "callee": "Directory",
+          "lineNumber": 211
+        },
+        {
+          "caller": "getDirectoryPath",
+          "callee": "exists",
+          "lineNumber": 212
+        },
+        {
+          "caller": "getDirectoryPath",
+          "callee": "create",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fileExists",
+          "callee": "File",
+          "lineNumber": 221
+        },
+        {
+          "caller": "fileExists",
+          "callee": "exists",
+          "lineNumber": 222
+        },
+        {
+          "caller": "directoryExists",
+          "callee": "Directory",
+          "lineNumber": 227
+        },
+        {
+          "caller": "directoryExists",
+          "callee": "exists",
+          "lineNumber": 228
+        },
+        {
+          "caller": "readTextFile",
+          "callee": "File",
+          "lineNumber": 234
+        },
+        {
+          "caller": "readTextFile",
+          "callee": "exists",
+          "lineNumber": 235
+        },
+        {
+          "caller": "readTextFile",
+          "callee": "readAsString",
+          "lineNumber": 236
+        },
+        {
+          "caller": "writeTextFile",
+          "callee": "File",
+          "lineNumber": 247
+        },
+        {
+          "caller": "writeTextFile",
+          "callee": "writeAsString",
+          "lineNumber": 248
+        },
+        {
+          "caller": "readBytesFile",
+          "callee": "File",
+          "lineNumber": 258
+        },
+        {
+          "caller": "readBytesFile",
+          "callee": "exists",
+          "lineNumber": 259
+        },
+        {
+          "caller": "readBytesFile",
+          "callee": "readAsBytes",
+          "lineNumber": 260
+        },
+        {
+          "caller": "writeBytesFile",
+          "callee": "File",
+          "lineNumber": 271
+        },
+        {
+          "caller": "writeBytesFile",
+          "callee": "writeAsBytes",
+          "lineNumber": 272
+        },
+        {
+          "caller": "readJsonFile",
+          "callee": "readTextFile",
+          "lineNumber": 281
+        },
+        {
+          "caller": "readJsonFile",
+          "callee": "jsonDecode",
+          "lineNumber": 285
+        },
+        {
+          "caller": "writeJsonFile",
+          "callee": "jsonEncode",
+          "lineNumber": 294
+        },
+        {
+          "caller": "writeJsonFile",
+          "callee": "writeTextFile",
+          "lineNumber": 295
+        },
+        {
+          "caller": "deleteFile",
+          "callee": "File",
+          "lineNumber": 304
+        },
+        {
+          "caller": "deleteFile",
+          "callee": "exists",
+          "lineNumber": 305
+        },
+        {
+          "caller": "deleteFile",
+          "callee": "delete",
+          "lineNumber": 306
+        },
+        {
+          "caller": "deleteDirectory",
+          "callee": "Directory",
+          "lineNumber": 317
+        },
+        {
+          "caller": "deleteDirectory",
+          "callee": "exists",
+          "lineNumber": 318
+        },
+        {
+          "caller": "deleteDirectory",
+          "callee": "delete",
+          "lineNumber": 319
+        },
+        {
+          "caller": "copyFile",
+          "callee": "File",
+          "lineNumber": 330
+        },
+        {
+          "caller": "copyFile",
+          "callee": "exists",
+          "lineNumber": 331
+        },
+        {
+          "caller": "copyFile",
+          "callee": "copy",
+          "lineNumber": 332
+        },
+        {
+          "caller": "moveFile",
+          "callee": "File",
+          "lineNumber": 344
+        },
+        {
+          "caller": "moveFile",
+          "callee": "exists",
+          "lineNumber": 345
+        },
+        {
+          "caller": "moveFile",
+          "callee": "rename",
+          "lineNumber": 346
+        },
+        {
+          "caller": "getFileSize",
+          "callee": "File",
+          "lineNumber": 358
+        },
+        {
+          "caller": "getFileSize",
+          "callee": "exists",
+          "lineNumber": 359
+        },
+        {
+          "caller": "getFileSize",
+          "callee": "length",
+          "lineNumber": 360
+        },
+        {
+          "caller": "getFileModifiedTime",
+          "callee": "File",
+          "lineNumber": 371
+        },
+        {
+          "caller": "getFileModifiedTime",
+          "callee": "exists",
+          "lineNumber": 372
+        },
+        {
+          "caller": "getFileModifiedTime",
+          "callee": "stat",
+          "lineNumber": 373
+        },
+        {
+          "caller": "listDirectoryContents",
+          "callee": "Directory",
+          "lineNumber": 388
+        },
+        {
+          "caller": "listDirectoryContents",
+          "callee": "exists",
+          "lineNumber": 389
+        },
+        {
+          "caller": "listDirectoryContents",
+          "callee": "list",
+          "lineNumber": 390
+        },
+        {
+          "caller": "listDirectoryContents",
+          "callee": "toList",
+          "lineNumber": 390
+        },
+        {
+          "caller": "listFiles",
+          "callee": "listDirectoryContents",
+          "lineNumber": 400
+        },
+        {
+          "caller": "listFiles",
+          "callee": "whereType",
+          "lineNumber": 401
+        },
+        {
+          "caller": "listFiles",
+          "callee": "toList",
+          "lineNumber": 401
+        },
+        {
+          "caller": "listDirectories",
+          "callee": "listDirectoryContents",
+          "lineNumber": 406
+        },
+        {
+          "caller": "listDirectories",
+          "callee": "whereType",
+          "lineNumber": 407
+        },
+        {
+          "caller": "listDirectories",
+          "callee": "toList",
+          "lineNumber": 407
+        },
+        {
+          "caller": "filterFilesByExtension",
+          "callee": "where",
+          "lineNumber": 412
+        },
+        {
+          "caller": "filterFilesByExtension",
+          "callee": "toLowerCase",
+          "lineNumber": 412
+        },
+        {
+          "caller": "filterFilesByExtension",
+          "callee": "endsWith",
+          "lineNumber": 412
+        },
+        {
+          "caller": "filterFilesByExtension",
+          "callee": "toLowerCase",
+          "lineNumber": 412
+        },
+        {
+          "caller": "filterFilesByExtension",
+          "callee": "toList",
+          "lineNumber": 412
+        },
+        {
+          "caller": "calculateDirectorySize",
+          "callee": "listFiles",
+          "lineNumber": 418
+        },
+        {
+          "caller": "calculateDirectorySize",
+          "callee": "length",
+          "lineNumber": 422
+        },
+        {
+          "caller": "setCache",
+          "callee": "now",
+          "lineNumber": 442
+        },
+        {
+          "caller": "setCache",
+          "callee": "setJson",
+          "lineNumber": 446
+        },
+        {
+          "caller": "getCache",
+          "callee": "getJson",
+          "lineNumber": 451
+        },
+        {
+          "caller": "getCache",
+          "callee": "now",
+          "lineNumber": 463
+        },
+        {
+          "caller": "getCache",
+          "callee": "remove",
+          "lineNumber": 464
+        },
+        {
+          "caller": "clearCache",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 474
+        },
+        {
+          "caller": "clearCache",
+          "callee": "remove",
+          "lineNumber": 476
+        },
+        {
+          "caller": "cleanExpiredCache",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 482
+        },
+        {
+          "caller": "cleanExpiredCache",
+          "callee": "getJson",
+          "lineNumber": 485
+        },
+        {
+          "caller": "cleanExpiredCache",
+          "callee": "now",
+          "lineNumber": 493
+        },
+        {
+          "caller": "cleanExpiredCache",
+          "callee": "remove",
+          "lineNumber": 494
+        },
+        {
+          "caller": "getCacheSize",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 502
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setString",
+          "lineNumber": 513
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setInt",
+          "lineNumber": 515
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setDouble",
+          "lineNumber": 517
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setBool",
+          "lineNumber": 519
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setStringList",
+          "lineNumber": 521
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setJson",
+          "lineNumber": 523
+        },
+        {
+          "caller": "setSetting",
+          "callee": "setString",
+          "lineNumber": 526
+        },
+        {
+          "caller": "setSetting",
+          "callee": "jsonEncode",
+          "lineNumber": 526
+        },
+        {
+          "caller": "getSetting",
+          "callee": "getString",
+          "lineNumber": 535
+        },
+        {
+          "caller": "getSetting",
+          "callee": "getInt",
+          "lineNumber": 537
+        },
+        {
+          "caller": "getSetting",
+          "callee": "getDouble",
+          "lineNumber": 539
+        },
+        {
+          "caller": "getSetting",
+          "callee": "getBool",
+          "lineNumber": 541
+        },
+        {
+          "caller": "getSetting",
+          "callee": "getString",
+          "lineNumber": 543
+        },
+        {
+          "caller": "getSetting",
+          "callee": "jsonDecode",
+          "lineNumber": 547
+        },
+        {
+          "caller": "clearSettings",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 556
+        },
+        {
+          "caller": "clearSettings",
+          "callee": "remove",
+          "lineNumber": 558
+        },
+        {
+          "caller": "getAllSettings",
+          "callee": "getKeysByPrefix",
+          "lineNumber": 565
+        },
+        {
+          "caller": "getAllSettings",
+          "callee": "substring",
+          "lineNumber": 568
+        },
+        {
+          "caller": "getAllSettings",
+          "callee": "getString",
+          "lineNumber": 569
+        },
+        {
+          "caller": "getAllSettings",
+          "callee": "jsonDecode",
+          "lineNumber": 573
+        },
+        {
+          "caller": "exportSettings",
+          "callee": "getAllSettings",
+          "lineNumber": 585
+        },
+        {
+          "caller": "exportSettings",
+          "callee": "writeJsonFile",
+          "lineNumber": 586
+        },
+        {
+          "caller": "importSettings",
+          "callee": "readJsonFile",
+          "lineNumber": 591
+        },
+        {
+          "caller": "importSettings",
+          "callee": "setSetting",
+          "lineNumber": 595
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "getAllKeys",
+          "lineNumber": 608
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "getString",
+          "lineNumber": 610
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "getAppDocumentsDirectory",
+          "lineNumber": 617
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "calculateDirectorySize",
+          "lineNumber": 618
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "getCacheDirectory",
+          "lineNumber": 621
+        },
+        {
+          "caller": "calculateStorageSize",
+          "callee": "calculateDirectorySize",
+          "lineNumber": 623
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "cleanExpiredCache",
+          "lineNumber": 631
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "getTempDirectory",
+          "lineNumber": 634
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "listFiles",
+          "lineNumber": 635
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "stat",
+          "lineNumber": 639
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "then",
+          "lineNumber": 639
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "now",
+          "lineNumber": 640
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "difference",
+          "lineNumber": 640
+        },
+        {
+          "caller": "cleanupStorage",
+          "callee": "delete",
+          "lineNumber": 644
+        },
+        {
+          "caller": "createBackup",
+          "callee": "getAllKeys",
+          "lineNumber": 658
+        },
+        {
+          "caller": "createBackup",
+          "callee": "startsWith",
+          "lineNumber": 659
+        },
+        {
+          "caller": "createBackup",
+          "callee": "startsWith",
+          "lineNumber": 659
+        },
+        {
+          "caller": "createBackup",
+          "callee": "getString",
+          "lineNumber": 660
+        },
+        {
+          "caller": "createBackup",
+          "callee": "getAllSettings",
+          "lineNumber": 665
+        },
+        {
+          "caller": "createBackup",
+          "callee": "now",
+          "lineNumber": 667
+        },
+        {
+          "caller": "createBackup",
+          "callee": "toIso8601String",
+          "lineNumber": 667
+        },
+        {
+          "caller": "createBackup",
+          "callee": "writeJsonFile",
+          "lineNumber": 670
+        },
+        {
+          "caller": "restoreBackup",
+          "callee": "readJsonFile",
+          "lineNumber": 678
+        },
+        {
+          "caller": "restoreBackup",
+          "callee": "setSetting",
+          "lineNumber": 686
+        },
+        {
+          "caller": "restoreBackup",
+          "callee": "setString",
+          "lineNumber": 694
+        },
+        {
+          "caller": "restoreBackup",
+          "callee": "toString",
+          "lineNumber": 694
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 65,
+        "functionCount": 64,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 56,
+      "nonEmptyLines": 48,
+      "functions": [
+        {
+          "name": "getFavorites",
+          "startLine": 5,
+          "endLine": 5,
+          "params": []
+        },
+        {
+          "name": "addFavorite",
+          "startLine": 6,
+          "endLine": 6,
+          "params": [
+            "favorite"
+          ]
+        },
+        {
+          "name": "removeFavorite",
+          "startLine": 7,
+          "endLine": 7,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "startLine": 8,
+          "endLine": 8,
+          "params": [
+            "favorite"
+          ]
+        },
+        {
+          "name": "isFavorite",
+          "startLine": 9,
+          "endLine": 9,
+          "params": [
+            "name"
+          ]
+        },
+        {
+          "name": "FavoritesLocalDataSourceImpl",
+          "startLine": 15,
+          "endLine": 15,
+          "params": [
+            "isar"
+          ]
+        },
+        {
+          "name": "getFavorites",
+          "startLine": 18,
+          "endLine": 18,
+          "params": []
+        },
+        {
+          "name": "addFavorite",
+          "startLine": 26,
+          "endLine": 26,
+          "params": [
+            "favorite"
+          ]
+        },
+        {
+          "name": "removeFavorite",
+          "startLine": 34,
+          "endLine": 34,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "startLine": 41,
+          "endLine": 41,
+          "params": [
+            "favorite"
+          ]
+        },
+        {
+          "name": "isFavorite",
+          "startLine": 49,
+          "endLine": 49,
+          "params": [
+            "name"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "FavoritesLocalDataSource",
+          "startLine": 4,
+          "endLine": 10,
+          "methods": [
+            "getFavorites",
+            "addFavorite",
+            "removeFavorite",
+            "updateFavoriteWeather",
+            "isFavorite"
+          ],
+          "properties": []
+        },
+        {
+          "name": "FavoritesLocalDataSourceImpl",
+          "startLine": 12,
+          "endLine": 56,
+          "methods": [
+            "FavoritesLocalDataSourceImpl",
+            "getFavorites",
+            "addFavorite",
+            "removeFavorite",
+            "updateFavoriteWeather",
+            "isFavorite"
+          ],
+          "properties": [
+            "isar"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getFavorites",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "addFavorite",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "removeFavorite",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "isFavorite",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "FavoritesLocalDataSource",
+          "line": 4,
+          "isDefault": false
+        },
+        {
+          "name": "FavoritesLocalDataSourceImpl",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "getFavorites",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "addFavorite",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "removeFavorite",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "isFavorite",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "FavoritesLocalDataSourceImpl",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getFavorites",
+          "callee": "where",
+          "lineNumber": 20
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "sortByCreatedAtDesc",
+          "lineNumber": 21
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "findAll",
+          "lineNumber": 22
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "writeTxn",
+          "lineNumber": 27
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "put",
+          "lineNumber": 28
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "writeTxn",
+          "lineNumber": 35
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "delete",
+          "lineNumber": 36
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "writeTxn",
+          "lineNumber": 42
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "put",
+          "lineNumber": 43
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "where",
+          "lineNumber": 51
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "nameEqualTo",
+          "lineNumber": 52
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "findFirst",
+          "lineNumber": 53
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 13,
+        "functionCount": 11,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 53,
+      "nonEmptyLines": 44,
+      "functions": [
+        {
+          "name": "FavoriteLocationModel",
+          "startLine": 23,
+          "endLine": 23,
+          "params": []
+        },
+        {
+          "name": "FavoriteLocationModel.create",
+          "startLine": 25,
+          "endLine": 34,
+          "params": [
+            "name",
+            "country",
+            "latitude",
+            "longitude",
+            "temperature",
+            "condition",
+            "description"
+          ]
+        },
+        {
+          "name": "updateWeather",
+          "startLine": 37,
+          "endLine": 41,
+          "params": [
+            "temperature",
+            "condition",
+            "description"
+          ]
+        },
+        {
+          "name": "isWeatherFresh",
+          "startLine": 49,
+          "endLine": 49,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "FavoriteLocationModel",
+          "startLine": 6,
+          "endLine": 53,
+          "methods": [
+            "FavoriteLocationModel",
+            "FavoriteLocationModel.create",
+            "updateWeather",
+            "isWeatherFresh"
+          ],
+          "properties": [
+            "id",
+            "name",
+            "country",
+            "latitude",
+            "longitude",
+            "createdAt",
+            "temperature",
+            "condition",
+            "description",
+            "lastWeatherUpdate"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "FavoriteLocationModel",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "FavoriteLocationModel.create",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "updateWeather",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "isWeatherFresh",
+          "line": 49,
+          "isDefault": false
+        },
+        {
+          "name": "FavoriteLocationModel",
+          "line": 6,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "updateWeather",
+          "callee": "now",
+          "lineNumber": 45
+        },
+        {
+          "caller": "isWeatherFresh",
+          "callee": "now",
+          "lineNumber": 51
+        },
+        {
+          "caller": "isWeatherFresh",
+          "callee": "difference",
+          "lineNumber": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 4,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 103,
+      "nonEmptyLines": 93,
+      "functions": [
+        {
+          "name": "FavoritesRepositoryImpl",
+          "startLine": 11,
+          "endLine": 11,
+          "params": [
+            "localDataSource"
+          ]
+        },
+        {
+          "name": "getFavorites",
+          "startLine": 14,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "addFavorite",
+          "startLine": 25,
+          "endLine": 30,
+          "params": [
+            "name",
+            "country",
+            "latitude",
+            "longitude"
+          ]
+        },
+        {
+          "name": "removeFavorite",
+          "startLine": 46,
+          "endLine": 46,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "startLine": 56,
+          "endLine": 61,
+          "params": [
+            "id",
+            "temperature",
+            "condition",
+            "description"
+          ]
+        },
+        {
+          "name": "isFavorite",
+          "startLine": 80,
+          "endLine": 80,
+          "params": [
+            "name"
+          ]
+        },
+        {
+          "name": "_modelToEntity",
+          "startLine": 89,
+          "endLine": 89,
+          "params": [
+            "model"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "FavoritesRepositoryImpl",
+          "startLine": 8,
+          "endLine": 103,
+          "methods": [
+            "FavoritesRepositoryImpl",
+            "getFavorites",
+            "addFavorite",
+            "removeFavorite",
+            "updateFavoriteWeather",
+            "isFavorite",
+            "_modelToEntity"
+          ],
+          "properties": [
+            "localDataSource"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "FavoritesRepositoryImpl",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "getFavorites",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "addFavorite",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "removeFavorite",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "isFavorite",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "FavoritesRepositoryImpl",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "getFavorites",
+          "callee": "getFavorites",
+          "lineNumber": 16
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "map",
+          "lineNumber": 17
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "_modelToEntity",
+          "lineNumber": 17
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "toList",
+          "lineNumber": 17
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "Right",
+          "lineNumber": 18
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "Left",
+          "lineNumber": 20
+        },
+        {
+          "caller": "getFavorites",
+          "callee": "CacheFailure",
+          "lineNumber": 20
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "create",
+          "lineNumber": 32
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "addFavorite",
+          "lineNumber": 38
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "Right",
+          "lineNumber": 39
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "_modelToEntity",
+          "lineNumber": 39
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "Left",
+          "lineNumber": 41
+        },
+        {
+          "caller": "addFavorite",
+          "callee": "CacheFailure",
+          "lineNumber": 41
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "removeFavorite",
+          "lineNumber": 48
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "Right",
+          "lineNumber": 49
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "Left",
+          "lineNumber": 51
+        },
+        {
+          "caller": "removeFavorite",
+          "callee": "CacheFailure",
+          "lineNumber": 51
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "getFavorites",
+          "lineNumber": 63
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "firstWhere",
+          "lineNumber": 64
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "updateWeather",
+          "lineNumber": 66
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "updateFavoriteWeather",
+          "lineNumber": 72
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "Right",
+          "lineNumber": 73
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "_modelToEntity",
+          "lineNumber": 73
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "Left",
+          "lineNumber": 75
+        },
+        {
+          "caller": "updateFavoriteWeather",
+          "callee": "CacheFailure",
+          "lineNumber": 75
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "isFavorite",
+          "lineNumber": 82
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "Right",
+          "lineNumber": 83
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "Left",
+          "lineNumber": 85
+        },
+        {
+          "caller": "isFavorite",
+          "callee": "CacheFailure",
+          "lineNumber": 85
+        },
+        {
+          "caller": "_modelToEntity",
+          "callee": "FavoriteLocation",
+          "lineNumber": 90
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 7,
+        "functionCount": 7,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 76,
+      "nonEmptyLines": 69,
+      "functions": [
+        {
+          "name": "hasWeatherData",
+          "startLine": 28,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "isWeatherFresh",
+          "startLine": 30,
+          "endLine": 30,
+          "params": []
+        },
+        {
+          "name": "displayName",
+          "startLine": 35,
+          "endLine": 35,
+          "params": []
+        },
+        {
+          "name": "copyWith",
+          "startLine": 37,
+          "endLine": 48,
+          "params": [
+            "id",
+            "name",
+            "country",
+            "latitude",
+            "longitude",
+            "createdAt",
+            "temperature",
+            "condition",
+            "description",
+            "lastWeatherUpdate"
+          ]
+        },
+        {
+          "name": "props",
+          "startLine": 64,
+          "endLine": 64,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "FavoriteLocation",
+          "startLine": 3,
+          "endLine": 76,
+          "methods": [
+            "hasWeatherData",
+            "isWeatherFresh",
+            "displayName",
+            "copyWith",
+            "props"
+          ],
+          "properties": [
+            "id",
+            "name",
+            "country",
+            "latitude",
+            "longitude",
+            "createdAt",
+            "temperature",
+            "condition",
+            "description",
+            "lastWeatherUpdate"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "hasWeatherData",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "isWeatherFresh",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "displayName",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "copyWith",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "props",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "FavoriteLocation",
+          "line": 3,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "isWeatherFresh",
+          "callee": "now",
+          "lineNumber": 32
+        },
+        {
+          "caller": "isWeatherFresh",
+          "callee": "difference",
+          "lineNumber": 32
+        },
+        {
+          "caller": "copyWith",
+          "callee": "FavoriteLocation",
+          "lineNumber": 49
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 5,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 20,
+      "functions": [
+        {
+          "name": "getFavorites",
+          "startLine": 6,
+          "endLine": 6,
+          "params": []
+        },
+        {
+          "name": "addFavorite",
+          "startLine": 7,
+          "endLine": 12,
+          "params": [
+            "name",
+            "country",
+            "latitude",
+            "longitude"
+          ]
+        },
+        {
+          "name": "removeFavorite",
+          "startLine": 13,
+          "endLine": 13,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "startLine": 14,
+          "endLine": 19,
+          "params": [
+            "id",
+            "temperature",
+            "condition",
+            "description"
+          ]
+        },
+        {
+          "name": "isFavorite",
+          "startLine": 20,
+          "endLine": 20,
+          "params": [
+            "name"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "FavoritesRepository",
+          "startLine": 5,
+          "endLine": 21,
+          "methods": [
+            "getFavorites",
+            "addFavorite",
+            "removeFavorite",
+            "updateFavoriteWeather",
+            "isFavorite"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "getFavorites",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "addFavorite",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "removeFavorite",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "updateFavoriteWeather",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "isFavorite",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "FavoritesRepository",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 6,
+        "functionCount": 5,
+        "classCount": 1
+      }
+    }
+  ]
+}

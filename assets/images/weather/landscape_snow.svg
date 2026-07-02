@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
+  <!-- 눈 장면: 둥근 눈더미 언덕 + 집. fill 색은 colorFilter(srcIn)로 대체 -->
+  <!-- far rounded drifts -->
+  <path d="M0 642 Q98 600 196 632 Q294 600 390 638 L390 720 L0 720 Z" fill="#0E1320" fill-opacity="0.24"/>
+  <!-- mid rounded drift -->
+  <path d="M0 690 Q120 652 250 684 Q330 700 390 678 L390 760 L0 760 Z" fill="#0E1320" fill-opacity="0.46"/>
+  <!-- foreground snow ground -->
+  <path d="M0 720 Q150 704 280 718 Q340 724 390 712 L390 844 L0 844 Z" fill="#0E1320" fill-opacity="0.92"/>
+  <!-- house with snow cap omitted (cap conveyed by sky + falling snow) -->
+  <g fill="#0E1320">
+    <rect x="222" y="664" width="80" height="48"/>
+    <path d="M215 664 L262 633 L309 664 Z"/>
+  </g>
+  <!-- small pine -->
+  <g fill="#0E1320" fill-opacity="0.9">
+    <path d="M120 706 L138 706 L129 676 Z"/>
+    <path d="M123 690 L135 690 L129 668 Z"/>
+    <rect x="127" y="704" width="4" height="10"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
+  <!-- 비 장면: 낮고 평탄한 지형 + 두 채의 집. fill 색은 colorFilter(srcIn)로 대체 -->
+  <!-- far flat ridge -->
+  <path d="M0 632 L130 620 L260 628 L390 618 L390 710 L0 710 Z" fill="#0E1320" fill-opacity="0.24"/>
+  <!-- mid band -->
+  <path d="M0 666 L140 656 L270 664 L390 656 L390 744 L0 744 Z" fill="#0E1320" fill-opacity="0.46"/>
+  <!-- ground -->
+  <rect x="0" y="700" width="390" height="144" fill="#0E1320" fill-opacity="0.92"/>
+  <!-- reflective puddle line -->
+  <rect x="0" y="700" width="390" height="3" fill="#0E1320" fill-opacity="0.4"/>
+  <!-- left house -->
+  <g fill="#0E1320" fill-opacity="0.88">
+    <rect x="62" y="664" width="64" height="40"/>
+    <path d="M56 664 L94 636 L132 664 Z"/>
+  </g>
+  <!-- right house -->
+  <g fill="#0E1320">
+    <rect x="250" y="658" width="76" height="46"/>
+    <path d="M244 658 L288 630 L332 658 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,161 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 2,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "lib/main.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 46,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 12,
+          "endLine": 12,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 38,
+          "endLine": 38,
+          "params": [
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "WeatherApp",
+          "startLine": 34,
+          "endLine": 59,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "main",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "WeatherApp",
+          "line": 34,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "ensureInitialized",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "init",
+          "lineNumber": 17
+        },
+        {
+          "caller": "main",
+          "callee": "init",
+          "lineNumber": 20
+        },
+        {
+          "caller": "main",
+          "callee": "info",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "runApp",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "ProviderScope",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "WeatherApp",
+          "lineNumber": 29
+        },
+        {
+          "caller": "build",
+          "callee": "router",
+          "lineNumber": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "test/widget_test.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 21,
+      "nonEmptyLines": 17,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 13,
+          "endLine": 13,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "main",
+          "line": 13,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "testWidgets",
+          "lineNumber": 14
+        },
+        {
+          "caller": "main",
+          "callee": "pumpWidget",
+          "lineNumber": 16
+        },
+        {
+          "caller": "main",
+          "callee": "WeatherApp",
+          "lineNumber": 16
+        },
+        {
+          "caller": "main",
+          "callee": "expect",
+          "lineNumber": 19
+        },
+        {
+          "caller": "main",
+          "callee": "byType",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

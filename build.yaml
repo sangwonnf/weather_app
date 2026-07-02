@@ -1,0 +1,19 @@
+# 🏗️ Build Configuration for Code Generation
+
+targets:
+  $default:
+    builders:
+      riverpod_generator:
+        options:
+          line_length: 80
+      
+      json_serializable:
+        options:
+          create_factory: true
+          create_to_json: true
+          include_if_null: false
+          field_rename: none
+      
+      isar_generator:
+        options:
+          schema_version: 1

@@ -1,0 +1,31 @@
+{
+  "projectRoot": "/Users/parksang-won/StudioProjects/sangwon/weather_app",
+  "batchFiles": [
+    {"path": "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart", "language": "dart", "sizeLines": 413, "fileCategory": "code"},
+    {"path": "lib/features/favorites/presentation/providers/favorites_providers.dart", "language": "dart", "sizeLines": 368, "fileCategory": "code"},
+    {"path": "lib/features/favorites/presentation/widgets/add_location_dialog.dart", "language": "dart", "sizeLines": 203, "fileCategory": "code"},
+    {"path": "lib/features/favorites/presentation/widgets/favorite_item_card.dart", "language": "dart", "sizeLines": 143, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/datasources/weather_local_datasource.dart", "language": "dart", "sizeLines": 85, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/models/weather_forecast_model.dart", "language": "dart", "sizeLines": 52, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/models/weather_model.dart", "language": "dart", "sizeLines": 108, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/repositories/weather_repository_impl.dart", "language": "dart", "sizeLines": 168, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/services/korea_weather_service.dart", "language": "dart", "sizeLines": 471, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/services/location_service.dart", "language": "dart", "sizeLines": 166, "fileCategory": "code"},
+    {"path": "lib/features/weather/data/services/real_weather_service.dart", "language": "dart", "sizeLines": 322, "fileCategory": "code"},
+    {"path": "lib/features/weather/domain/entities/weather_forecast.dart", "language": "dart", "sizeLines": 56, "fileCategory": "code"},
+    {"path": "lib/features/weather/domain/entities/weather.dart", "language": "dart", "sizeLines": 139, "fileCategory": "code"},
+    {"path": "lib/features/weather/domain/repositories/weather_repository.dart", "language": "dart", "sizeLines": 13, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/background/scene_foreground.dart", "language": "dart", "sizeLines": 80, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/background/scene_palette.dart", "language": "dart", "sizeLines": 156, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/background/weather_background.dart", "language": "dart", "sizeLines": 99, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/background/weather_effect_overlay.dart", "language": "dart", "sizeLines": 275, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/background/weather_scene.dart", "language": "dart", "sizeLines": 102, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/pages/weather_page_new.dart", "language": "dart", "sizeLines": 350, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/providers/weather_providers.dart", "language": "dart", "sizeLines": 409, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/widgets/forecast_card.dart", "language": "dart", "sizeLines": 106, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/widgets/glass_card.dart", "language": "dart", "sizeLines": 48, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/widgets/weather_details_card.dart", "language": "dart", "sizeLines": 194, "fileCategory": "code"},
+    {"path": "lib/features/weather/presentation/widgets/weather_icon.dart", "language": "dart", "sizeLines": 89, "fileCategory": "code"}
+  ],
+  "batchImportData": {}
+}

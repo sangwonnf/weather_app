@@ -5,10 +5,27 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
+
+# Local environment and secret files
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+*.local
+local.properties
+key.properties
+**/key.properties
+**/*.keystore
+**/*.jks
+**/google-services.json
+**/GoogleService-Info.plist
 
 # IntelliJ related
 *.iml
@@ -27,8 +44,10 @@ migrate_working_dir/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
+pubspec_overrides.yaml
 /build/
 
 # Symbolication related

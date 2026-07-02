@@ -1,0 +1,890 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 61,
+  "totalBatches": 4,
+  "exportsByPath": {
+    ".metadata": [],
+    ".understand-anything/.understandignore": [],
+    "assets/fonts/Pretendard-Bold.otf": [],
+    "assets/fonts/Pretendard-Medium.otf": [],
+    "assets/fonts/Pretendard-Regular.otf": [],
+    "assets/fonts/Pretendard-SemiBold.otf": [],
+    "assets/images/.gitkeep": [],
+    "lib/core/constants/app_colors.dart": [
+      "AppColors._",
+      "AppColors"
+    ],
+    "lib/core/constants/app_sizes.dart": [
+      "AppSizes._",
+      "AppSizes"
+    ],
+    "lib/core/constants/app_strings.dart": [
+      "AppStrings._",
+      "AppStrings"
+    ],
+    "lib/core/database/database_service.dart": [
+      "instance",
+      "close",
+      "DatabaseService"
+    ],
+    "lib/core/errors/exceptions.dart": [
+      "toString",
+      "ServerException",
+      "toString",
+      "CacheException",
+      "toString",
+      "NetworkException",
+      "toString",
+      "LocationException",
+      "toString",
+      "PermissionException",
+      "toString",
+      "ValidationException",
+      "toString",
+      "UnknownException"
+    ],
+    "lib/core/errors/failures.dart": [
+      "props",
+      "Failure",
+      "props",
+      "ServerFailure",
+      "CacheFailure",
+      "NetworkFailure",
+      "LocationFailure",
+      "PermissionFailure",
+      "props",
+      "ValidationFailure",
+      "UnknownFailure"
+    ],
+    "lib/core/router/app_router_riverpod.dart": [
+      "AppRouterRiverpod"
+    ],
+    "lib/core/theme/app_text_styles.dart": [
+      "AppTextStyles._",
+      "AppTextStyles"
+    ],
+    "lib/core/theme/app_theme.dart": [
+      "AppTheme._",
+      "lightTheme",
+      "darkTheme",
+      "AppTheme"
+    ],
+    "lib/core/utils/logger_utils.dart": [
+      "LoggerUtils._",
+      "init",
+      "setLogLevel",
+      "setFileLogging",
+      "setConsoleLogging",
+      "debug",
+      "info",
+      "warning",
+      "error",
+      "fatal",
+      "network",
+      "performance",
+      "userAction",
+      "lifecycle",
+      "database",
+      "cache",
+      "memory",
+      "security",
+      "readLogFile",
+      "getLogFiles",
+      "getLogFileSize",
+      "clearLogs",
+      "exportLogs",
+      "measurePerformance",
+      "measurePerformanceSync",
+      "getLogStats",
+      "LoggerUtils",
+      "LogLevel",
+      "LogStats.empty",
+      "totalCount",
+      "warningAndErrorCount",
+      "errorRate",
+      "toString",
+      "LogStats"
+    ],
+    "lib/core/utils/storage_utils.dart": [
+      "StorageUtils._",
+      "init",
+      "prefs",
+      "setString",
+      "getString",
+      "setInt",
+      "getInt",
+      "setDouble",
+      "getDouble",
+      "setBool",
+      "getBool",
+      "setStringList",
+      "getStringList",
+      "setJson",
+      "getJson",
+      "setJsonList",
+      "getJsonList",
+      "remove",
+      "clear",
+      "containsKey",
+      "getAllKeys",
+      "getKeysByPattern",
+      "getKeysByPrefix",
+      "removeByPrefix",
+      "getAppDocumentsDirectory",
+      "getAppSupportDirectory",
+      "getTempDirectory",
+      "getCacheDirectory",
+      "getFilePath",
+      "getDirectoryPath",
+      "fileExists",
+      "directoryExists",
+      "readTextFile",
+      "writeTextFile",
+      "readBytesFile",
+      "writeBytesFile",
+      "readJsonFile",
+      "writeJsonFile",
+      "deleteFile",
+      "deleteDirectory",
+      "copyFile",
+      "moveFile",
+      "getFileSize",
+      "getFileModifiedTime",
+      "listDirectoryContents",
+      "listFiles",
+      "listDirectories",
+      "filterFilesByExtension",
+      "calculateDirectorySize",
+      "setCache",
+      "getCache",
+      "clearCache",
+      "cleanExpiredCache",
+      "getCacheSize",
+      "setSetting",
+      "getSetting",
+      "clearSettings",
+      "getAllSettings",
+      "exportSettings",
+      "importSettings",
+      "calculateStorageSize",
+      "cleanupStorage",
+      "createBackup",
+      "restoreBackup",
+      "StorageUtils"
+    ],
+    "lib/features/favorites/data/datasources/favorites_local_data_source.dart": [
+      "getFavorites",
+      "addFavorite",
+      "removeFavorite",
+      "updateFavoriteWeather",
+      "isFavorite",
+      "FavoritesLocalDataSource",
+      "FavoritesLocalDataSourceImpl",
+      "getFavorites",
+      "addFavorite",
+      "removeFavorite",
+      "updateFavoriteWeather",
+      "isFavorite",
+      "FavoritesLocalDataSourceImpl"
+    ],
+    "lib/features/favorites/data/models/favorite_location_model.dart": [
+      "FavoriteLocationModel",
+      "FavoriteLocationModel.create",
+      "updateWeather",
+      "isWeatherFresh",
+      "FavoriteLocationModel"
+    ],
+    "lib/features/favorites/data/repositories/favorites_repository_impl.dart": [
+      "FavoritesRepositoryImpl",
+      "getFavorites",
+      "addFavorite",
+      "removeFavorite",
+      "updateFavoriteWeather",
+      "isFavorite",
+      "FavoritesRepositoryImpl"
+    ],
+    "lib/features/favorites/domain/entities/favorite_location.dart": [
+      "hasWeatherData",
+      "isWeatherFresh",
+      "displayName",
+      "copyWith",
+      "props",
+      "FavoriteLocation"
+    ],
+    "lib/features/favorites/domain/repositories/favorites_repository.dart": [
+      "getFavorites",
+      "addFavorite",
+      "removeFavorite",
+      "updateFavoriteWeather",
+      "isFavorite",
+      "FavoritesRepository"
+    ],
+    "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart": [
+      "createState",
+      "FavoritesPageRiverpod",
+      "initState",
+      "dispose",
+      "build"
+    ],
+    "lib/features/favorites/presentation/providers/favorites_providers.dart": [
+      "favoritesRepository",
+      "build",
+      "refreshFavorites",
+      "addFavorite",
+      "removeFavorite",
+      "updateWeatherInfo",
+      "clearAllFavorites",
+      "FavoritesList",
+      "favoritesStats",
+      "build",
+      "setSearchQuery",
+      "clearSearch",
+      "FavoritesSearch",
+      "filteredFavorites",
+      "topFavorites",
+      "favoritesWithWeather",
+      "FavoritesStats",
+      "weatherCoverageRatio",
+      "weatherCoveragePercentage",
+      "isEmpty",
+      "isAtMaxCapacity",
+      "toString",
+      "FavoritesStats"
+    ],
+    "lib/features/favorites/presentation/widgets/add_location_dialog.dart": [
+      "createState",
+      "AddLocationDialog",
+      "dispose",
+      "build"
+    ],
+    "lib/features/favorites/presentation/widgets/favorite_item_card.dart": [
+      "build",
+      "FavoriteItemCard"
+    ],
+    "lib/features/weather/data/datasources/weather_local_datasource.dart": [
+      "getCurrentWeather",
+      "getWeatherForecast",
+      "getCurrentWeatherByCoordinates",
+      "getWeatherForecastByCoordinates",
+      "WeatherLocalDataSource",
+      "getCurrentWeather",
+      "getWeatherForecast",
+      "getCurrentWeatherByCoordinates",
+      "getWeatherForecastByCoordinates",
+      "WeatherLocalDataSourceImpl"
+    ],
+    "lib/features/weather/data/models/weather_forecast_model.dart": [
+      "WeatherForecastModel.fromJson",
+      "toJson",
+      "WeatherForecastModel.fromEntity",
+      "WeatherForecastModel"
+    ],
+    "lib/features/weather/data/models/weather_model.dart": [
+      "WeatherModel.fromJson",
+      "toJson",
+      "WeatherModel.fromEntity",
+      "WeatherModel"
+    ],
+    "lib/features/weather/data/repositories/weather_repository_impl.dart": [
+      "getCurrentWeather",
+      "getWeatherForecast",
+      "getCurrentWeatherByCoordinates",
+      "getWeatherForecastByCoordinates",
+      "getCurrentLocationWeather",
+      "WeatherRepositoryImpl"
+    ],
+    "lib/features/weather/data/services/korea_weather_service.dart": [
+      "getWeatherForecast",
+      "convertToGrid",
+      "getCurrentBaseTime",
+      "KoreaWeatherService"
+    ],
+    "lib/features/weather/data/services/location_service.dart": [
+      "requestLocationPermission",
+      "getCurrentPosition",
+      "getAddressFromCoordinates",
+      "getCurrentLocationInfo",
+      "LocationService"
+    ],
+    "lib/features/weather/data/services/real_weather_service.dart": [
+      "getCurrentLocationWeather",
+      "RealWeatherService"
+    ],
+    "lib/features/weather/domain/entities/weather_forecast.dart": [
+      "props",
+      "copyWith",
+      "WeatherForecast"
+    ],
+    "lib/features/weather/domain/entities/weather.dart": [
+      "props",
+      "copyWith",
+      "Weather"
+    ],
+    "lib/features/weather/domain/repositories/weather_repository.dart": [
+      "getCurrentWeather",
+      "getWeatherForecast",
+      "getCurrentWeatherByCoordinates",
+      "getWeatherForecastByCoordinates",
+      "getCurrentLocationWeather",
+      "WeatherRepository"
+    ],
+    "lib/features/weather/presentation/background/scene_foreground.dart": [
+      "heroShadows",
+      "of",
+      "SceneForeground"
+    ],
+    "lib/features/weather/presentation/background/scene_palette.dart": [
+      "ScenePalette",
+      "paletteFor"
+    ],
+    "lib/features/weather/presentation/background/weather_background.dart": [
+      "build",
+      "WeatherBackground",
+      "build"
+    ],
+    "lib/features/weather/presentation/background/weather_effect_overlay.dart": [
+      "createState",
+      "WeatherEffectOverlay",
+      "initState",
+      "didUpdateWidget",
+      "dispose",
+      "build",
+      "paint",
+      "shouldRepaint"
+    ],
+    "lib/features/weather/presentation/background/weather_scene.dart": [
+      "WeatherScene",
+      "TimeOfDayBand",
+      "silhouetteAsset",
+      "WeatherSceneAsset",
+      "resolveScene",
+      "resolveTimeOfDay"
+    ],
+    "lib/features/weather/presentation/pages/weather_page_new.dart": [
+      "createState",
+      "WeatherPageNew",
+      "initState",
+      "build",
+      "build"
+    ],
+    "lib/features/weather/presentation/providers/weather_providers.dart": [
+      "weatherLocalDataSource",
+      "weatherRepository",
+      "build",
+      "loadWeatherByLocation",
+      "loadWeatherByCoordinates",
+      "loadCurrentLocationWeather",
+      "refreshWeather",
+      "clearWeather",
+      "CurrentWeather",
+      "build",
+      "loadForecastByLocation",
+      "loadForecastByCoordinates",
+      "refreshForecast",
+      "clearForecast",
+      "WeatherForecastNotifier",
+      "build",
+      "addSearchHistory",
+      "removeSearchHistory",
+      "clearSearchHistory",
+      "WeatherSearchHistory",
+      "build",
+      "setTemperatureUnit",
+      "setWindSpeedUnit",
+      "setPressureUnit",
+      "WeatherUnitPreferences",
+      "copyWith",
+      "WeatherUnits",
+      "TemperatureUnit",
+      "WindSpeedUnit",
+      "PressureUnit"
+    ],
+    "lib/features/weather/presentation/widgets/forecast_card.dart": [
+      "build",
+      "ForecastCard"
+    ],
+    "lib/features/weather/presentation/widgets/glass_card.dart": [
+      "build",
+      "GlassCard"
+    ],
+    "lib/features/weather/presentation/widgets/weather_details_card.dart": [
+      "build",
+      "WeatherDetailsCard",
+      "build"
+    ],
+    "lib/features/weather/presentation/widgets/weather_icon.dart": [
+      "build",
+      "WeatherIcon"
+    ],
+    "lib/main.dart": [
+      "main",
+      "build",
+      "WeatherApp"
+    ],
+    "test/widget_test.dart": [
+      "main"
+    ]
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "CODE_REVIEW.md",
+          "language": "markdown",
+          "sizeLines": 182,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "KOREA_WEATHER_API_SETUP.md",
+          "language": "markdown",
+          "sizeLines": 86,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 311,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "RIVERPOD_MIGRATION_GUIDE.md",
+          "language": "markdown",
+          "sizeLines": 435,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "VWORLD_API_SETUP.md",
+          "language": "markdown",
+          "sizeLines": 85,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "analysis_options.yaml",
+          "language": "yaml",
+          "sizeLines": 28,
+          "fileCategory": "config"
+        },
+        {
+          "path": "build.yaml",
+          "language": "yaml",
+          "sizeLines": 18,
+          "fileCategory": "config"
+        },
+        {
+          "path": "devtools_options.yaml",
+          "language": "yaml",
+          "sizeLines": 3,
+          "fileCategory": "config"
+        },
+        {
+          "path": "pubspec.yaml",
+          "language": "yaml",
+          "sizeLines": 146,
+          "fileCategory": "config"
+        }
+      ],
+      "batchImportData": {
+        "CODE_REVIEW.md": [],
+        "KOREA_WEATHER_API_SETUP.md": [],
+        "README.md": [],
+        "RIVERPOD_MIGRATION_GUIDE.md": [],
+        "VWORLD_API_SETUP.md": [],
+        "analysis_options.yaml": [],
+        "build.yaml": [],
+        "devtools_options.yaml": [],
+        "pubspec.yaml": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": ".metadata",
+          "language": "unknown",
+          "sizeLines": 45,
+          "fileCategory": "code"
+        },
+        {
+          "path": ".understand-anything/.understandignore",
+          "language": "unknown",
+          "sizeLines": 70,
+          "fileCategory": "code"
+        },
+        {
+          "path": ".understand-anything/config.json",
+          "language": "json",
+          "sizeLines": 3,
+          "fileCategory": "config"
+        },
+        {
+          "path": "assets/data/weather_data.json",
+          "language": "json",
+          "sizeLines": 104,
+          "fileCategory": "config"
+        },
+        {
+          "path": "assets/fonts/Pretendard-Bold.otf",
+          "language": "otf",
+          "sizeLines": 45707,
+          "fileCategory": "code"
+        },
+        {
+          "path": "assets/fonts/Pretendard-Medium.otf",
+          "language": "otf",
+          "sizeLines": 46817,
+          "fileCategory": "code"
+        },
+        {
+          "path": "assets/fonts/Pretendard-Regular.otf",
+          "language": "otf",
+          "sizeLines": 51538,
+          "fileCategory": "code"
+        },
+        {
+          "path": "assets/fonts/Pretendard-SemiBold.otf",
+          "language": "otf",
+          "sizeLines": 46547,
+          "fileCategory": "code"
+        },
+        {
+          "path": "assets/images/.gitkeep",
+          "language": "unknown",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/constants/app_colors.dart",
+          "language": "dart",
+          "sizeLines": 115,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/constants/app_sizes.dart",
+          "language": "dart",
+          "sizeLines": 88,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/constants/app_strings.dart",
+          "language": "dart",
+          "sizeLines": 90,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/database/database_service.dart",
+          "language": "dart",
+          "sizeLines": 25,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/errors/exceptions.dart",
+          "language": "dart",
+          "sizeLines": 69,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/errors/failures.dart",
+          "language": "dart",
+          "sizeLines": 53,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/router/app_router_riverpod.dart",
+          "language": "dart",
+          "sizeLines": 72,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/theme/app_text_styles.dart",
+          "language": "dart",
+          "sizeLines": 207,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/theme/app_theme.dart",
+          "language": "dart",
+          "sizeLines": 266,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/utils/logger_utils.dart",
+          "language": "dart",
+          "sizeLines": 745,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/core/utils/storage_utils.dart",
+          "language": "dart",
+          "sizeLines": 702,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+          "language": "dart",
+          "sizeLines": 55,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/data/models/favorite_location_model.dart",
+          "language": "dart",
+          "sizeLines": 52,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+          "language": "dart",
+          "sizeLines": 102,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/domain/entities/favorite_location.dart",
+          "language": "dart",
+          "sizeLines": 75,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+          "language": "dart",
+          "sizeLines": 20,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".metadata": [],
+        ".understand-anything/.understandignore": [],
+        ".understand-anything/config.json": [],
+        "assets/data/weather_data.json": [],
+        "assets/fonts/Pretendard-Bold.otf": [],
+        "assets/fonts/Pretendard-Medium.otf": [],
+        "assets/fonts/Pretendard-Regular.otf": [],
+        "assets/fonts/Pretendard-SemiBold.otf": [],
+        "assets/images/.gitkeep": [],
+        "lib/core/constants/app_colors.dart": [],
+        "lib/core/constants/app_sizes.dart": [],
+        "lib/core/constants/app_strings.dart": [],
+        "lib/core/database/database_service.dart": [],
+        "lib/core/errors/exceptions.dart": [],
+        "lib/core/errors/failures.dart": [],
+        "lib/core/router/app_router_riverpod.dart": [],
+        "lib/core/theme/app_text_styles.dart": [],
+        "lib/core/theme/app_theme.dart": [],
+        "lib/core/utils/logger_utils.dart": [],
+        "lib/core/utils/storage_utils.dart": [],
+        "lib/features/favorites/data/datasources/favorites_local_data_source.dart": [],
+        "lib/features/favorites/data/models/favorite_location_model.dart": [],
+        "lib/features/favorites/data/repositories/favorites_repository_impl.dart": [],
+        "lib/features/favorites/domain/entities/favorite_location.dart": [],
+        "lib/features/favorites/domain/repositories/favorites_repository.dart": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+          "language": "dart",
+          "sizeLines": 413,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+          "language": "dart",
+          "sizeLines": 368,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+          "language": "dart",
+          "sizeLines": 203,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+          "language": "dart",
+          "sizeLines": 143,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/datasources/weather_local_datasource.dart",
+          "language": "dart",
+          "sizeLines": 85,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/models/weather_forecast_model.dart",
+          "language": "dart",
+          "sizeLines": 52,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/models/weather_model.dart",
+          "language": "dart",
+          "sizeLines": 108,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/repositories/weather_repository_impl.dart",
+          "language": "dart",
+          "sizeLines": 168,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/services/korea_weather_service.dart",
+          "language": "dart",
+          "sizeLines": 471,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/services/location_service.dart",
+          "language": "dart",
+          "sizeLines": 166,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/data/services/real_weather_service.dart",
+          "language": "dart",
+          "sizeLines": 322,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/domain/entities/weather_forecast.dart",
+          "language": "dart",
+          "sizeLines": 56,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/domain/entities/weather.dart",
+          "language": "dart",
+          "sizeLines": 139,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/domain/repositories/weather_repository.dart",
+          "language": "dart",
+          "sizeLines": 13,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/background/scene_foreground.dart",
+          "language": "dart",
+          "sizeLines": 80,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/background/scene_palette.dart",
+          "language": "dart",
+          "sizeLines": 156,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/background/weather_background.dart",
+          "language": "dart",
+          "sizeLines": 99,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+          "language": "dart",
+          "sizeLines": 275,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/background/weather_scene.dart",
+          "language": "dart",
+          "sizeLines": 102,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/pages/weather_page_new.dart",
+          "language": "dart",
+          "sizeLines": 350,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/providers/weather_providers.dart",
+          "language": "dart",
+          "sizeLines": 409,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/widgets/forecast_card.dart",
+          "language": "dart",
+          "sizeLines": 106,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/widgets/glass_card.dart",
+          "language": "dart",
+          "sizeLines": 48,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+          "language": "dart",
+          "sizeLines": 194,
+          "fileCategory": "code"
+        },
+        {
+          "path": "lib/features/weather/presentation/widgets/weather_icon.dart",
+          "language": "dart",
+          "sizeLines": 89,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart": [],
+        "lib/features/favorites/presentation/providers/favorites_providers.dart": [],
+        "lib/features/favorites/presentation/widgets/add_location_dialog.dart": [],
+        "lib/features/favorites/presentation/widgets/favorite_item_card.dart": [],
+        "lib/features/weather/data/datasources/weather_local_datasource.dart": [],
+        "lib/features/weather/data/models/weather_forecast_model.dart": [],
+        "lib/features/weather/data/models/weather_model.dart": [],
+        "lib/features/weather/data/repositories/weather_repository_impl.dart": [],
+        "lib/features/weather/data/services/korea_weather_service.dart": [],
+        "lib/features/weather/data/services/location_service.dart": [],
+        "lib/features/weather/data/services/real_weather_service.dart": [],
+        "lib/features/weather/domain/entities/weather_forecast.dart": [],
+        "lib/features/weather/domain/entities/weather.dart": [],
+        "lib/features/weather/domain/repositories/weather_repository.dart": [],
+        "lib/features/weather/presentation/background/scene_foreground.dart": [],
+        "lib/features/weather/presentation/background/scene_palette.dart": [],
+        "lib/features/weather/presentation/background/weather_background.dart": [],
+        "lib/features/weather/presentation/background/weather_effect_overlay.dart": [],
+        "lib/features/weather/presentation/background/weather_scene.dart": [],
+        "lib/features/weather/presentation/pages/weather_page_new.dart": [],
+        "lib/features/weather/presentation/providers/weather_providers.dart": [],
+        "lib/features/weather/presentation/widgets/forecast_card.dart": [],
+        "lib/features/weather/presentation/widgets/glass_card.dart": [],
+        "lib/features/weather/presentation/widgets/weather_details_card.dart": [],
+        "lib/features/weather/presentation/widgets/weather_icon.dart": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": "lib/main.dart",
+          "language": "dart",
+          "sizeLines": 59,
+          "fileCategory": "code"
+        },
+        {
+          "path": "test/widget_test.dart",
+          "language": "dart",
+          "sizeLines": 21,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "lib/main.dart": [],
+        "test/widget_test.dart": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}

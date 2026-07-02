@@ -1,0 +1,15 @@
+{
+  "projectRoot": "/Users/parksang-won/StudioProjects/sangwon/weather_app",
+  "batchFiles": [
+    {"path": "CODE_REVIEW.md", "language": "markdown", "sizeLines": 182, "fileCategory": "docs"},
+    {"path": "KOREA_WEATHER_API_SETUP.md", "language": "markdown", "sizeLines": 86, "fileCategory": "docs"},
+    {"path": "README.md", "language": "markdown", "sizeLines": 311, "fileCategory": "docs"},
+    {"path": "RIVERPOD_MIGRATION_GUIDE.md", "language": "markdown", "sizeLines": 435, "fileCategory": "docs"},
+    {"path": "VWORLD_API_SETUP.md", "language": "markdown", "sizeLines": 85, "fileCategory": "docs"},
+    {"path": "analysis_options.yaml", "language": "yaml", "sizeLines": 28, "fileCategory": "config"},
+    {"path": "build.yaml", "language": "yaml", "sizeLines": 18, "fileCategory": "config"},
+    {"path": "devtools_options.yaml", "language": "yaml", "sizeLines": 3, "fileCategory": "config"},
+    {"path": "pubspec.yaml", "language": "yaml", "sizeLines": 146, "fileCategory": "config"}
+  ],
+  "batchImportData": {}
+}

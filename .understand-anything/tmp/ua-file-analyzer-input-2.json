@@ -1,0 +1,31 @@
+{
+  "projectRoot": "/Users/parksang-won/StudioProjects/sangwon/weather_app",
+  "batchFiles": [
+    {"path": ".metadata", "language": "unknown", "sizeLines": 45, "fileCategory": "code"},
+    {"path": ".understand-anything/.understandignore", "language": "unknown", "sizeLines": 70, "fileCategory": "code"},
+    {"path": ".understand-anything/config.json", "language": "json", "sizeLines": 3, "fileCategory": "config"},
+    {"path": "assets/data/weather_data.json", "language": "json", "sizeLines": 104, "fileCategory": "config"},
+    {"path": "assets/fonts/Pretendard-Bold.otf", "language": "otf", "sizeLines": 45707, "fileCategory": "code"},
+    {"path": "assets/fonts/Pretendard-Medium.otf", "language": "otf", "sizeLines": 46817, "fileCategory": "code"},
+    {"path": "assets/fonts/Pretendard-Regular.otf", "language": "otf", "sizeLines": 51538, "fileCategory": "code"},
+    {"path": "assets/fonts/Pretendard-SemiBold.otf", "language": "otf", "sizeLines": 46547, "fileCategory": "code"},
+    {"path": "assets/images/.gitkeep", "language": "unknown", "sizeLines": 0, "fileCategory": "code"},
+    {"path": "lib/core/constants/app_colors.dart", "language": "dart", "sizeLines": 115, "fileCategory": "code"},
+    {"path": "lib/core/constants/app_sizes.dart", "language": "dart", "sizeLines": 88, "fileCategory": "code"},
+    {"path": "lib/core/constants/app_strings.dart", "language": "dart", "sizeLines": 90, "fileCategory": "code"},
+    {"path": "lib/core/database/database_service.dart", "language": "dart", "sizeLines": 25, "fileCategory": "code"},
+    {"path": "lib/core/errors/exceptions.dart", "language": "dart", "sizeLines": 69, "fileCategory": "code"},
+    {"path": "lib/core/errors/failures.dart", "language": "dart", "sizeLines": 53, "fileCategory": "code"},
+    {"path": "lib/core/router/app_router_riverpod.dart", "language": "dart", "sizeLines": 72, "fileCategory": "code"},
+    {"path": "lib/core/theme/app_text_styles.dart", "language": "dart", "sizeLines": 207, "fileCategory": "code"},
+    {"path": "lib/core/theme/app_theme.dart", "language": "dart", "sizeLines": 266, "fileCategory": "code"},
+    {"path": "lib/core/utils/logger_utils.dart", "language": "dart", "sizeLines": 745, "fileCategory": "code"},
+    {"path": "lib/core/utils/storage_utils.dart", "language": "dart", "sizeLines": 702, "fileCategory": "code"},
+    {"path": "lib/features/favorites/data/datasources/favorites_local_data_source.dart", "language": "dart", "sizeLines": 55, "fileCategory": "code"},
+    {"path": "lib/features/favorites/data/models/favorite_location_model.dart", "language": "dart", "sizeLines": 52, "fileCategory": "code"},
+    {"path": "lib/features/favorites/data/repositories/favorites_repository_impl.dart", "language": "dart", "sizeLines": 102, "fileCategory": "code"},
+    {"path": "lib/features/favorites/domain/entities/favorite_location.dart", "language": "dart", "sizeLines": 75, "fileCategory": "code"},
+    {"path": "lib/features/favorites/domain/repositories/favorites_repository.dart", "language": "dart", "sizeLines": 20, "fileCategory": "code"}
+  ],
+  "batchImportData": {}
+}

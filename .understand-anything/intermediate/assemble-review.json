@@ -1,0 +1,16 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 1,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "Fixed section (1 correction, the tested_by drop) is proportionally trivial against 184 nodes / 380 edges; no ID-normalization or complexity-remap corrections were reported, and independent verification confirmed 0 nodes missing an id, 0 unknown node types, and 0 unknown complexity values in the assembled graph -- the batch outputs were already well-formed.",
+    "Investigated the one dropped tested_by edge (file:lib/main.dart -> file:test/widget_test.dart). Root cause: merge-batch-graphs.py's is_test_path() has no '.dart' entry in _TEST_NAME_PATTERNS, so both lib/main.dart and test/widget_test.dart are classified as 'prod', and the tested_by linker discards the edge as a false prod<->prod pair. Both endpoint nodes already existed in the graph (not a dangling-edge case), and test/widget_test.dart's existing 'imports' edge into lib/main.dart corroborates the pairing, so I restored the tested_by edge (source main.dart, target test/widget_test.dart, weight 0.5, matching batch-4.json's original data) and added the 'tested' tag to the lib/main.dart node, consistent with the merge script's own tagging convention for kept tested_by edges. This is a script limitation worth fixing upstream (add '.dart' test-suffix/path patterns to merge-batch-graphs.py) since any Dart/Flutter project will hit it.",
+    "No missing-id nodes, unknown node types, or unknown complexity values were found -- Step 2's other categories had nothing to act on.",
+    "Cross-batch edge check (Step 3): $IMPORT_MAP was empty for all 61 files as expected (pre-resolver doesn't support Dart), so I spot-checked real 'import' statements in source files against graph edges instead, focusing on the batch-3-part-1/part-2 boundary (weather_repository_impl.dart, services, models vs weather_page_new.dart, weather_providers.dart, background/widgets) plus main.dart<->core and favorites<->weather cross-feature imports (e.g. favorite_item_card.dart -> weather_icon.dart, app_router_riverpod.dart -> weather_page_new.dart/favorites_page_riverpod.dart). Checked 44 expected import relationships derived from actual .dart source; all were already present in the assembled graph as 'imports' edges with correct direction. No cross-batch gaps found -- the file-analyzer subagents' manual import resolution was accurate across the batch-3 split.",
+    "Sanity checks on assembled-graph.json: 0 edges reference nonexistent nodes, 0 duplicate (source,target,type) edge keys, every function/class node has an incoming 'contains' edge from its file, and no stale references to files deleted in the working tree (date_utils.dart, format_utils.dart, location_search/*, main_riverpod.dart, etc. -- confirming the scan ran against the current post-deletion tree). 5 nodes are fully orphaned (no edges): devtools_options.yaml, .metadata, .understandignore, .understand-anything/config.json, assets/images/.gitkeep -- all trivial tooling/placeholder files, not a defect.",
+    "61 scanned files reconcile exactly to 50 file-type nodes + 5 document-type nodes (README.md and other .md docs) + 6 config-type nodes (pubspec.yaml, *.yaml, *.json configs) with no unexplained gap."
+  ]
+}

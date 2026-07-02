@@ -1,0 +1,871 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 9,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "CODE_REVIEW.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 183,
+      "nonEmptyLines": 147,
+      "sections": [
+        {
+          "heading": "🔍 Riverpod 전환 코드 리뷰 보고서",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📋 리뷰 개요",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "✅ 주요 개선사항",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "1. 🏗️ 아키텍처 개선",
+          "level": 3,
+          "line": 11
+        },
+        {
+          "heading": "2. 🧠 메모리 관리 최적화",
+          "level": 3,
+          "line": 16
+        },
+        {
+          "heading": "3. 📊 상태 관리 개선",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "🎯 핵심 성과",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "성능 향상",
+          "level": 3,
+          "line": 28
+        },
+        {
+          "heading": "개발자 경험 개선",
+          "level": 3,
+          "line": 33
+        },
+        {
+          "heading": "🔧 기술적 개선사항",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "1. Weather Feature",
+          "level": 3,
+          "line": 40
+        },
+        {
+          "heading": "2. Favorites Feature",
+          "level": 3,
+          "line": 68
+        },
+        {
+          "heading": "3. Memory Management",
+          "level": 3,
+          "line": 77
+        },
+        {
+          "heading": "🌟 베스트 프랙티스 적용",
+          "level": 2,
+          "line": 86
+        },
+        {
+          "heading": "1. Provider 명명 규칙",
+          "level": 3,
+          "line": 88
+        },
+        {
+          "heading": "2. 메모리 최적화 패턴",
+          "level": 3,
+          "line": 93
+        },
+        {
+          "heading": "3. 에러 처리",
+          "level": 3,
+          "line": 98
+        },
+        {
+          "heading": "📈 성능 메트릭",
+          "level": 2,
+          "line": 103
+        },
+        {
+          "heading": "예상 성능 향상",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "사용자 경험 개선",
+          "level": 3,
+          "line": 113
+        },
+        {
+          "heading": "🔍 코드 품질 분석",
+          "level": 2,
+          "line": 118
+        },
+        {
+          "heading": "강점",
+          "level": 3,
+          "line": 120
+        },
+        {
+          "heading": "개선 가능 영역",
+          "level": 3,
+          "line": 127
+        },
+        {
+          "heading": "🚀 다음 단계 권장사항",
+          "level": 2,
+          "line": 133
+        },
+        {
+          "heading": "1. 테스트 코드 작성",
+          "level": 3,
+          "line": 135
+        },
+        {
+          "heading": "2. 성능 모니터링 구현",
+          "level": 3,
+          "line": 148
+        },
+        {
+          "heading": "3. 에러 추적 시스템",
+          "level": 3,
+          "line": 157
+        },
+        {
+          "heading": "📝 결론",
+          "level": 2,
+          "line": 168
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 28
+      }
+    },
+    {
+      "path": "KOREA_WEATHER_API_SETUP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 87,
+      "nonEmptyLines": 71,
+      "sections": [
+        {
+          "heading": "🌤️ 기상청 API 설정 가이드",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📋 공공데이터포털 API 발급 방법",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "1️⃣ 공공데이터포털 가입",
+          "level": 3,
+          "line": 5
+        },
+        {
+          "heading": "2️⃣ 기상청 API 서비스 신청",
+          "level": 3,
+          "line": 10
+        },
+        {
+          "heading": "3️⃣ API 키 확인 및 적용",
+          "level": 3,
+          "line": 20
+        },
+        {
+          "heading": "📊 기상청 API 서비스 종류",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "🎯 **동네예보 조회서비스** (주요 사용)",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "🌡️ **제공 데이터 항목**",
+          "level": 3,
+          "line": 41
+        },
+        {
+          "heading": "💰 **요금 정보**",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "🔧 **좌표계 변환**",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "✅ **테스트 방법**",
+          "level": 2,
+          "line": 63
+        },
+        {
+          "heading": "🆚 **기존 더미데이터 vs 기상청 API**",
+          "level": 2,
+          "line": 69
+        },
+        {
+          "heading": "📱 **앱 동작 방식**",
+          "level": 2,
+          "line": 79
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 312,
+      "nonEmptyLines": 241,
+      "sections": [
+        {
+          "heading": "🌤️ Claude Weather App - Riverpod Edition",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📱 프로젝트 개요",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "🎯 주요 특징",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "🚀 설치 및 실행",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "필수 요구사항",
+          "level": 3,
+          "line": 34
+        },
+        {
+          "heading": "설치 단계",
+          "level": 3,
+          "line": 42
+        },
+        {
+          "heading": "🔧 개발 환경 설정",
+          "level": 3,
+          "line": 65
+        },
+        {
+          "heading": "API 키 설정",
+          "level": 4,
+          "line": 67
+        },
+        {
+          "heading": "🏗️ 아키텍처",
+          "level": 2,
+          "line": 88
+        },
+        {
+          "heading": "전체 구조",
+          "level": 3,
+          "line": 90
+        },
+        {
+          "heading": "🎯 Riverpod 상태 관리 패턴",
+          "level": 3,
+          "line": 120
+        },
+        {
+          "heading": "1. Provider 구조",
+          "level": 4,
+          "line": 122
+        },
+        {
+          "heading": "2. UI 패턴",
+          "level": 4,
+          "line": 142
+        },
+        {
+          "heading": "🧠 메모리 최적화 전략",
+          "level": 3,
+          "line": 157
+        },
+        {
+          "heading": "1. 자동 생명주기 관리",
+          "level": 4,
+          "line": 159
+        },
+        {
+          "heading": "2. 스마트 캐싱 시스템",
+          "level": 4,
+          "line": 164
+        },
+        {
+          "heading": "📊 성능 특징",
+          "level": 2,
+          "line": 174
+        },
+        {
+          "heading": "🚀 성능 향상 지표",
+          "level": 3,
+          "line": 176
+        },
+        {
+          "heading": "🔍 모니터링 도구",
+          "level": 3,
+          "line": 185
+        },
+        {
+          "heading": "🧪 테스트",
+          "level": 2,
+          "line": 199
+        },
+        {
+          "heading": "단위 테스트 실행",
+          "level": 3,
+          "line": 201
+        },
+        {
+          "heading": "통합 테스트 실행",
+          "level": 3,
+          "line": 206
+        },
+        {
+          "heading": "테스트 패턴 예시",
+          "level": 3,
+          "line": 211
+        },
+        {
+          "heading": "🔧 개발 도구",
+          "level": 2,
+          "line": 228
+        },
+        {
+          "heading": "코드 생성",
+          "level": 3,
+          "line": 230
+        },
+        {
+          "heading": "코드 포맷팅",
+          "level": 3,
+          "line": 239
+        },
+        {
+          "heading": "디버깅",
+          "level": 3,
+          "line": 248
+        },
+        {
+          "heading": "📚 주요 문서",
+          "level": 2,
+          "line": 259
+        },
+        {
+          "heading": "🤝 기여하기",
+          "level": 2,
+          "line": 266
+        },
+        {
+          "heading": "기여 방법",
+          "level": 3,
+          "line": 268
+        },
+        {
+          "heading": "개발 가이드라인",
+          "level": 3,
+          "line": 276
+        },
+        {
+          "heading": "이슈 리포팅",
+          "level": 3,
+          "line": 283
+        },
+        {
+          "heading": "📄 라이선스",
+          "level": 2,
+          "line": 287
+        },
+        {
+          "heading": "🙋‍♂️ 지원 및 문의",
+          "level": 2,
+          "line": 291
+        },
+        {
+          "heading": "🙏 감사의 말",
+          "level": 2,
+          "line": 297
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 35
+      }
+    },
+    {
+      "path": "RIVERPOD_MIGRATION_GUIDE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 436,
+      "nonEmptyLines": 367,
+      "sections": [
+        {
+          "heading": "🔄 Riverpod 마이그레이션 가이드",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📋 개요",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "🏗️ 새로운 아키텍처 구조",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "🎯 주요 변경사항",
+          "level": 2,
+          "line": 41
+        },
+        {
+          "heading": "1. State Management",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "Before (Bloc)",
+          "level": 4,
+          "line": 45
+        },
+        {
+          "heading": "After (Riverpod + Annotation)",
+          "level": 4,
+          "line": 63
+        },
+        {
+          "heading": "2. UI Layer",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "Before (Bloc)",
+          "level": 4,
+          "line": 91
+        },
+        {
+          "heading": "After (Riverpod)",
+          "level": 4,
+          "line": 110
+        },
+        {
+          "heading": "3. Dependency Injection",
+          "level": 3,
+          "line": 127
+        },
+        {
+          "heading": "Before (GetIt)",
+          "level": 4,
+          "line": 129
+        },
+        {
+          "heading": "After (Riverpod)",
+          "level": 4,
+          "line": 144
+        },
+        {
+          "heading": "🧠 메모리 최적화 패턴",
+          "level": 2,
+          "line": 163
+        },
+        {
+          "heading": "1. 자동 Dispose",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "2. 캐시 관리",
+          "level": 3,
+          "line": 182
+        },
+        {
+          "heading": "3. 선택적 구독",
+          "level": 3,
+          "line": 204
+        },
+        {
+          "heading": "🎨 UI 패턴",
+          "level": 2,
+          "line": 217
+        },
+        {
+          "heading": "1. AsyncValue 패턴",
+          "level": 3,
+          "line": 219
+        },
+        {
+          "heading": "2. 상태 조합 패턴",
+          "level": 3,
+          "line": 237
+        },
+        {
+          "heading": "3. 조건부 Provider 활성화",
+          "level": 3,
+          "line": 255
+        },
+        {
+          "heading": "📊 성능 모니터링",
+          "level": 2,
+          "line": 272
+        },
+        {
+          "heading": "1. Provider Observer 설정",
+          "level": 3,
+          "line": 274
+        },
+        {
+          "heading": "2. 메모리 사용량 추적",
+          "level": 3,
+          "line": 303
+        },
+        {
+          "heading": "🧪 테스트 패턴",
+          "level": 2,
+          "line": 316
+        },
+        {
+          "heading": "1. Provider 테스트",
+          "level": 3,
+          "line": 318
+        },
+        {
+          "heading": "2. Widget 테스트",
+          "level": 3,
+          "line": 356
+        },
+        {
+          "heading": "🚀 마이그레이션 체크리스트",
+          "level": 2,
+          "line": 373
+        },
+        {
+          "heading": "Phase 1: 기본 설정",
+          "level": 3,
+          "line": 375
+        },
+        {
+          "heading": "Phase 2: Core 구조 변경",
+          "level": 3,
+          "line": 380
+        },
+        {
+          "heading": "Phase 3: Feature 마이그레이션",
+          "level": 3,
+          "line": 385
+        },
+        {
+          "heading": "Phase 4: 최적화 및 개선",
+          "level": 3,
+          "line": 390
+        },
+        {
+          "heading": "Phase 5: 품질 보증",
+          "level": 3,
+          "line": 395
+        },
+        {
+          "heading": "📚 추가 학습 자료",
+          "level": 2,
+          "line": 401
+        },
+        {
+          "heading": "공식 문서",
+          "level": 3,
+          "line": 403
+        },
+        {
+          "heading": "베스트 프랙티스",
+          "level": 3,
+          "line": 407
+        },
+        {
+          "heading": "커뮤니티 리소스",
+          "level": 3,
+          "line": 411
+        },
+        {
+          "heading": "❓ FAQ",
+          "level": 2,
+          "line": 415
+        },
+        {
+          "heading": "Q: 기존 Bloc 코드와 Riverpod을 함께 사용할 수 있나요?",
+          "level": 3,
+          "line": 417
+        },
+        {
+          "heading": "Q: 성능상 이점이 있나요?",
+          "level": 3,
+          "line": 420
+        },
+        {
+          "heading": "Q: 테스트는 어떻게 작성하나요?",
+          "level": 3,
+          "line": 426
+        },
+        {
+          "heading": "Q: 디버깅은 어떻게 하나요?",
+          "level": 3,
+          "line": 429
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 42
+      }
+    },
+    {
+      "path": "VWORLD_API_SETUP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 86,
+      "nonEmptyLines": 67,
+      "sections": [
+        {
+          "heading": "🏛️ VWorld API 설정 가이드 (완전 무료)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📋 VWorld API 키 발급 방법",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "1️⃣ VWorld 사이트 가입",
+          "level": 3,
+          "line": 5
+        },
+        {
+          "heading": "2️⃣ API 키 발급 신청",
+          "level": 3,
+          "line": 12
+        },
+        {
+          "heading": "3️⃣ API 키 확인",
+          "level": 3,
+          "line": 22
+        },
+        {
+          "heading": "4️⃣ 앱에 API 키 설정",
+          "level": 3,
+          "line": 27
+        },
+        {
+          "heading": "🔧 설정 예시",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "✅ 테스트 방법",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "💡 VWorld API 특징",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "🆚 API 비교표",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "🔄 현재 동작 방식",
+          "level": 2,
+          "line": 68
+        },
+        {
+          "heading": "🚀 빠른 시작 (API 키 없이도 동작)",
+          "level": 2,
+          "line": 75
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 12
+      }
+    },
+    {
+      "path": "analysis_options.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 28,
+      "nonEmptyLines": 25,
+      "sections": [
+        {
+          "heading": "include",
+          "level": 1,
+          "line": 10
+        },
+        {
+          "heading": "linter",
+          "level": 1,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "build.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 19,
+      "nonEmptyLines": 16,
+      "sections": [
+        {
+          "heading": "targets",
+          "level": 1,
+          "line": 3
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "devtools_options.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "sections": [
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "documentation",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "extensions",
+          "level": 1,
+          "line": 3
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "pubspec.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 146,
+      "nonEmptyLines": 121,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "publish_to",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 19
+        },
+        {
+          "heading": "environment",
+          "level": 1,
+          "line": 21
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 30
+        },
+        {
+          "heading": "dev_dependencies",
+          "level": 1,
+          "line": 75
+        },
+        {
+          "heading": "flutter",
+          "level": 1,
+          "line": 96
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    }
+  ]
+}

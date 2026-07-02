@@ -1,0 +1,310 @@
+{
+  "projectRoot": "/Users/parksang-won/StudioProjects/sangwon/weather_app",
+  "files": [
+    {
+      "path": ".metadata",
+      "language": "unknown",
+      "fileCategory": "code"
+    },
+    {
+      "path": ".understand-anything/.understandignore",
+      "language": "unknown",
+      "fileCategory": "code"
+    },
+    {
+      "path": ".understand-anything/config.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "language": "yaml",
+      "fileCategory": "config"
+    },
+    {
+      "path": "assets/data/weather_data.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "assets/fonts/Pretendard-Bold.otf",
+      "language": "otf",
+      "fileCategory": "code"
+    },
+    {
+      "path": "assets/fonts/Pretendard-Medium.otf",
+      "language": "otf",
+      "fileCategory": "code"
+    },
+    {
+      "path": "assets/fonts/Pretendard-Regular.otf",
+      "language": "otf",
+      "fileCategory": "code"
+    },
+    {
+      "path": "assets/fonts/Pretendard-SemiBold.otf",
+      "language": "otf",
+      "fileCategory": "code"
+    },
+    {
+      "path": "assets/images/.gitkeep",
+      "language": "unknown",
+      "fileCategory": "code"
+    },
+    {
+      "path": "build.yaml",
+      "language": "yaml",
+      "fileCategory": "config"
+    },
+    {
+      "path": "CODE_REVIEW.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "devtools_options.yaml",
+      "language": "yaml",
+      "fileCategory": "config"
+    },
+    {
+      "path": "KOREA_WEATHER_API_SETUP.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "lib/core/constants/app_colors.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/constants/app_sizes.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/constants/app_strings.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/database_service.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/errors/exceptions.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/errors/failures.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/router/app_router_riverpod.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/app_text_styles.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/app_theme.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/logger_utils.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/storage_utils.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/models/weather_forecast_model.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/models/weather_model.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/services/korea_weather_service.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/services/location_service.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/data/services/real_weather_service.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/domain/entities/weather_forecast.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/domain/entities/weather.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/domain/repositories/weather_repository.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/background/scene_foreground.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/background/scene_palette.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/background/weather_background.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/background/weather_scene.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/widgets/forecast_card.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/widgets/glass_card.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/weather/presentation/widgets/weather_icon.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/main.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "pubspec.yaml",
+      "language": "yaml",
+      "fileCategory": "config"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "RIVERPOD_MIGRATION_GUIDE.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "test/widget_test.dart",
+      "language": "dart",
+      "fileCategory": "code"
+    },
+    {
+      "path": "VWORLD_API_SETUP.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    }
+  ]
+}

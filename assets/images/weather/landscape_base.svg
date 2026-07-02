@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
+  <!-- 단색 실루엣: fill 색은 런타임 colorFilter(srcIn)로 대체됨. fill-opacity로 원근 표현 -->
+  <!-- far hills -->
+  <path d="M0 614 L72 590 L152 608 L242 582 L322 602 L390 592 L390 700 L0 700 Z" fill="#0E1320" fill-opacity="0.26"/>
+  <!-- mid ridge -->
+  <path d="M0 652 L110 626 L212 646 L300 628 L390 648 L390 740 L0 740 Z" fill="#0E1320" fill-opacity="0.48"/>
+  <!-- ground -->
+  <rect x="0" y="694" width="390" height="150" fill="#0E1320" fill-opacity="0.92"/>
+  <rect x="0" y="694" width="390" height="3" fill="#0E1320" fill-opacity="0.45"/>
+  <!-- telephone pole -->
+  <g fill="#0E1320" fill-opacity="0.95">
+    <rect x="92" y="610" width="5" height="98"/>
+    <rect x="79" y="624" width="31" height="4"/>
+    <rect x="83" y="637" width="23" height="4"/>
+  </g>
+  <!-- small barn -->
+  <g fill="#0E1320" fill-opacity="0.86">
+    <rect x="150" y="666" width="50" height="34"/>
+    <path d="M145 666 L175 645 L205 666 Z"/>
+  </g>
+  <!-- main house -->
+  <g fill="#0E1320">
+    <rect x="238" y="650" width="82" height="50"/>
+    <path d="M231 650 L279 617 L327 650 Z"/>
+  </g>
+</svg>

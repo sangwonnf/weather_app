@@ -1,0 +1,5631 @@
+{
+  "nodes": [
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "프로젝트 전체 개요 문서로, Riverpod 기반 날씨 앱의 설치·실행 방법, API 키 설정, feature-first 아키텍처 구조, 메모리 최적화 전략, 테스트 및 기여 가이드를 35개 섹션에 걸쳐 안내한다. 하단의 '주요 문서' 섹션에서 마이그레이션 가이드와 API 설정 가이드 등 다른 문서로 연결된다.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview",
+        "설치-가이드"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "type": "document",
+      "name": "RIVERPOD_MIGRATION_GUIDE.md",
+      "filePath": "RIVERPOD_MIGRATION_GUIDE.md",
+      "summary": "Bloc/GetIt 기반 코드를 Riverpod + Annotation 구조로 전환하는 마이그레이션 가이드로, Before/After 코드 비교, 자동 dispose·캐시 관리 등 메모리 최적화 패턴, AsyncValue UI 패턴, 테스트 작성법과 5단계 마이그레이션 체크리스트를 담고 있다.",
+      "tags": [
+        "documentation",
+        "migration",
+        "riverpod",
+        "state-management",
+        "아키텍처"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Riverpod 코드 생성(@riverpod annotation) 기반 provider 패턴과 ProviderScope 래핑, keepAlive/autoDispose 생명주기 제어 같은 Flutter 생태계 고유 패턴을 예제 중심으로 설명한다."
+    },
+    {
+      "id": "document:CODE_REVIEW.md",
+      "type": "document",
+      "name": "CODE_REVIEW.md",
+      "filePath": "CODE_REVIEW.md",
+      "summary": "Riverpod 전환 작업에 대한 코드 리뷰 보고서로, Weather/Favorites feature의 provider 구조 개선, 메모리 관리 최적화, 명명 규칙과 에러 처리 등 베스트 프랙티스 적용 여부를 평가하고 테스트 작성·성능 모니터링 등 다음 단계를 권장한다.",
+      "tags": [
+        "documentation",
+        "code-review",
+        "riverpod",
+        "품질-분석"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:KOREA_WEATHER_API_SETUP.md",
+      "type": "document",
+      "name": "KOREA_WEATHER_API_SETUP.md",
+      "filePath": "KOREA_WEATHER_API_SETUP.md",
+      "summary": "공공데이터포털에서 기상청(KMA) 동네예보 API 키를 발급받아 korea_weather_service.dart에 적용하는 절차를 안내하는 설정 가이드로, 제공 데이터 항목, 격자 좌표계 변환, 더미데이터 대비 실제 API 동작 방식을 설명한다.",
+      "tags": [
+        "documentation",
+        "api-setup",
+        "기상청-api",
+        "외부-연동"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:VWORLD_API_SETUP.md",
+      "type": "document",
+      "name": "VWORLD_API_SETUP.md",
+      "filePath": "VWORLD_API_SETUP.md",
+      "summary": "주소 검색용 VWorld API 키 발급과 앱 적용 방법을 안내하는 설정 가이드로, 무료 요금 정책과 타 지오코딩 API 비교표, API 키 없이도 동작하는 폴백 방식을 설명한다. (참조하는 vworld_api_service.dart는 현재 코드베이스에서 제거된 상태)",
+      "tags": [
+        "documentation",
+        "api-setup",
+        "geocoding",
+        "외부-연동"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:pubspec.yaml",
+      "type": "config",
+      "name": "pubspec.yaml",
+      "filePath": "pubspec.yaml",
+      "summary": "Flutter 앱의 패키지 매니페스트로, flutter_riverpod·riverpod_annotation(상태 관리), dio(네트워크), geolocator(위치), isar(로컬 DB), go_router(라우팅) 등 런타임 의존성과 build_runner 계열 코드 생성 도구, 날씨 일러스트 에셋 및 Pretendard 폰트를 정의한다.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "dependencies",
+        "flutter"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "riverpod_generator·json_serializable·isar_generator 세 가지 코드 생성기를 dev_dependencies로 사용하는 annotation 기반 코드 생성 워크플로우가 핵심이다."
+    },
+    {
+      "id": "config:build.yaml",
+      "type": "config",
+      "name": "build.yaml",
+      "filePath": "build.yaml",
+      "summary": "build_runner 코드 생성 옵션 설정 파일로, riverpod_generator의 줄 길이, json_serializable의 factory/toJson 생성 및 null 필드 제외, isar_generator의 스키마 버전을 지정한다.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "code-generation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:analysis_options.yaml",
+      "type": "config",
+      "name": "analysis_options.yaml",
+      "filePath": "analysis_options.yaml",
+      "summary": "Dart 정적 분석기 설정 파일로, flutter_lints 권장 린트 세트를 그대로 포함하며 추가 커스텀 규칙은 활성화하지 않은 기본 구성이다.",
+      "tags": [
+        "configuration",
+        "linting",
+        "code-quality"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:devtools_options.yaml",
+      "type": "config",
+      "name": "devtools_options.yaml",
+      "filePath": "devtools_options.yaml",
+      "summary": "Dart & Flutter DevTools의 확장(extension) 활성화 상태를 저장하는 자동 생성 설정 파일로, 현재는 등록된 확장이 없는 빈 상태이다.",
+      "tags": [
+        "configuration",
+        "devtools",
+        "tooling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.metadata",
+      "type": "file",
+      "name": ".metadata",
+      "filePath": ".metadata",
+      "summary": "Flutter 도구가 프로젝트 속성(SDK revision, 채널, 플랫폼 마이그레이션 상태)을 추적하기 위해 자동 관리하는 메타데이터 파일. 수동 편집 대상이 아니다.",
+      "tags": [
+        "metadata",
+        "flutter",
+        "tooling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.understand-anything/.understandignore",
+      "type": "file",
+      "name": ".understandignore",
+      "filePath": ".understand-anything/.understandignore",
+      "summary": "Understand-Anything 코드 분석 도구가 스캔에서 제외할 경로 패턴(빌드 산출물, *.g.dart 생성 파일 등)을 정의하는 ignore 설정 파일.",
+      "tags": [
+        "tooling",
+        "ignore-rules",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.understand-anything/config.json",
+      "type": "config",
+      "name": "config.json",
+      "filePath": ".understand-anything/config.json",
+      "summary": "Understand-Anything 도구의 출력 언어를 한국어(ko)로 지정하는 최소 설정 파일.",
+      "tags": [
+        "configuration",
+        "tooling",
+        "localization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:assets/data/weather_data.json",
+      "type": "config",
+      "name": "weather_data.json",
+      "filePath": "assets/data/weather_data.json",
+      "summary": "서울 기준의 현재 날씨(current_weather), 5일 예보(forecast), 지역 목록(locations)을 담은 목업/샘플 날씨 데이터. 실제 기상청 API 연동 전 개발·테스트용 번들 asset으로 사용된다.",
+      "tags": [
+        "mock-data",
+        "asset",
+        "날씨-데이터",
+        "configuration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Bold.otf",
+      "type": "file",
+      "name": "Pretendard-Bold.otf",
+      "filePath": "assets/fonts/Pretendard-Bold.otf",
+      "summary": "Pretendard 폰트 패밀리의 Bold 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": [
+        "asset",
+        "font",
+        "binary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Medium.otf",
+      "type": "file",
+      "name": "Pretendard-Medium.otf",
+      "filePath": "assets/fonts/Pretendard-Medium.otf",
+      "summary": "Pretendard 폰트 패밀리의 Medium 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": [
+        "asset",
+        "font",
+        "binary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Regular.otf",
+      "type": "file",
+      "name": "Pretendard-Regular.otf",
+      "filePath": "assets/fonts/Pretendard-Regular.otf",
+      "summary": "Pretendard 폰트 패밀리의 Regular 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": [
+        "asset",
+        "font",
+        "binary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-SemiBold.otf",
+      "type": "file",
+      "name": "Pretendard-SemiBold.otf",
+      "filePath": "assets/fonts/Pretendard-SemiBold.otf",
+      "summary": "Pretendard 폰트 패밀리의 SemiBold 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": [
+        "asset",
+        "font",
+        "binary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/images/.gitkeep",
+      "type": "file",
+      "name": ".gitkeep",
+      "filePath": "assets/images/.gitkeep",
+      "summary": "빈 images asset 디렉터리를 git에 유지하기 위한 placeholder 파일. 내용은 없다.",
+      "tags": [
+        "placeholder",
+        "asset",
+        "tooling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/constants/app_colors.dart",
+      "type": "file",
+      "name": "app_colors.dart",
+      "filePath": "lib/core/constants/app_colors.dart",
+      "summary": "앱 전역에서 사용하는 색상 팔레트(브랜드, 배경, 텍스트, 날씨 상태별 색상 등)를 static 상수로 정의하는 디자인 시스템 상수 파일.",
+      "tags": [
+        "상수",
+        "색상",
+        "디자인-시스템",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "class",
+      "name": "AppColors",
+      "filePath": "lib/core/constants/app_colors.dart",
+      "lineRange": [
+        9,
+        115
+      ],
+      "summary": "인스턴스화를 막는 private 생성자와 함께 앱 색상 상수를 모아 놓은 static 전용 클래스.",
+      "tags": [
+        "상수",
+        "색상",
+        "static-클래스"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Dart에서 `AppColors._()` private 생성자로 인스턴스 생성을 차단하는 상수 홀더 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/core/constants/app_sizes.dart",
+      "type": "file",
+      "name": "app_sizes.dart",
+      "filePath": "lib/core/constants/app_sizes.dart",
+      "summary": "여백, 아이콘 크기, 라운딩 반경 등 레이아웃 관련 수치 상수를 정의해 UI 일관성을 보장하는 디자인 시스템 상수 파일.",
+      "tags": [
+        "상수",
+        "레이아웃",
+        "디자인-시스템",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "class",
+      "name": "AppSizes",
+      "filePath": "lib/core/constants/app_sizes.dart",
+      "lineRange": [
+        4,
+        88
+      ],
+      "summary": "간격·크기·반경 등 UI 치수 상수를 모아 놓은 static 전용 클래스.",
+      "tags": [
+        "상수",
+        "레이아웃",
+        "static-클래스"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/constants/app_strings.dart",
+      "type": "file",
+      "name": "app_strings.dart",
+      "filePath": "lib/core/constants/app_strings.dart",
+      "summary": "앱에서 사용하는 UI 문자열(레이블, 에러 메시지 등)을 한곳에 모아 정의하는 문자열 상수 파일.",
+      "tags": [
+        "상수",
+        "문자열",
+        "localization",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "class",
+      "name": "AppStrings",
+      "filePath": "lib/core/constants/app_strings.dart",
+      "lineRange": [
+        1,
+        90
+      ],
+      "summary": "화면 표시용 문자열 상수를 모아 놓은 static 전용 클래스.",
+      "tags": [
+        "상수",
+        "문자열",
+        "static-클래스"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/database_service.dart",
+      "type": "file",
+      "name": "database_service.dart",
+      "filePath": "lib/core/database/database_service.dart",
+      "summary": "Isar 로컬 데이터베이스 인스턴스를 싱글턴으로 열고 닫는 서비스. FavoriteLocationModel 스키마를 등록해 즐겨찾기 저장소의 기반을 제공한다.",
+      "tags": [
+        "database",
+        "singleton",
+        "isar",
+        "service"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "class",
+      "name": "DatabaseService",
+      "filePath": "lib/core/database/database_service.dart",
+      "lineRange": [
+        5,
+        26
+      ],
+      "summary": "앱 문서 디렉터리에 Isar DB를 lazy 하게 열어 재사용하고(close 포함), FavoriteLocationModelSchema를 등록하는 static 싱글턴 클래스.",
+      "tags": [
+        "database",
+        "singleton",
+        "isar"
+      ],
+      "complexity": "simple",
+      "languageNotes": "static getter `instance`에서 null 체크 후 lazy 초기화하는 Dart식 싱글턴 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/core/errors/exceptions.dart",
+      "type": "file",
+      "name": "exceptions.dart",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "summary": "데이터 계층에서 던지는 예외 타입 7종(Server, Cache, Network, Location, Permission, Validation, Unknown)을 정의한다. 클린 아키텍처에서 Failure로 변환되기 전 단계의 저수준 에러 표현이다.",
+      "tags": [
+        "에러-처리",
+        "exception",
+        "data-layer",
+        "type-definition"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "class",
+      "name": "ServerException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        1,
+        12
+      ],
+      "summary": "API 서버 오류를 나타내는 예외로, 메시지와 함께 HTTP statusCode를 담는다.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "network"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "class",
+      "name": "CacheException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        14,
+        21
+      ],
+      "summary": "로컬 캐시 읽기/쓰기 실패를 나타내는 예외.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "cache"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "class",
+      "name": "NetworkException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        23,
+        30
+      ],
+      "summary": "네트워크 연결 실패를 나타내는 예외.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "network"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "class",
+      "name": "LocationException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        32,
+        39
+      ],
+      "summary": "위치 정보 조회 실패를 나타내는 예외.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "위치"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "class",
+      "name": "PermissionException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        41,
+        48
+      ],
+      "summary": "권한(위치 등) 거부를 나타내는 예외.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "권한"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "class",
+      "name": "ValidationException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        50,
+        61
+      ],
+      "summary": "입력 검증 실패를 나타내는 예외로, 필드별 오류 목록(errors)을 함께 담는다.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "class",
+      "name": "UnknownException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [
+        63,
+        70
+      ],
+      "summary": "분류되지 않은 기타 오류를 나타내는 예외.",
+      "tags": [
+        "exception",
+        "에러-처리",
+        "fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/errors/failures.dart",
+      "type": "file",
+      "name": "failures.dart",
+      "filePath": "lib/core/errors/failures.dart",
+      "summary": "도메인 계층에서 Either의 Left 값으로 사용되는 Failure 추상 클래스와 7개 하위 타입을 정의한다. Equatable 기반으로 값 비교가 가능하다.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "functional",
+        "type-definition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:Failure",
+      "type": "class",
+      "name": "Failure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        3,
+        10
+      ],
+      "summary": "모든 실패 타입의 부모가 되는 추상 클래스. message를 공통 속성으로 가지며 Equatable을 상속해 값 동등성을 지원한다.",
+      "tags": [
+        "abstract-class",
+        "에러-처리",
+        "domain-layer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "class",
+      "name": "ServerFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        12,
+        22
+      ],
+      "summary": "서버 오류를 나타내는 Failure 하위 타입으로 statusCode를 추가로 담는다.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "network"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "class",
+      "name": "CacheFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        24,
+        26
+      ],
+      "summary": "로컬 캐시 실패를 나타내는 Failure 하위 타입.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "cache"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "class",
+      "name": "NetworkFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        28,
+        30
+      ],
+      "summary": "네트워크 연결 실패를 나타내는 Failure 하위 타입.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "network"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "class",
+      "name": "LocationFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        32,
+        34
+      ],
+      "summary": "위치 조회 실패를 나타내는 Failure 하위 타입.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "위치"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "class",
+      "name": "PermissionFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        36,
+        38
+      ],
+      "summary": "권한 거부를 나타내는 Failure 하위 타입.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "권한"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "class",
+      "name": "ValidationFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        40,
+        50
+      ],
+      "summary": "입력 검증 실패를 나타내는 Failure 하위 타입으로 필드별 오류 목록을 담는다.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "class",
+      "name": "UnknownFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [
+        52,
+        54
+      ],
+      "summary": "분류되지 않은 기타 실패를 나타내는 Failure 하위 타입.",
+      "tags": [
+        "에러-처리",
+        "domain-layer",
+        "fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/router/app_router_riverpod.dart",
+      "type": "file",
+      "name": "app_router_riverpod.dart",
+      "filePath": "lib/core/router/app_router_riverpod.dart",
+      "summary": "go_router 기반 앱 내비게이션을 정의하는 라우터 파일. 홈(날씨)과 즐겨찾기 라우트를 선언하고 라우팅 오류 시 표시할 에러 페이지를 제공한다.",
+      "tags": [
+        "routing",
+        "go-router",
+        "내비게이션",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "class",
+      "name": "AppRouterRiverpod",
+      "filePath": "lib/core/router/app_router_riverpod.dart",
+      "lineRange": [
+        14,
+        73
+      ],
+      "summary": "라우트 경로 상수('/'와 '/favorites')와 static GoRouter 인스턴스를 보유한 클래스. WeatherPageNew와 FavoritesPageRiverpod을 각 라우트에 매핑하고 errorBuilder로 404 화면을 처리한다.",
+      "tags": [
+        "routing",
+        "go-router",
+        "내비게이션"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "선언적 라우팅(GoRouter)을 static final 필드로 구성해 앱 전체에서 하나의 라우터 인스턴스를 공유한다."
+    },
+    {
+      "id": "file:lib/core/theme/app_text_styles.dart",
+      "type": "file",
+      "name": "app_text_styles.dart",
+      "filePath": "lib/core/theme/app_text_styles.dart",
+      "summary": "Pretendard 폰트 기반의 타이포그래피 스타일(제목, 본문, 캡션 등)을 static 상수로 정의하는 텍스트 스타일 모음. AppColors를 참조해 색상을 일관되게 적용한다.",
+      "tags": [
+        "테마",
+        "타이포그래피",
+        "디자인-시스템",
+        "상수"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "class",
+      "name": "AppTextStyles",
+      "filePath": "lib/core/theme/app_text_styles.dart",
+      "lineRange": [
+        10,
+        207
+      ],
+      "summary": "앱 전역 TextStyle 상수를 모아 놓은 static 전용 클래스.",
+      "tags": [
+        "테마",
+        "타이포그래피",
+        "static-클래스"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/core/theme/app_theme.dart",
+      "type": "file",
+      "name": "app_theme.dart",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "summary": "Material ThemeData(라이트/다크)를 구성하는 앱 테마 정의 파일. AppColors·AppSizes·AppTextStyles를 조합해 버튼, 입력 필드, 카드, 다이얼로그 등 위젯별 테마를 상세하게 설정한다.",
+      "tags": [
+        "테마",
+        "디자인-시스템",
+        "material-design",
+        "configuration"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "class",
+      "name": "AppTheme",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [
+        10,
+        266
+      ],
+      "summary": "lightTheme/darkTheme static getter로 ThemeData를 생성하는 클래스. AppBar, Button, InputDecoration, BottomSheet, Dialog, SnackBar, Chip 등 세부 위젯 테마를 모두 커스터마이징한다.",
+      "tags": [
+        "테마",
+        "material-design",
+        "static-클래스"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/utils/logger_utils.dart",
+      "type": "file",
+      "name": "logger_utils.dart",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "summary": "레벨별 로깅(debug~fatal), 네트워크·DB·캐시·보안 등 도메인별 로그, 파일 로깅과 로그 로테이션, 성능 측정(measurePerformance), 로그 통계까지 제공하는 종합 로깅 유틸리티. 파일 입출력은 StorageUtils에 위임한다.",
+      "tags": [
+        "utility",
+        "logging",
+        "성능-측정",
+        "진단"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "class",
+      "name": "LoggerUtils",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [
+        14,
+        685
+      ],
+      "summary": "로그 레벨 필터링, 콘솔/파일 이중 출력, 로그 파일 로테이션, 호출자 정보 추출, 성능 측정 래퍼를 제공하는 static 전용 로깅 클래스.",
+      "tags": [
+        "logging",
+        "static-클래스",
+        "utility"
+      ],
+      "complexity": "complex",
+      "languageNotes": "StackTrace.current를 파싱해 호출자 정보를 추출하고, 로그 파일 크기 기준 로테이션을 직접 구현했다."
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "class",
+      "name": "LogLevel",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [
+        688,
+        694
+      ],
+      "summary": "debug, info, warning, error, fatal 다섯 단계의 로그 레벨을 정의하는 enum.",
+      "tags": [
+        "enum",
+        "logging",
+        "type-definition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "class",
+      "name": "LogStats",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [
+        697,
+        746
+      ],
+      "summary": "레벨별 로그 개수, 총 크기, 파일 수와 에러 비율(errorRate) 계산을 제공하는 로그 통계 값 객체.",
+      "tags": [
+        "logging",
+        "value-object",
+        "통계"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/utils/storage_utils.dart",
+      "type": "file",
+      "name": "storage_utils.dart",
+      "filePath": "lib/core/utils/storage_utils.dart",
+      "summary": "SharedPreferences 키-값 저장, 파일/디렉터리 입출력, TTL 기반 캐시, 설정 내보내기/가져오기, 백업·복원까지 아우르는 로컬 저장소 유틸리티. LoggerUtils의 파일 로깅 등 앱 전반의 저장 작업이 이 클래스를 거친다.",
+      "tags": [
+        "utility",
+        "storage",
+        "cache",
+        "file-io",
+        "shared-preferences"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "class",
+      "name": "StorageUtils",
+      "filePath": "lib/core/utils/storage_utils.dart",
+      "lineRange": [
+        13,
+        703
+      ],
+      "summary": "타입별 SharedPreferences 접근자, path_provider 기반 디렉터리 조회, 파일 읽기/쓰기/복사/이동, 만료 캐시 정리, 저장소 용량 계산과 백업·복원을 담당하는 60여 개 static 메서드를 가진 저장소 클래스.",
+      "tags": [
+        "storage",
+        "static-클래스",
+        "file-io",
+        "cache"
+      ],
+      "complexity": "complex",
+      "languageNotes": "설정·캐시 키에 접두사(prefix)를 붙여 SharedPreferences 안에서 네임스페이스를 구분하는 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "type": "file",
+      "name": "favorites_local_data_source.dart",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "summary": "즐겨찾기 지역의 CRUD를 Isar 컬렉션으로 수행하는 로컬 데이터소스. 추상 인터페이스와 Isar 구현체를 함께 정의한다.",
+      "tags": [
+        "data-layer",
+        "datasource",
+        "isar",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "class",
+      "name": "FavoritesLocalDataSource",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "lineRange": [
+        4,
+        10
+      ],
+      "summary": "즐겨찾기 조회·추가·삭제·날씨 갱신·존재 확인 5개 메서드를 선언하는 추상 데이터소스 인터페이스.",
+      "tags": [
+        "abstract-class",
+        "datasource",
+        "interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "class",
+      "name": "FavoritesLocalDataSourceImpl",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "lineRange": [
+        12,
+        56
+      ],
+      "summary": "Isar 인스턴스를 주입받아 FavoriteLocationModel 컬렉션에 대해 트랜잭션 기반 CRUD를 수행하는 구현체.",
+      "tags": [
+        "datasource",
+        "isar",
+        "database",
+        "구현체"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "file",
+      "name": "favorite_location_model.dart",
+      "filePath": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "summary": "Isar @collection으로 정의된 즐겨찾기 지역 영속 모델. 위치 정보와 마지막 날씨 스냅샷을 저장하며, 5분 기준 날씨 신선도 판단(isWeatherFresh)을 제공한다.",
+      "tags": [
+        "data-model",
+        "isar",
+        "database",
+        "영속성"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "class",
+      "name": "FavoriteLocationModel",
+      "filePath": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "lineRange": [
+        6,
+        53
+      ],
+      "summary": "자동 증가 Id와 unique 인덱스가 걸린 name을 가진 Isar 컬렉션 모델. updateWeather로 날씨 스냅샷을 갱신하고 isWeatherFresh getter로 5분 이내 갱신 여부를 판단한다.",
+      "tags": [
+        "data-model",
+        "isar",
+        "collection"
+      ],
+      "complexity": "simple",
+      "languageNotes": "`part 'favorite_location_model.g.dart'`로 Isar 코드 생성 파일과 연결되는 Dart part 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "type": "file",
+      "name": "favorites_repository_impl.dart",
+      "filePath": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "summary": "도메인 FavoritesRepository 인터페이스의 데이터 계층 구현. 로컬 데이터소스 호출을 try-catch로 감싸 Either<Failure, T>로 변환하고, Isar 모델을 도메인 엔티티로 매핑한다.",
+      "tags": [
+        "repository",
+        "data-layer",
+        "clean-architecture",
+        "구현체"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "class",
+      "name": "FavoritesRepositoryImpl",
+      "filePath": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "lineRange": [
+        8,
+        103
+      ],
+      "summary": "FavoritesLocalDataSource를 주입받아 CRUD 결과를 Either<Failure, T>로 감싸 반환하고, _modelToEntity로 FavoriteLocationModel을 FavoriteLocation 엔티티로 변환하는 레포지토리 구현체.",
+      "tags": [
+        "repository",
+        "clean-architecture",
+        "functional",
+        "매핑"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "dartz의 Either를 사용해 예외 대신 함수형 방식으로 실패를 표현한다."
+    },
+    {
+      "id": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "file",
+      "name": "favorite_location.dart",
+      "filePath": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "summary": "즐겨찾기 지역을 표현하는 불변 도메인 엔티티. 위치·날씨 스냅샷 속성과 함께 copyWith, displayName, 날씨 신선도 판단 로직을 제공한다.",
+      "tags": [
+        "domain-layer",
+        "entity",
+        "data-model",
+        "불변성"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "class",
+      "name": "FavoriteLocation",
+      "filePath": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "lineRange": [
+        3,
+        76
+      ],
+      "summary": "Equatable을 상속한 불변 즐겨찾기 엔티티. hasWeatherData/isWeatherFresh getter와 copyWith를 제공해 도메인 로직에서 안전하게 사용된다.",
+      "tags": [
+        "entity",
+        "domain-layer",
+        "value-object"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "type": "file",
+      "name": "favorites_repository.dart",
+      "filePath": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "summary": "즐겨찾기 기능의 도메인 레포지토리 계약. 모든 메서드가 Either<Failure, T>를 반환하도록 정의해 데이터 계층 구현과 도메인을 분리한다.",
+      "tags": [
+        "domain-layer",
+        "repository",
+        "interface",
+        "clean-architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "class",
+      "name": "FavoritesRepository",
+      "filePath": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "lineRange": [
+        5,
+        21
+      ],
+      "summary": "즐겨찾기 조회·추가·삭제·날씨 갱신·존재 확인을 Either<Failure, T> 시그니처로 선언하는 추상 레포지토리 인터페이스.",
+      "tags": [
+        "abstract-class",
+        "repository",
+        "interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "type": "file",
+      "name": "favorites_page_riverpod.dart",
+      "filePath": "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "summary": "즐겨찾기 지역 목록 페이지. Riverpod provider들을 구독해 통계 섹션·검색창·즐겨찾기 리스트를 CustomScrollView로 렌더링하고, 위치 추가 바텀시트, 개별/전체 삭제 확인 다이얼로그, 당겨서 새로고침 등 CRUD UI 흐름을 처리합니다.",
+      "tags": [
+        "ui-page",
+        "favorites",
+        "riverpod",
+        "crud",
+        "search"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "type": "class",
+      "name": "FavoritesPageRiverpod",
+      "filePath": "lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "lineRange": [
+        13,
+        18
+      ],
+      "summary": "즐겨찾기 페이지의 루트 StatefulWidget. 실제 UI 구성과 상태 처리는 내부 private State 클래스(18개 메서드)가 담당합니다.",
+      "tags": [
+        "widget",
+        "ui-page",
+        "favorites"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "type": "file",
+      "name": "favorites_providers.dart",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "summary": "즐겨찾기 상태 관리를 위한 Riverpod provider 모음. Isar 기반 repository DI provider, 목록 CRUD를 담당하는 FavoritesList Notifier, 검색 상태(FavoritesSearch), 파생 provider(filteredFavorites/topFavorites/favoritesWithWeather)와 통계 값 객체(FavoritesStats)를 정의합니다.",
+      "tags": [
+        "provider",
+        "state-management",
+        "favorites",
+        "riverpod-annotation",
+        "crud"
+      ],
+      "complexity": "complex",
+      "languageNotes": "riverpod_annotation 코드 생성(part 'favorites_providers.g.dart')을 사용하는 Annotation 기반 provider 정의 파일입니다."
+    },
+    {
+      "id": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesRepository",
+      "type": "function",
+      "name": "favoritesRepository",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        17,
+        22
+      ],
+      "summary": "keepAlive Riverpod provider. DatabaseService의 Isar 인스턴스로 FavoritesLocalDataSourceImpl을 만들어 FavoritesRepositoryImpl을 생성·제공합니다.",
+      "tags": [
+        "provider",
+        "dependency-injection",
+        "repository-pattern"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesList",
+      "type": "class",
+      "name": "FavoritesList",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        34,
+        223
+      ],
+      "summary": "즐겨찾기 목록을 관리하는 AsyncNotifier. 로드/새로고침/추가(이름·좌표 근접 중복 검사)/삭제/날씨 정보 갱신/전체 삭제를 제공하며, 변경 시 상태를 낙관적으로 갱신하고 favoritesStats를 invalidate합니다.",
+      "tags": [
+        "notifier",
+        "state-management",
+        "crud",
+        "favorites"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesStats",
+      "type": "function",
+      "name": "favoritesStats",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        230,
+        249
+      ],
+      "summary": "즐겨찾기 목록에서 총 개수, 날씨 보유 개수, 최근 항목 등을 계산해 FavoritesStats 값 객체로 제공하는 파생 provider입니다.",
+      "tags": [
+        "provider",
+        "derived-state",
+        "statistics"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesSearch",
+      "type": "class",
+      "name": "FavoritesSearch",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        256,
+        271
+      ],
+      "summary": "즐겨찾기 검색어 상태를 관리하는 Notifier. setSearchQuery/clearSearch로 검색어를 갱신합니다.",
+      "tags": [
+        "notifier",
+        "search",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:filteredFavorites",
+      "type": "function",
+      "name": "filteredFavorites",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        278,
+        293
+      ],
+      "summary": "검색어로 지역명·국가명을 대소문자 무시 필터링한 즐겨찾기 목록을 제공하는 파생 provider입니다.",
+      "tags": [
+        "provider",
+        "derived-state",
+        "search",
+        "filtering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:topFavorites",
+      "type": "function",
+      "name": "topFavorites",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        304,
+        311
+      ],
+      "summary": "미리보기 용도로 즐겨찾기 상위 N개만 잘라 제공하는 파생 provider입니다.",
+      "tags": [
+        "provider",
+        "derived-state",
+        "favorites"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesWithWeather",
+      "type": "function",
+      "name": "favoritesWithWeather",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        322,
+        328
+      ],
+      "summary": "저장된 날씨 정보가 있는 즐겨찾기 항목만 필터링해 제공하는 파생 provider입니다.",
+      "tags": [
+        "provider",
+        "derived-state",
+        "filtering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesStats",
+      "type": "class",
+      "name": "FavoritesStats",
+      "filePath": "lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "lineRange": [
+        335,
+        369
+      ],
+      "summary": "즐겨찾기 통계 값 객체. 총 개수·날씨 보유 개수·최근 항목을 담고 날씨 커버리지 비율/퍼센트, isEmpty, 최대 용량(20개) 도달 여부를 계산합니다.",
+      "tags": [
+        "value-object",
+        "statistics",
+        "favorites"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "type": "file",
+      "name": "add_location_dialog.dart",
+      "filePath": "lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "summary": "즐겨찾기 위치를 수동 입력으로 추가하는 바텀시트 위젯. 이름/국가/위도/경도 폼과 좌표 범위 검증(_validateCoord)을 거쳐 onAdd 콜백으로 결과를 전달합니다.",
+      "tags": [
+        "widget",
+        "dialog",
+        "form",
+        "validation",
+        "favorites"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/widgets/add_location_dialog.dart:AddLocationDialog",
+      "type": "class",
+      "name": "AddLocationDialog",
+      "filePath": "lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "lineRange": [
+        9,
+        16
+      ],
+      "summary": "위치 추가 폼 StatefulWidget. 입력 검증 성공 시 이름·국가·위도·경도를 onAdd 콜백으로 넘기고 시트를 닫습니다.",
+      "tags": [
+        "widget",
+        "form",
+        "dialog"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "type": "file",
+      "name": "favorite_item_card.dart",
+      "filePath": "lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "summary": "즐겨찾기 목록의 개별 아이템 카드 위젯. 지역명·좌표·저장된 날씨(온도, WeatherIcon)를 표시하고 탭/삭제 콜백을 노출합니다.",
+      "tags": [
+        "widget",
+        "component",
+        "favorites",
+        "list-item"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/presentation/widgets/favorite_item_card.dart:FavoriteItemCard",
+      "type": "class",
+      "name": "FavoriteItemCard",
+      "filePath": "lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "lineRange": [
+        12,
+        143
+      ],
+      "summary": "FavoriteLocation 하나를 카드 형태로 그리는 StatelessWidget. 날씨 정보가 있으면 WeatherIcon과 온도를 함께 표시하고 onTap/onRemove 콜백을 제공합니다.",
+      "tags": [
+        "widget",
+        "component",
+        "list-item"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "type": "file",
+      "name": "weather_local_datasource.dart",
+      "filePath": "lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "summary": "번들 에셋 assets/data/weather_data.json을 lazy 로딩해 WeatherModel/WeatherForecastModel로 제공하는 로컬 데이터 소스. 추상 인터페이스와 구현체를 분리하고 실패 시 CacheException을 던집니다.",
+      "tags": [
+        "datasource",
+        "data-layer",
+        "local-cache",
+        "weather"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSource",
+      "type": "class",
+      "name": "WeatherLocalDataSource",
+      "filePath": "lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "lineRange": [
+        7,
+        12
+      ],
+      "summary": "지역명/좌표 기반 현재 날씨·예보 조회 4개 메서드를 정의하는 추상 데이터 소스 인터페이스입니다.",
+      "tags": [
+        "interface",
+        "datasource",
+        "abstraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSourceImpl",
+      "type": "class",
+      "name": "WeatherLocalDataSourceImpl",
+      "filePath": "lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "lineRange": [
+        14,
+        86
+      ],
+      "summary": "JSON 에셋을 1회 로딩·캐싱한 뒤 서울 기본 처리 등 지역별 날씨/예보 데이터를 모델로 변환해 반환하는 구현체입니다.",
+      "tags": [
+        "datasource",
+        "implementation",
+        "local-cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/models/weather_forecast_model.dart",
+      "type": "file",
+      "name": "weather_forecast_model.dart",
+      "filePath": "lib/features/weather/data/models/weather_forecast_model.dart",
+      "summary": "WeatherForecast 도메인 엔티티를 상속해 fromJson/toJson/fromEntity 직렬화를 제공하는 데이터 모델입니다.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "weather"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/data/models/weather_forecast_model.dart:WeatherForecastModel",
+      "type": "class",
+      "name": "WeatherForecastModel",
+      "filePath": "lib/features/weather/data/models/weather_forecast_model.dart",
+      "lineRange": [
+        3,
+        53
+      ],
+      "summary": "WeatherForecast를 상속한 JSON 직렬화 모델. fromJson 파싱, toJson 변환, fromEntity 매핑 팩토리를 제공합니다.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "dto"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/data/models/weather_model.dart",
+      "type": "file",
+      "name": "weather_model.dart",
+      "filePath": "lib/features/weather/data/models/weather_model.dart",
+      "summary": "Weather 도메인 엔티티를 상속해 fromJson/toJson/fromEntity 직렬화를 제공하는 데이터 모델입니다.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "weather"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/data/models/weather_model.dart:WeatherModel",
+      "type": "class",
+      "name": "WeatherModel",
+      "filePath": "lib/features/weather/data/models/weather_model.dart",
+      "lineRange": [
+        3,
+        109
+      ],
+      "summary": "Weather를 상속한 JSON 직렬화 모델. 위치·기온·습도·풍속 등 다수 필드의 fromJson/toJson과 fromEntity 매핑을 담당합니다.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "dto"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "type": "file",
+      "name": "weather_repository_impl.dart",
+      "filePath": "lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "summary": "WeatherRepository 구현체. 로컬 데이터 소스와 RealWeatherService를 통해 날씨/예보를 조회하고 모든 결과를 Either<Failure, T>로 감싸 에러 안전성을 보장하며 LoggerUtils로 로깅합니다.",
+      "tags": [
+        "repository-pattern",
+        "data-layer",
+        "error-handling",
+        "weather"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "dartz의 Either 타입으로 함수형 에러 처리를 적용해, 예외 대신 Failure를 값으로 반환하는 패턴을 사용합니다."
+    },
+    {
+      "id": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "type": "class",
+      "name": "WeatherRepositoryImpl",
+      "filePath": "lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "lineRange": [
+        15,
+        169
+      ],
+      "summary": "지역명/좌표 기반 조회는 주입받은 WeatherLocalDataSource로, 현재 위치 날씨는 RealWeatherService.getCurrentLocationWeather로 위임하고 예외를 Failure로 매핑하는 저장소 구현체입니다.",
+      "tags": [
+        "repository-pattern",
+        "implementation",
+        "error-handling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "type": "file",
+      "name": "korea_weather_service.dart",
+      "filePath": "lib/features/weather/data/services/korea_weather_service.dart",
+      "summary": "기상청 단기예보 API(VilageFcstInfoService_2.0) 클라이언트. 응답 카테고리(TMP/SKY/PTY/강수량 등) 파싱, 체감온도·풍속냉각·이슬점·자외선 추정 계산, 위경도→기상청 격자 변환(LCC 투영), 발표 기준시각 계산까지 담당합니다.",
+      "tags": [
+        "api-client",
+        "kma-api",
+        "weather-data",
+        "grid-conversion",
+        "service"
+      ],
+      "complexity": "complex",
+      "languageNotes": "기상청 API 키가 소스에 하드코딩되어 있어 환경변수 등으로 분리하는 것이 보안상 권장됩니다. 격자 변환은 Lambert Conformal Conic 투영 공식을 직접 구현했습니다."
+    },
+    {
+      "id": "class:lib/features/weather/data/services/korea_weather_service.dart:KoreaWeatherService",
+      "type": "class",
+      "name": "KoreaWeatherService",
+      "filePath": "lib/features/weather/data/services/korea_weather_service.dart",
+      "lineRange": [
+        10,
+        472
+      ],
+      "summary": "기상청 단기예보 조회와 응답 파싱, 파생 지표 계산(체감온도/이슬점/자외선), 격자 변환·기준시각 계산 static 메서드 13개를 제공하는 서비스 클래스입니다.",
+      "tags": [
+        "service",
+        "api-client",
+        "static-utility"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/data/services/korea_weather_service.dart:getWeatherForecast",
+      "type": "function",
+      "name": "getWeatherForecast",
+      "filePath": "lib/features/weather/data/services/korea_weather_service.dart",
+      "lineRange": [
+        22,
+        75
+      ],
+      "summary": "격자 좌표(nx, ny)와 기준 일시로 기상청 단기예보 API를 호출하고, 응답 코드를 검증한 뒤 파싱된 날씨 Map을 반환합니다.",
+      "tags": [
+        "api-call",
+        "http",
+        "weather-data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/data/services/korea_weather_service.dart:convertToGrid",
+      "type": "function",
+      "name": "convertToGrid",
+      "filePath": "lib/features/weather/data/services/korea_weather_service.dart",
+      "lineRange": [
+        413,
+        445
+      ],
+      "summary": "위도·경도를 기상청 예보에 필요한 격자 좌표(nx, ny)로 변환합니다. Lambert Conformal Conic 투영 공식을 직접 계산합니다.",
+      "tags": [
+        "utility",
+        "grid-conversion",
+        "geo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/services/location_service.dart",
+      "type": "file",
+      "name": "location_service.dart",
+      "filePath": "lib/features/weather/data/services/location_service.dart",
+      "summary": "geolocator 기반 위치 서비스. 위치 권한 요청과 현재 GPS 좌표 조회, VWorld Reverse Geocoding API를 통한 좌표→한글 주소 변환, 이를 묶은 종합 위치 정보(getCurrentLocationInfo)를 제공합니다.",
+      "tags": [
+        "service",
+        "geolocation",
+        "api-client",
+        "permission"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "VWorld API 키가 소스에 하드코딩되어 있습니다."
+    },
+    {
+      "id": "class:lib/features/weather/data/services/location_service.dart:LocationService",
+      "type": "class",
+      "name": "LocationService",
+      "filePath": "lib/features/weather/data/services/location_service.dart",
+      "lineRange": [
+        8,
+        167
+      ],
+      "summary": "위치 권한 확인/요청, GPS 좌표 조회, VWorld 역지오코딩, 종합 위치정보 반환 4개의 static 메서드를 제공하는 위치 서비스입니다.",
+      "tags": [
+        "service",
+        "geolocation",
+        "static-utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "type": "file",
+      "name": "real_weather_service.dart",
+      "filePath": "lib/features/weather/data/services/real_weather_service.dart",
+      "summary": "실제 위치 기반 날씨 조합 서비스. GPS 위치 조회→VWorld 주소 변환→기상청 격자 변환→단기예보 호출→Weather 엔티티 생성 파이프라인을 수행하고, GPS/API 실패 시 서울 기본 좌표와 더미 데이터로 단계별 폴백합니다.",
+      "tags": [
+        "service",
+        "orchestration",
+        "weather",
+        "fallback"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/weather/data/services/real_weather_service.dart:RealWeatherService",
+      "type": "class",
+      "name": "RealWeatherService",
+      "filePath": "lib/features/weather/data/services/real_weather_service.dart",
+      "lineRange": [
+        10,
+        323
+      ],
+      "summary": "LocationService와 KoreaWeatherService를 조합해 현재 위치의 Weather 엔티티를 만들고, 날씨 상태 판정·아이콘 매핑·더미/폴백 데이터 생성을 담당하는 서비스 클래스입니다.",
+      "tags": [
+        "service",
+        "orchestration",
+        "fallback"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/data/services/real_weather_service.dart:getCurrentLocationWeather",
+      "type": "function",
+      "name": "getCurrentLocationWeather",
+      "filePath": "lib/features/weather/data/services/real_weather_service.dart",
+      "lineRange": [
+        19,
+        94
+      ],
+      "summary": "GPS→주소→격자→기상청 API 순으로 현재 위치 날씨를 조회하는 메인 진입 메서드. 각 단계 실패 시 서울 좌표·더미 데이터로 폴백해 항상 Weather를 반환하려 시도합니다.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "fallback",
+        "async"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "file",
+      "name": "weather.dart",
+      "filePath": "lib/features/weather/domain/entities/weather.dart",
+      "summary": "날씨 도메인 엔티티 정의 파일. 위치·현재 기온·상태·최고/최저·습도·풍속·기압·가시거리·자외선·일출일몰 등 필드를 가진 불변 Weather 클래스를 제공합니다.",
+      "tags": [
+        "domain-layer",
+        "entity",
+        "type-definition",
+        "weather"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/domain/entities/weather.dart:Weather",
+      "type": "class",
+      "name": "Weather",
+      "filePath": "lib/features/weather/domain/entities/weather.dart",
+      "lineRange": [
+        3,
+        140
+      ],
+      "summary": "Equatable 기반 불변 날씨 엔티티. 다수의 기상 필드와 copyWith를 제공하며 데이터/프레젠테이션 레이어 전반에서 공용으로 사용됩니다.",
+      "tags": [
+        "entity",
+        "value-object",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "file",
+      "name": "weather_forecast.dart",
+      "filePath": "lib/features/weather/domain/entities/weather_forecast.dart",
+      "summary": "일별 예보 도메인 엔티티 정의 파일. 날짜·상태·최고/최저 기온 등을 가진 불변 WeatherForecast 클래스를 제공합니다.",
+      "tags": [
+        "domain-layer",
+        "entity",
+        "type-definition",
+        "forecast"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/domain/entities/weather_forecast.dart:WeatherForecast",
+      "type": "class",
+      "name": "WeatherForecast",
+      "filePath": "lib/features/weather/domain/entities/weather_forecast.dart",
+      "lineRange": [
+        3,
+        57
+      ],
+      "summary": "Equatable 기반 불변 일별 예보 엔티티. props와 copyWith를 제공합니다.",
+      "tags": [
+        "entity",
+        "value-object",
+        "immutable"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "type": "file",
+      "name": "weather_repository.dart",
+      "filePath": "lib/features/weather/domain/repositories/weather_repository.dart",
+      "summary": "날씨 데이터 조회를 위한 추상 리포지토리 인터페이스로, 지역명·좌표 기반 현재 날씨/예보 조회와 현재 위치 날씨 조회 메서드를 정의합니다. 실제 구현은 데이터 계층의 WeatherRepositoryImpl이 담당합니다.",
+      "tags": [
+        "interface",
+        "domain-layer",
+        "repository",
+        "abstraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "class",
+      "name": "WeatherRepository",
+      "filePath": "lib/features/weather/domain/repositories/weather_repository.dart",
+      "lineRange": [
+        6,
+        14
+      ],
+      "summary": "현재 날씨·예보를 지역명 또는 좌표로 조회하고 현재 위치 날씨를 가져오는 5개의 추상 메서드를 정의하며, 모두 Either<Failure, T>를 반환해 에러를 함수형으로 처리합니다.",
+      "tags": [
+        "interface",
+        "abstract-class",
+        "repository",
+        "domain-layer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "type": "file",
+      "name": "scene_foreground.dart",
+      "filePath": "lib/features/weather/presentation/background/scene_foreground.dart",
+      "summary": "시간대(day/sunset/night)에 따라 텍스트·아이콘·글래스 카드 색상 등 전경(foreground) 색상 팔레트를 제공하는 불변 값 객체로, 배경 위에 놓이는 콘텐츠의 가독성을 보장합니다.",
+      "tags": [
+        "theming",
+        "value-object",
+        "widget",
+        "background"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/scene_foreground.dart:SceneForeground",
+      "type": "class",
+      "name": "SceneForeground",
+      "filePath": "lib/features/weather/presentation/background/scene_foreground.dart",
+      "lineRange": [
+        11,
+        80
+      ],
+      "summary": "textPrimary/Secondary/Tertiary, iconColor, glassTint, glassBorder, circleButtonTint, isDark 등 시간대별 전경 색상 세트를 담는 불변 값 객체이며, heroShadows getter로 히어로 텍스트용 그림자도 제공합니다.",
+      "tags": [
+        "value-object",
+        "theming",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_foreground.dart:of",
+      "type": "function",
+      "name": "of",
+      "filePath": "lib/features/weather/presentation/background/scene_foreground.dart",
+      "lineRange": [
+        51,
+        79
+      ],
+      "summary": "TimeOfDayBand에 따라 낮/저녁은 밝은 배경용 어두운 글자(토스 그레이) 색상 세트를, 밤은 어두운 배경용 밝은 글자 색상 세트를 반환하는 SceneForeground의 정적 팩토리 메서드입니다.",
+      "tags": [
+        "factory",
+        "theming",
+        "static-method"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "type": "file",
+      "name": "scene_palette.dart",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "summary": "장면(scene)과 시간대(band) 조합별로 하늘 그라데이션, 실루엣 틴트, 해/달 색상을 결정하는 순수 함수 기반 배경 팔레트 조회 로직입니다.",
+      "tags": [
+        "theming",
+        "value-object",
+        "pure-function",
+        "background"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/scene_palette.dart:ScenePalette",
+      "type": "class",
+      "name": "ScenePalette",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        10,
+        33
+      ],
+      "summary": "하늘 그라데이션(skyGradient), 실루엣 틴트, 해/달 본체 색, 헤일로 색, 해 표시 여부(showSun)를 담는 불변 값 객체입니다.",
+      "tags": [
+        "value-object",
+        "theming",
+        "immutable"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_palette.dart:paletteFor",
+      "type": "function",
+      "name": "paletteFor",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        36,
+        44
+      ],
+      "summary": "장면과 시간대 조합을 받아 하늘 그라데이션·실루엣 틴트·해/달 색상을 조합한 ScenePalette 인스턴스를 생성하는 조회 함수입니다.",
+      "tags": [
+        "pure-function",
+        "factory",
+        "theming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_palette.dart:_skyGradient",
+      "type": "function",
+      "name": "_skyGradient",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        48,
+        96
+      ],
+      "summary": "장면(clear/partlyCloudy/cloudy/rain/snow)과 시간대(day/sunset/night)의 모든 조합에 대해 하드코딩된 하늘 그라데이션 색상 쌍을 반환하는 내부 룩업 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "color"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_palette.dart:_silhouetteTint",
+      "type": "function",
+      "name": "_silhouetteTint",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        100,
+        132
+      ],
+      "summary": "장면과 시간대에 따라 풍경 실루엣 SVG에 적용할 틴트 색상을 반환하는 내부 룩업 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "color"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_palette.dart:_celestialColor",
+      "type": "function",
+      "name": "_celestialColor",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        136,
+        145
+      ],
+      "summary": "시간대에 따라 해 또는 달 본체의 색상을 반환하는 내부 룩업 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "color"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/scene_palette.dart:_celestialGlow",
+      "type": "function",
+      "name": "_celestialGlow",
+      "filePath": "lib/features/weather/presentation/background/scene_palette.dart",
+      "lineRange": [
+        147,
+        156
+      ],
+      "summary": "시간대에 따라 해/달 주변 헤일로 글로우 색상을 반환하는 내부 룩업 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "color"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "type": "file",
+      "name": "weather_background.dart",
+      "filePath": "lib/features/weather/presentation/background/weather_background.dart",
+      "summary": "하늘 그라데이션, 해/달, 틴트된 풍경 실루엣(SVG)을 겹겹이 쌓아 날씨 화면의 정적 배경을 렌더링하며, scene/band 전환 시 AnimatedSwitcher로 부드럽게 크로스페이드합니다.",
+      "tags": [
+        "widget",
+        "background",
+        "animation",
+        "svg"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/weather_background.dart:WeatherBackground",
+      "type": "class",
+      "name": "WeatherBackground",
+      "filePath": "lib/features/weather/presentation/background/weather_background.dart",
+      "lineRange": [
+        12,
+        60
+      ],
+      "summary": "scene과 band를 받아 paletteFor로 팔레트를 조회하고 하늘 그라데이션·해/달(_Celestial)·SVG 실루엣을 Stack으로 합성한 뒤 AnimatedSwitcher로 전환 애니메이션을 적용하는 StatelessWidget입니다.",
+      "tags": [
+        "widget",
+        "stateless",
+        "background",
+        "animation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/weather_background.dart:_Celestial",
+      "type": "class",
+      "name": "_Celestial",
+      "filePath": "lib/features/weather/presentation/background/weather_background.dart",
+      "lineRange": [
+        63,
+        99
+      ],
+      "summary": "ScenePalette의 celestialColor/Glow 값을 이용해 해 또는 달을 원과 이중 BoxShadow(헤일로)로 그리는 내부 위젯입니다.",
+      "tags": [
+        "widget",
+        "private",
+        "background"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "type": "file",
+      "name": "weather_effect_overlay.dart",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "summary": "정적 배경 위에 비/눈/구름 파티클 애니메이션을 CustomPainter로 그리는 모션 오버레이 위젯으로, scene에 따라 이펙트 종류·지속시간·파티클 개수를 결정하고 단일 AnimationController로 프레임마다 위치를 재계산합니다.",
+      "tags": [
+        "widget",
+        "animation",
+        "custom-painter",
+        "background"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:WeatherEffectOverlay",
+      "type": "class",
+      "name": "WeatherEffectOverlay",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        13,
+        25
+      ],
+      "summary": "scene과 band를 받아 상태를 가진 _WeatherEffectOverlayState를 생성하는 StatefulWidget으로, 비/눈/구름 파티클 오버레이의 진입점입니다.",
+      "tags": [
+        "widget",
+        "stateful",
+        "animation",
+        "background"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:_WeatherEffectOverlayState",
+      "type": "class",
+      "name": "_WeatherEffectOverlayState",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        29,
+        171
+      ],
+      "summary": "AnimationController로 파티클 애니메이션을 구동하며, scene이 바뀌면 이펙트 종류·지속시간·파티클 리스트를 갱신하고 AnimatedBuilder와 CustomPaint로 렌더링하는 State 클래스입니다.",
+      "tags": [
+        "state",
+        "animation-controller",
+        "particles"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:_EffectPainter",
+      "type": "class",
+      "name": "_EffectPainter",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        190,
+        275
+      ],
+      "summary": "CustomPainter를 상속해 비(사선), 눈(원), 구름(둥근 블롭 조합)을 파티클 위상과 진행값에 따라 캔버스에 직접 그리는 페인터 클래스입니다.",
+      "tags": [
+        "custom-painter",
+        "canvas",
+        "rendering"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:didUpdateWidget",
+      "type": "function",
+      "name": "didUpdateWidget",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        43,
+        54
+      ],
+      "summary": "scene이 바뀌어 이펙트 종류가 달라지면 AnimationController의 지속시간을 재설정하고 파티클을 새로 생성한 뒤 애니메이션을 재시작합니다.",
+      "tags": [
+        "lifecycle",
+        "state-update"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_durationFor",
+      "type": "function",
+      "name": "_durationFor",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        62,
+        71
+      ],
+      "summary": "이펙트 종류(비/눈/구름)에 따라 애니메이션 반복 주기(Duration)를 반환하는 내부 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "animation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_effectFor",
+      "type": "function",
+      "name": "_effectFor",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        73,
+        84
+      ],
+      "summary": "WeatherScene을 rain/snow/clouds 3종의 파티클 이펙트로 매핑하는 내부 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_countFor",
+      "type": "function",
+      "name": "_countFor",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        86,
+        99
+      ],
+      "summary": "장면별로 생성할 파티클 개수를 반환하는 내부 함수입니다(비 90개, 눈 70개, 구름 2~6개 등).",
+      "tags": [
+        "private",
+        "lookup-table"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_buildParticles",
+      "type": "function",
+      "name": "_buildParticles",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        101,
+        133
+      ],
+      "summary": "장면(scene)의 index를 시드로 한 Random을 이용해 이펙트별 위치·위상·주기·크기·드리프트 값을 가진 파티클 리스트를 1회 생성하는 함수입니다.",
+      "tags": [
+        "particle-generation",
+        "random",
+        "initialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_particleColor",
+      "type": "function",
+      "name": "_particleColor",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        158,
+        170
+      ],
+      "summary": "이펙트 종류와 시간대(밤 여부)에 따라 파티클 색상과 투명도를 결정하는 내부 함수입니다.",
+      "tags": [
+        "private",
+        "color",
+        "theming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:paint",
+      "type": "function",
+      "name": "paint",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        204,
+        213
+      ],
+      "summary": "_EffectPainter의 paint 메서드로, 이펙트 종류에 따라 _paintRain/_paintSnow/_paintClouds 중 하나를 호출해 실제 그리기를 위임합니다.",
+      "tags": [
+        "custom-painter",
+        "dispatch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintRain",
+      "type": "function",
+      "name": "_paintRain",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        215,
+        227
+      ],
+      "summary": "파티클의 위상과 진행값을 이용해 화면 위에서 아래로 떨어지는 빗줄기를 사선으로 그리는 함수입니다.",
+      "tags": [
+        "custom-painter",
+        "canvas",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintSnow",
+      "type": "function",
+      "name": "_paintSnow",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        229,
+        239
+      ],
+      "summary": "sin 함수로 좌우 흔들림(wobble)을 계산해 눈송이를 원으로 그리는 함수입니다.",
+      "tags": [
+        "custom-painter",
+        "canvas",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintClouds",
+      "type": "function",
+      "name": "_paintClouds",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        241,
+        257
+      ],
+      "summary": "화면 밖에서 이음매 없이 순환하도록 좌표를 계산하고 흐림(MaskFilter) 처리된 블롭 3개를 조합해 구름 한 점을 그리는 함수입니다.",
+      "tags": [
+        "custom-painter",
+        "canvas",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_blob",
+      "type": "function",
+      "name": "_blob",
+      "filePath": "lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "lineRange": [
+        259,
+        267
+      ],
+      "summary": "중심 좌표와 너비/높이를 받아 둥근 사각형(RRect)을 그리는 구름 블롭 그리기 헬퍼 함수입니다.",
+      "tags": [
+        "custom-painter",
+        "canvas",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "file",
+      "name": "weather_scene.dart",
+      "filePath": "lib/features/weather/presentation/background/weather_scene.dart",
+      "summary": "7가지 날씨 condition 문자열을 5개 장면(WeatherScene) 원형으로 압축하고, 일출/일몰 시각을 기준으로 시간대 밴드(TimeOfDayBand: day/sunset/night)를 산출하는 배경 도메인 로직입니다.",
+      "tags": [
+        "domain-logic",
+        "enum",
+        "background",
+        "pure-function"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveScene",
+      "type": "function",
+      "name": "resolveScene",
+      "filePath": "lib/features/weather/presentation/background/weather_scene.dart",
+      "lineRange": [
+        29,
+        70
+      ],
+      "summary": "Weather 엔티티의 condition을 우선 매칭하고, 실패 시 precipitationType과 skyCondition으로 순차 폴백하여 5개 WeatherScene 중 하나를 결정합니다.",
+      "tags": [
+        "pure-function",
+        "domain-logic",
+        "fallback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveTimeOfDay",
+      "type": "function",
+      "name": "resolveTimeOfDay",
+      "filePath": "lib/features/weather/presentation/background/weather_scene.dart",
+      "lineRange": [
+        79,
+        102
+      ],
+      "summary": "현재 시각(now)과 Weather의 일출/일몰 시각을 비교해 margin(기본 45분) 이내면 sunset, 그 범위를 벗어나 밤이면 night, 그 외는 day로 시간대 밴드를 산출합니다. now를 주입할 수 있어 테스트/디버그에 유리합니다.",
+      "tags": [
+        "pure-function",
+        "domain-logic",
+        "date-time"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/background/weather_scene.dart:silhouetteAsset",
+      "type": "function",
+      "name": "silhouetteAsset",
+      "filePath": "lib/features/weather/presentation/background/weather_scene.dart",
+      "lineRange": [
+        14,
+        25
+      ],
+      "summary": "WeatherScene 확장(extension) getter로, 장면이 사용할 실루엣 SVG 에셋 경로(rain/snow/base 3종 공유)를 반환합니다.",
+      "tags": [
+        "extension",
+        "asset-mapping"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "type": "file",
+      "name": "weather_page_new.dart",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "summary": "날씨/시간대별 일러스트 배경과 토스 스타일 글래스 UI로 구성된 날씨 메인 페이지로, 현재 날씨·상세 정보·주간 예보를 표시하고 디버그 빌드에서는 장면/시간대를 강제 전환하는 디버그 바를 제공합니다.",
+      "tags": [
+        "page",
+        "widget",
+        "riverpod",
+        "entry-point"
+      ],
+      "complexity": "complex",
+      "languageNotes": "ConsumerStatefulWidget과 Riverpod ref.watch/ref.read를 조합해 상태 구독과 명령형 액션 호출을 분리하는 전형적인 Riverpod 패턴을 사용합니다."
+    },
+    {
+      "id": "class:lib/features/weather/presentation/pages/weather_page_new.dart:WeatherPageNew",
+      "type": "class",
+      "name": "WeatherPageNew",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        23,
+        28
+      ],
+      "summary": "날씨 메인 페이지의 진입 위젯(ConsumerStatefulWidget)으로, 실제 상태와 렌더링은 _WeatherPageNewState에 위임합니다.",
+      "tags": [
+        "widget",
+        "entry-point",
+        "stateful"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "type": "class",
+      "name": "_WeatherPageNewState",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        30,
+        338
+      ],
+      "summary": "currentWeatherProvider를 구독해 로딩/에러/데이터 상태별 화면을 그리고, 배경(WeatherBackground)·모션 오버레이(WeatherEffectOverlay)·상세 카드·예보 카드를 조립하며 디버그 모드에서 scene/band를 오버라이드하는 상태 클래스입니다.",
+      "tags": [
+        "state",
+        "riverpod",
+        "composition"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildError",
+      "type": "function",
+      "name": "_buildError",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        76,
+        115
+      ],
+      "summary": "날씨 로딩 실패 시 아이콘·에러 메시지·다시 시도 버튼을 보여주며, 버튼 탭 시 loadCurrentLocationWeather를 재호출하는 에러 화면을 구성합니다.",
+      "tags": [
+        "error-state",
+        "widget",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildContent",
+      "type": "function",
+      "name": "_buildContent",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        119,
+        145
+      ],
+      "summary": "예보 상태를 구독하고 RefreshIndicator로 당겨서 새로고침(현재 날씨+예보 동시 갱신)을 지원하며, 상단 바·히어로·상세 카드·예보 카드를 CustomScrollView 슬리버로 배치합니다.",
+      "tags": [
+        "scroll-view",
+        "refresh",
+        "composition"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildTopBar",
+      "type": "function",
+      "name": "_buildTopBar",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        148,
+        183
+      ],
+      "summary": "위치명, 새로고침 버튼(refreshWeather 호출), 즐겨찾기 페이지 이동 버튼(context.push('/favorites'))으로 구성된 상단 바를 그립니다.",
+      "tags": [
+        "app-bar",
+        "navigation",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_circleIconButton",
+      "type": "function",
+      "name": "_circleIconButton",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        185,
+        209
+      ],
+      "summary": "로딩 중이면 원형 프로그레스 인디케이터를, 아니면 아이콘을 보여주는 재사용 가능한 원형 아이콘 버튼을 만드는 헬퍼입니다.",
+      "tags": [
+        "button",
+        "widget",
+        "helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildHero",
+      "type": "function",
+      "name": "_buildHero",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        212,
+        284
+      ],
+      "summary": "날씨 아이콘, 큼직한 현재 온도, 날씨 설명, 최고/최저 온도(있는 경우)를 시간대 전경 색(fg)에 맞춰 보여주는 히어로 섹션을 구성합니다.",
+      "tags": [
+        "hero-section",
+        "widget",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildDebugBar",
+      "type": "function",
+      "name": "_buildDebugBar",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        289,
+        319
+      ],
+      "summary": "디버그 빌드 전용으로, 실제 날씨/시각 없이 모든 장면×시간대 조합을 순환하며 미리볼 수 있는 칩 3개(장면, 시간대, 리셋)를 제공합니다.",
+      "tags": [
+        "debug",
+        "widget",
+        "kdebugmode"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_debugChip",
+      "type": "function",
+      "name": "_debugChip",
+      "filePath": "lib/features/weather/presentation/pages/weather_page_new.dart",
+      "lineRange": [
+        321,
+        337
+      ],
+      "summary": "디버그 바에서 사용하는 검정 반투명 배경의 탭 가능한 라벨 칩 하나를 만드는 헬퍼입니다.",
+      "tags": [
+        "debug",
+        "widget",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "type": "file",
+      "name": "weather_providers.dart",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "summary": "Riverpod 코드 생성 기반으로 날씨 리포지토리/로컬 데이터소스 의존성 주입, 현재 날씨·예보 상태 관리(AsyncValue), 검색 히스토리, 온도/풍속/기압 단위 설정을 담당하는 Provider와 Notifier 모음입니다.",
+      "tags": [
+        "provider",
+        "riverpod",
+        "state-management",
+        "dependency-injection"
+      ],
+      "complexity": "complex",
+      "languageNotes": "riverpod_annotation의 @Riverpod 코드 생성 방식을 사용하며 weather_providers.g.dart part 파일에 생성 코드가 위치합니다."
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherLocalDataSource",
+      "type": "function",
+      "name": "weatherLocalDataSource",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        17,
+        20
+      ],
+      "summary": "keepAlive Provider로 WeatherLocalDataSourceImpl 싱글톤 인스턴스를 생성해 앱 전체에 로컬 캐시/DB 접근 데이터소스를 제공합니다.",
+      "tags": [
+        "provider",
+        "singleton",
+        "dependency-injection"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherRepository",
+      "type": "function",
+      "name": "weatherRepository",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        27,
+        34
+      ],
+      "summary": "weatherLocalDataSourceProvider를 주입받아 WeatherRepositoryImpl 인스턴스를 생성하는 keepAlive Provider로, 의존성 주입의 최종 조립 지점입니다.",
+      "tags": [
+        "provider",
+        "dependency-injection",
+        "singleton"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/providers/weather_providers.dart:CurrentWeather",
+      "type": "class",
+      "name": "CurrentWeather",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        41,
+        182
+      ],
+      "summary": "현재 날씨를 AsyncValue<Weather?>로 관리하는 Riverpod Notifier로, 지역명/좌표/현재 위치 기반 조회, 새로고침, 초기화 메서드를 제공하며 조회 성공 시 예보 데이터도 함께 자동 로드합니다.",
+      "tags": [
+        "notifier",
+        "riverpod",
+        "async-state",
+        "state-management"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByLocation",
+      "type": "function",
+      "name": "loadWeatherByLocation",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        57,
+        82
+      ],
+      "summary": "지역명으로 리포지토리의 getCurrentWeather를 호출해 상태를 로딩→성공/에러로 갱신합니다.",
+      "tags": [
+        "async",
+        "state-update",
+        "riverpod"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByCoordinates",
+      "type": "function",
+      "name": "loadWeatherByCoordinates",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        90,
+        123
+      ],
+      "summary": "GPS 좌표로 getCurrentWeatherByCoordinates를 호출해 날씨를 조회하고, 성공 시 동일 좌표로 예보(loadForecastByCoordinates)도 자동 로드합니다.",
+      "tags": [
+        "async",
+        "state-update",
+        "riverpod"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadCurrentLocationWeather",
+      "type": "function",
+      "name": "loadCurrentLocationWeather",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        129,
+        156
+      ],
+      "summary": "GPS 권한 요청과 좌표 획득을 포함한 getCurrentLocationWeather를 호출해 현재 위치 날씨를 조회하고, 성공 시 해당 위치의 예보도 자동 로드합니다. 앱 시작 시 initState에서 호출되는 핵심 진입 메서드입니다.",
+      "tags": [
+        "async",
+        "state-update",
+        "geolocation",
+        "riverpod"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshWeather",
+      "type": "function",
+      "name": "refreshWeather",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        165,
+        174
+      ],
+      "summary": "현재 상태에 저장된 좌표를 재사용해 loadWeatherByCoordinates를 다시 호출함으로써 날씨 데이터를 새로고침합니다.",
+      "tags": [
+        "refresh",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherForecastNotifier",
+      "type": "class",
+      "name": "WeatherForecastNotifier",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        189,
+        280
+      ],
+      "summary": "주간 예보 목록을 AsyncValue<List<WeatherForecast>>로 관리하는 keepAlive Notifier로, 지역명/좌표 기반 조회와 새로고침, 초기화 메서드를 제공합니다.",
+      "tags": [
+        "notifier",
+        "riverpod",
+        "async-state",
+        "forecast"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByLocation",
+      "type": "function",
+      "name": "loadForecastByLocation",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        203,
+        224
+      ],
+      "summary": "지역명으로 리포지토리의 getWeatherForecast를 호출해 7일 예보 상태를 갱신합니다.",
+      "tags": [
+        "async",
+        "state-update",
+        "forecast"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByCoordinates",
+      "type": "function",
+      "name": "loadForecastByCoordinates",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        230,
+        257
+      ],
+      "summary": "GPS 좌표로 getWeatherForecastByCoordinates를 호출해 예보 상태를 갱신하는 메서드로, CurrentWeather 조회 성공 시 자동으로 연쇄 호출됩니다.",
+      "tags": [
+        "async",
+        "state-update",
+        "forecast"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshForecast",
+      "type": "function",
+      "name": "refreshForecast",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        262,
+        274
+      ],
+      "summary": "현재 날씨 상태의 좌표를 참조해 loadForecastByCoordinates를 재호출함으로써 예보 데이터를 새로고침합니다.",
+      "tags": [
+        "refresh",
+        "forecast",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherSearchHistory",
+      "type": "class",
+      "name": "WeatherSearchHistory",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        287,
+        329
+      ],
+      "summary": "최근 검색한 지역명을 최대 10개까지 저장하는 Notifier<List<String>>로, 중복 제거 후 최신순으로 추가하고 개별/전체 삭제 기능을 제공합니다.",
+      "tags": [
+        "notifier",
+        "riverpod",
+        "search-history"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:addSearchHistory",
+      "type": "function",
+      "name": "addSearchHistory",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        303,
+        318
+      ],
+      "summary": "기존 항목을 제거하고 맨 앞에 새 지역명을 삽입한 뒤 최대 10개를 초과하면 오래된 항목을 잘라내는 검색 히스토리 추가 로직입니다.",
+      "tags": [
+        "search-history",
+        "list-manipulation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnitPreferences",
+      "type": "class",
+      "name": "WeatherUnitPreferences",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        336,
+        356
+      ],
+      "summary": "온도/풍속/기압 표시 단위를 WeatherUnits 상태로 관리하는 Notifier로, 각 단위를 개별적으로 변경하는 setter 메서드를 제공합니다.",
+      "tags": [
+        "notifier",
+        "riverpod",
+        "user-preferences"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnits",
+      "type": "class",
+      "name": "WeatherUnits",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        359,
+        381
+      ],
+      "summary": "temperatureUnit/windSpeedUnit/pressureUnit 3가지 단위 설정을 담는 불변 값 객체로, copyWith로 일부 값만 변경한 새 인스턴스를 생성할 수 있습니다.",
+      "tags": [
+        "value-object",
+        "immutable",
+        "user-preferences"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/providers/weather_providers.dart:copyWith",
+      "type": "function",
+      "name": "copyWith",
+      "filePath": "lib/features/weather/presentation/providers/weather_providers.dart",
+      "lineRange": [
+        370,
+        380
+      ],
+      "summary": "WeatherUnits의 일부 필드만 교체한 새 인스턴스를 반환하는 불변 갱신 메서드입니다.",
+      "tags": [
+        "immutable-update",
+        "value-object"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "type": "file",
+      "name": "forecast_card.dart",
+      "filePath": "lib/features/weather/presentation/widgets/forecast_card.dart",
+      "summary": "주간 예보를 요일·날씨 아이콘·설명·최저/최고 온도로 정리해 글래스 카드 리스트 형태로 보여주는 위젯입니다.",
+      "tags": [
+        "widget",
+        "component",
+        "forecast",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "type": "class",
+      "name": "ForecastCard",
+      "filePath": "lib/features/weather/presentation/widgets/forecast_card.dart",
+      "lineRange": [
+        16,
+        106
+      ],
+      "summary": "예보 리스트(WeatherForecast)와 전경 색(fg)을 받아 GlassCard 안에 요일별 행(_buildRow)을 구분선과 함께 나열하는 StatelessWidget입니다.",
+      "tags": [
+        "widget",
+        "stateless",
+        "forecast",
+        "list"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/forecast_card.dart:_buildRow",
+      "type": "function",
+      "name": "_buildRow",
+      "filePath": "lib/features/weather/presentation/widgets/forecast_card.dart",
+      "lineRange": [
+        50,
+        88
+      ],
+      "summary": "예보 한 항목을 요일 라벨, 날씨 아이콘, 설명, 최저/최고 온도가 나열된 한 줄로 렌더링하며 오늘인 경우 강조 색을 적용합니다.",
+      "tags": [
+        "widget",
+        "row-layout",
+        "helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/forecast_card.dart:_formatDate",
+      "type": "function",
+      "name": "_formatDate",
+      "filePath": "lib/features/weather/presentation/widgets/forecast_card.dart",
+      "lineRange": [
+        90,
+        105
+      ],
+      "summary": "날짜와 오늘 사이의 일수 차이를 계산해 '오늘', '내일' 또는 요일명으로 변환하는 포맷 함수입니다.",
+      "tags": [
+        "date-formatting",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "type": "file",
+      "name": "glass_card.dart",
+      "filePath": "lib/features/weather/presentation/widgets/glass_card.dart",
+      "summary": "배경을 블러 처리해 반투명 글래스모피즘 카드 효과를 만드는 재사용 가능한 컨테이너 위젯으로, 시간대별 tint/borderColor를 주입받아 배경 위에서도 가독성을 유지합니다.",
+      "tags": [
+        "widget",
+        "component",
+        "reusable",
+        "glassmorphism"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/widgets/glass_card.dart:GlassCard",
+      "type": "class",
+      "name": "GlassCard",
+      "filePath": "lib/features/weather/presentation/widgets/glass_card.dart",
+      "lineRange": [
+        11,
+        48
+      ],
+      "summary": "ClipRRect + BackdropFilter(ImageFilter.blur)로 뒤 배경을 블러 처리하고, 반투명 tint와 헤어라인 보더를 가진 컨테이너에 child를 감싸는 재사용 가능한 글래스 카드 위젯입니다.",
+      "tags": [
+        "widget",
+        "stateless",
+        "reusable",
+        "blur-effect"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "type": "file",
+      "name": "weather_details_card.dart",
+      "filePath": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "summary": "습도·풍속·기압·가시거리·자외선·체감온도 등 상세 날씨 정보를 글래스 타일 그리드와 일출/일몰 카드로 보여주는 위젯입니다.",
+      "tags": [
+        "widget",
+        "component",
+        "weather-details",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:WeatherDetailsCard",
+      "type": "class",
+      "name": "WeatherDetailsCard",
+      "filePath": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "lineRange": [
+        15,
+        146
+      ],
+      "summary": "Weather 엔티티와 전경 색(fg)을 받아 습도/풍속/기압/가시거리/자외선/체감온도를 2열 타일 그리드(_DetailTile)와 일출·일몰 카드로 배치하는 StatelessWidget입니다.",
+      "tags": [
+        "widget",
+        "stateless",
+        "weather-details",
+        "grid"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/weather_details_card.dart:_buildSunCard",
+      "type": "function",
+      "name": "_buildSunCard",
+      "filePath": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "lineRange": [
+        97,
+        127
+      ],
+      "summary": "일출/일몰 시각을 아이콘·라벨·시간(_sunColumn)으로 표시하는 GlassCard 형태의 섹션을 구성합니다.",
+      "tags": [
+        "widget",
+        "sunrise-sunset",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/weather_details_card.dart:_sunColumn",
+      "type": "function",
+      "name": "_sunColumn",
+      "filePath": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "lineRange": [
+        129,
+        139
+      ],
+      "summary": "아이콘, 라벨, 시간 문자열을 세로로 배치하는 일출/일몰 카드용 컬럼 헬퍼입니다.",
+      "tags": [
+        "widget",
+        "helper",
+        "layout"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:_DetailTile",
+      "type": "class",
+      "name": "_DetailTile",
+      "filePath": "lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "lineRange": [
+        149,
+        194
+      ],
+      "summary": "아이콘, 라벨, 값을 GlassCard 안에 세로로 배치하는 단일 상세 정보 타일 위젯입니다.",
+      "tags": [
+        "widget",
+        "private",
+        "tile"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "type": "file",
+      "name": "weather_icon.dart",
+      "filePath": "lib/features/weather/presentation/widgets/weather_icon.dart",
+      "summary": "날씨 condition 문자열을 Material 아이콘과 색상으로 매핑해 표시하는 재사용 가능한 아이콘 위젯입니다.",
+      "tags": [
+        "widget",
+        "component",
+        "icon",
+        "mapping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "class",
+      "name": "WeatherIcon",
+      "filePath": "lib/features/weather/presentation/widgets/weather_icon.dart",
+      "lineRange": [
+        6,
+        89
+      ],
+      "summary": "condition 문자열을 받아 _getIconData/_getIconColor로 매핑한 아이콘과 색상을 Icon 위젯으로 렌더링하며, color를 직접 지정해 오버라이드할 수도 있습니다.",
+      "tags": [
+        "widget",
+        "stateless",
+        "icon",
+        "reusable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/weather_icon.dart:_getIconData",
+      "type": "function",
+      "name": "_getIconData",
+      "filePath": "lib/features/weather/presentation/widgets/weather_icon.dart",
+      "lineRange": [
+        27,
+        57
+      ],
+      "summary": "condition 문자열(sunny/rainy/snowy/thunderstorm 등)을 대응하는 Material Icons 아이콘으로 매핑하는 내부 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "icon-mapping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/weather/presentation/widgets/weather_icon.dart:_getIconColor",
+      "type": "function",
+      "name": "_getIconColor",
+      "filePath": "lib/features/weather/presentation/widgets/weather_icon.dart",
+      "lineRange": [
+        59,
+        88
+      ],
+      "summary": "condition 문자열을 AppColors의 날씨별 색상(sunny/cloudy/rainy/snowy 등)으로 매핑하는 내부 함수입니다.",
+      "tags": [
+        "private",
+        "lookup-table",
+        "color-mapping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/main.dart",
+      "type": "file",
+      "name": "main.dart",
+      "filePath": "lib/main.dart",
+      "summary": "Flutter 앱의 메인 진입점으로, SharedPreferences·파일 로깅·Isar 데이터베이스를 순차적으로 초기화한 뒤 Riverpod ProviderScope로 앱을 실행합니다. 루트 위젯 WeatherApp이 앱 테마와 GoRouter 라우팅을 구성합니다.",
+      "tags": [
+        "entry-point",
+        "riverpod",
+        "초기화",
+        "라우팅",
+        "테마",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "async main에서 서비스 초기화를 await로 직렬화한 뒤 runApp을 호출하는 전형적인 Flutter 부트스트랩 패턴입니다. ProviderScope가 위젯 트리 최상단에서 Riverpod 상태 컨테이너를 제공합니다."
+    },
+    {
+      "id": "function:lib/main.dart:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "lib/main.dart",
+      "lineRange": [
+        12,
+        30
+      ],
+      "summary": "WidgetsFlutterBinding 초기화 후 StorageUtils, LoggerUtils, DatabaseService(Isar)를 순서대로 초기화하고, 시작 로그를 남긴 뒤 ProviderScope로 감싼 WeatherApp을 실행하는 비동기 진입 함수입니다.",
+      "tags": [
+        "entry-point",
+        "초기화",
+        "async",
+        "bootstrap"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/main.dart:WeatherApp",
+      "type": "class",
+      "name": "WeatherApp",
+      "filePath": "lib/main.dart",
+      "lineRange": [
+        34,
+        59
+      ],
+      "summary": "MaterialApp.router 기반의 루트 StatelessWidget으로, 앱 이름·라이트/다크 테마·시스템 테마 모드·GoRouter 라우터 설정(AppRouterRiverpod.router)을 앱 전체에 적용합니다.",
+      "tags": [
+        "component",
+        "루트-위젯",
+        "테마",
+        "라우팅"
+      ],
+      "complexity": "simple",
+      "languageNotes": "MaterialApp.router와 routerConfig를 사용해 go_router 기반 선언적 라우팅을 적용하며, themeMode: ThemeMode.system으로 시스템 다크 모드를 자동으로 따라갑니다."
+    },
+    {
+      "id": "function:lib/main.dart:build",
+      "type": "function",
+      "name": "build",
+      "filePath": "lib/main.dart",
+      "lineRange": [
+        38,
+        58
+      ],
+      "summary": "WeatherApp의 build 메서드로, AppStrings.appName·AppTheme의 라이트/다크 테마·AppRouterRiverpod.router를 주입한 MaterialApp.router를 생성합니다.",
+      "tags": [
+        "component",
+        "테마",
+        "라우팅"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:test/widget_test.dart",
+      "type": "file",
+      "name": "widget_test.dart",
+      "filePath": "test/widget_test.dart",
+      "summary": "WeatherApp 위젯을 렌더링한 뒤 MaterialApp이 정상적으로 로드되는지 확인하는 기본 스모크 위젯 테스트입니다.",
+      "tags": [
+        "test",
+        "widget-test",
+        "smoke-test"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:README.md",
+      "target": "file:lib/main.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:pubspec.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CODE_REVIEW.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:KOREA_WEATHER_API_SETUP.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:VWORLD_API_SETUP.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "target": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "target": "file:lib/main.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "target": "config:pubspec.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:RIVERPOD_MIGRATION_GUIDE.md",
+      "target": "document:CODE_REVIEW.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CODE_REVIEW.md",
+      "target": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:KOREA_WEATHER_API_SETUP.md",
+      "target": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:VWORLD_API_SETUP.md",
+      "target": "document:KOREA_WEATHER_API_SETUP.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:pubspec.yaml",
+      "target": "file:lib/main.dart",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:analysis_options.yaml",
+      "target": "file:lib/main.dart",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:build.yaml",
+      "target": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:build.yaml",
+      "target": "config:pubspec.yaml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lib/core/constants/app_colors.dart",
+      "target": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_colors.dart",
+      "target": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/constants/app_sizes.dart",
+      "target": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_sizes.dart",
+      "target": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/constants/app_strings.dart",
+      "target": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_strings.dart",
+      "target": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/storage_utils.dart",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/storage_utils.dart",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "target": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "target": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "file:lib/core/utils/storage_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:ServerFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:CacheFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:LocationFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/core/database/database_service.dart:DatabaseService",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Bold.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Medium.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Regular.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-SemiBold.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:assets/data/weather_data.json",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "file:assets/fonts/Pretendard-Regular.otf",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "target": "class:lib/features/favorites/presentation/widgets/favorite_item_card.dart:FavoriteItemCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "target": "class:lib/features/favorites/presentation/widgets/add_location_dialog.dart:AddLocationDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart:FavoritesPageRiverpod",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesList",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesList",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesSearch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:filteredFavorites",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:topFavorites",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesWithWeather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesList",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesSearch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:filteredFavorites",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:topFavorites",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "function:lib/features/favorites/presentation/providers/favorites_providers.dart:favoritesWithWeather",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "class:lib/features/favorites/presentation/providers/favorites_providers.dart:FavoritesStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/core/database/database_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/providers/favorites_providers.dart",
+      "target": "file:lib/core/utils/logger_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "target": "class:lib/features/favorites/presentation/widgets/add_location_dialog.dart:AddLocationDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "target": "class:lib/features/favorites/presentation/widgets/add_location_dialog.dart:AddLocationDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/add_location_dialog.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "class:lib/features/favorites/presentation/widgets/favorite_item_card.dart:FavoriteItemCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "class:lib/features/favorites/presentation/widgets/favorite_item_card.dart:FavoriteItemCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/presentation/widgets/favorite_item_card.dart",
+      "target": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/favorites/presentation/widgets/favorite_item_card.dart:FavoriteItemCard",
+      "target": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSource",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSourceImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSource",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSourceImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "file:lib/core/errors/exceptions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "file:lib/features/weather/data/models/weather_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "file:lib/features/weather/data/models/weather_forecast_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "target": "config:assets/data/weather_data.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSourceImpl",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSource",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_forecast_model.dart",
+      "target": "class:lib/features/weather/data/models/weather_forecast_model.dart:WeatherForecastModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_forecast_model.dart",
+      "target": "class:lib/features/weather/data/models/weather_forecast_model.dart:WeatherForecastModel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_forecast_model.dart",
+      "target": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/weather/data/models/weather_forecast_model.dart:WeatherForecastModel",
+      "target": "class:lib/features/weather/domain/entities/weather_forecast.dart:WeatherForecast",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_model.dart",
+      "target": "class:lib/features/weather/data/models/weather_model.dart:WeatherModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_model.dart",
+      "target": "class:lib/features/weather/data/models/weather_model.dart:WeatherModel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/models/weather_model.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/weather/data/models/weather_model.dart:WeatherModel",
+      "target": "class:lib/features/weather/domain/entities/weather.dart:Weather",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/core/errors/exceptions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "target": "file:lib/core/utils/logger_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "target": "function:lib/features/weather/data/services/real_weather_service.dart:getCurrentLocationWeather",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSource",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "class:lib/features/weather/data/services/korea_weather_service.dart:KoreaWeatherService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/korea_weather_service.dart:getWeatherForecast",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/korea_weather_service.dart:convertToGrid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "class:lib/features/weather/data/services/korea_weather_service.dart:KoreaWeatherService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/korea_weather_service.dart:getWeatherForecast",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/korea_weather_service.dart:convertToGrid",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/location_service.dart",
+      "target": "class:lib/features/weather/data/services/location_service.dart:LocationService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/location_service.dart",
+      "target": "class:lib/features/weather/data/services/location_service.dart:LocationService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "class:lib/features/weather/data/services/real_weather_service.dart:RealWeatherService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/real_weather_service.dart:getCurrentLocationWeather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "class:lib/features/weather/data/services/real_weather_service.dart:RealWeatherService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "function:lib/features/weather/data/services/real_weather_service.dart:getCurrentLocationWeather",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "file:lib/features/weather/data/services/korea_weather_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/data/services/real_weather_service.dart",
+      "target": "file:lib/features/weather/data/services/location_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/features/weather/data/services/real_weather_service.dart:RealWeatherService",
+      "target": "class:lib/features/weather/data/services/korea_weather_service.dart:KoreaWeatherService",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/data/services/real_weather_service.dart:RealWeatherService",
+      "target": "class:lib/features/weather/data/services/location_service.dart:LocationService",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/domain/entities/weather.dart",
+      "target": "class:lib/features/weather/domain/entities/weather.dart:Weather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/domain/entities/weather.dart",
+      "target": "class:lib/features/weather/domain/entities/weather.dart:Weather",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "target": "class:lib/features/weather/domain/entities/weather_forecast.dart:WeatherForecast",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "target": "class:lib/features/weather/domain/entities/weather_forecast.dart:WeatherForecast",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "target": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "target": "class:lib/features/weather/presentation/background/scene_foreground.dart:SceneForeground",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_foreground.dart:of",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "target": "class:lib/features/weather/presentation/background/scene_foreground.dart:SceneForeground",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_foreground.dart:of",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "class:lib/features/weather/presentation/background/scene_palette.dart:ScenePalette",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:paletteFor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:_skyGradient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:_silhouetteTint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:_celestialColor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:_celestialGlow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "class:lib/features/weather/presentation/background/scene_palette.dart:ScenePalette",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:paletteFor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "target": "file:lib/features/weather/presentation/background/scene_palette.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_background.dart:WeatherBackground",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_background.dart:_Celestial",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_background.dart:WeatherBackground",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/background/weather_background.dart:WeatherBackground",
+      "target": "function:lib/features/weather/presentation/background/scene_palette.dart:paletteFor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:WeatherEffectOverlay",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:_WeatherEffectOverlayState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:_EffectPainter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:didUpdateWidget",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_durationFor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_effectFor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_countFor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_buildParticles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_particleColor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:paint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintRain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintSnow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_paintClouds",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_effect_overlay.dart:_blob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "target": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:WeatherEffectOverlay",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveScene",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveTimeOfDay",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:silhouetteAsset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveScene",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveTimeOfDay",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:silhouetteAsset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_background.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_effect_overlay.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/background/weather_scene.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "class:lib/features/weather/presentation/pages/weather_page_new.dart:WeatherPageNew",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildContent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildTopBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_circleIconButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildHero",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildDebugBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_debugChip",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "target": "class:lib/features/weather/presentation/pages/weather_page_new.dart:WeatherPageNew",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveScene",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "function:lib/features/weather/presentation/background/weather_scene.dart:resolveTimeOfDay",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "function:lib/features/weather/presentation/background/scene_foreground.dart:of",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "class:lib/features/weather/presentation/background/weather_background.dart:WeatherBackground",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "class:lib/features/weather/presentation/background/weather_effect_overlay.dart:WeatherEffectOverlay",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:WeatherDetailsCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/weather/presentation/pages/weather_page_new.dart:_WeatherPageNewState",
+      "target": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildError",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadCurrentLocationWeather",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildContent",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshWeather",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildContent",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshForecast",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/pages/weather_page_new.dart:_buildTopBar",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshWeather",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/features/weather/domain/repositories/weather_repository.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/features/weather/data/repositories/weather_repository_impl.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/features/weather/data/datasources/weather_local_datasource.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "file:lib/core/utils/logger_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherLocalDataSource",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:CurrentWeather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByLocation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByCoordinates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadCurrentLocationWeather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshWeather",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherForecastNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByLocation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByCoordinates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:refreshForecast",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherSearchHistory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:addSearchHistory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnitPreferences",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnits",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:copyWith",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherLocalDataSource",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:CurrentWeather",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherForecastNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherSearchHistory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnitPreferences",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/providers/weather_providers.dart",
+      "target": "class:lib/features/weather/presentation/providers/weather_providers.dart:WeatherUnits",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherRepository",
+      "target": "class:lib/features/weather/data/repositories/weather_repository_impl.dart:WeatherRepositoryImpl",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:weatherLocalDataSource",
+      "target": "class:lib/features/weather/data/datasources/weather_local_datasource.dart:WeatherLocalDataSourceImpl",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByLocation",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadWeatherByCoordinates",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadCurrentLocationWeather",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByLocation",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/weather/presentation/providers/weather_providers.dart:loadForecastByCoordinates",
+      "target": "class:lib/features/weather/domain/repositories/weather_repository.dart:WeatherRepository",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/core/constants/app_strings.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/features/weather/domain/entities/weather_forecast.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "function:lib/features/weather/presentation/widgets/forecast_card.dart:_buildRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "function:lib/features/weather/presentation/widgets/forecast_card.dart:_formatDate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/forecast_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "target": "class:lib/features/weather/presentation/widgets/glass_card.dart:GlassCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "class:lib/features/weather/presentation/widgets/forecast_card.dart:ForecastCard",
+      "target": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/glass_card.dart:GlassCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/glass_card.dart:GlassCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/core/constants/app_strings.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/features/weather/domain/entities/weather.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/features/weather/presentation/background/scene_foreground.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "file:lib/features/weather/presentation/widgets/glass_card.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:WeatherDetailsCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "function:lib/features/weather/presentation/widgets/weather_details_card.dart:_buildSunCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "function:lib/features/weather/presentation/widgets/weather_details_card.dart:_sunColumn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:_DetailTile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_details_card.dart",
+      "target": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:WeatherDetailsCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/weather/presentation/widgets/weather_details_card.dart:WeatherDetailsCard",
+      "target": "class:lib/features/weather/presentation/widgets/glass_card.dart:GlassCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "function:lib/features/weather/presentation/widgets/weather_icon.dart:_getIconData",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "function:lib/features/weather/presentation/widgets/weather_icon.dart:_getIconColor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/weather/presentation/widgets/weather_icon.dart",
+      "target": "class:lib/features/weather/presentation/widgets/weather_icon.dart:WeatherIcon",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:WeatherApp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:WeatherApp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/constants/app_strings.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/theme/app_theme.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/router/app_router_riverpod.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/database/database_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/logger_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/storage_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:test/widget_test.dart",
+      "target": "file:lib/main.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:test/widget_test.dart",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

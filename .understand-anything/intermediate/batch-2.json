@@ -1,0 +1,1244 @@
+{
+  "nodes": [
+    {
+      "id": "file:.metadata",
+      "type": "file",
+      "name": ".metadata",
+      "filePath": ".metadata",
+      "summary": "Flutter 도구가 프로젝트 속성(SDK revision, 채널, 플랫폼 마이그레이션 상태)을 추적하기 위해 자동 관리하는 메타데이터 파일. 수동 편집 대상이 아니다.",
+      "tags": ["metadata", "flutter", "tooling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.understand-anything/.understandignore",
+      "type": "file",
+      "name": ".understandignore",
+      "filePath": ".understand-anything/.understandignore",
+      "summary": "Understand-Anything 코드 분석 도구가 스캔에서 제외할 경로 패턴(빌드 산출물, *.g.dart 생성 파일 등)을 정의하는 ignore 설정 파일.",
+      "tags": ["tooling", "ignore-rules", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.understand-anything/config.json",
+      "type": "config",
+      "name": "config.json",
+      "filePath": ".understand-anything/config.json",
+      "summary": "Understand-Anything 도구의 출력 언어를 한국어(ko)로 지정하는 최소 설정 파일.",
+      "tags": ["configuration", "tooling", "localization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:assets/data/weather_data.json",
+      "type": "config",
+      "name": "weather_data.json",
+      "filePath": "assets/data/weather_data.json",
+      "summary": "서울 기준의 현재 날씨(current_weather), 5일 예보(forecast), 지역 목록(locations)을 담은 목업/샘플 날씨 데이터. 실제 기상청 API 연동 전 개발·테스트용 번들 asset으로 사용된다.",
+      "tags": ["mock-data", "asset", "날씨-데이터", "configuration"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Bold.otf",
+      "type": "file",
+      "name": "Pretendard-Bold.otf",
+      "filePath": "assets/fonts/Pretendard-Bold.otf",
+      "summary": "Pretendard 폰트 패밀리의 Bold 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": ["asset", "font", "binary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Medium.otf",
+      "type": "file",
+      "name": "Pretendard-Medium.otf",
+      "filePath": "assets/fonts/Pretendard-Medium.otf",
+      "summary": "Pretendard 폰트 패밀리의 Medium 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": ["asset", "font", "binary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-Regular.otf",
+      "type": "file",
+      "name": "Pretendard-Regular.otf",
+      "filePath": "assets/fonts/Pretendard-Regular.otf",
+      "summary": "Pretendard 폰트 패밀리의 Regular 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": ["asset", "font", "binary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/fonts/Pretendard-SemiBold.otf",
+      "type": "file",
+      "name": "Pretendard-SemiBold.otf",
+      "filePath": "assets/fonts/Pretendard-SemiBold.otf",
+      "summary": "Pretendard 폰트 패밀리의 SemiBold 웨이트 바이너리 폰트 파일. pubspec.yaml에 앱 기본 서체로 등록되어 텍스트 스타일에서 사용된다.",
+      "tags": ["asset", "font", "binary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:assets/images/.gitkeep",
+      "type": "file",
+      "name": ".gitkeep",
+      "filePath": "assets/images/.gitkeep",
+      "summary": "빈 images asset 디렉터리를 git에 유지하기 위한 placeholder 파일. 내용은 없다.",
+      "tags": ["placeholder", "asset", "tooling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/constants/app_colors.dart",
+      "type": "file",
+      "name": "app_colors.dart",
+      "filePath": "lib/core/constants/app_colors.dart",
+      "summary": "앱 전역에서 사용하는 색상 팔레트(브랜드, 배경, 텍스트, 날씨 상태별 색상 등)를 static 상수로 정의하는 디자인 시스템 상수 파일.",
+      "tags": ["상수", "색상", "디자인-시스템", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "class",
+      "name": "AppColors",
+      "filePath": "lib/core/constants/app_colors.dart",
+      "lineRange": [9, 115],
+      "summary": "인스턴스화를 막는 private 생성자와 함께 앱 색상 상수를 모아 놓은 static 전용 클래스.",
+      "tags": ["상수", "색상", "static-클래스"],
+      "complexity": "simple",
+      "languageNotes": "Dart에서 `AppColors._()` private 생성자로 인스턴스 생성을 차단하는 상수 홀더 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/core/constants/app_sizes.dart",
+      "type": "file",
+      "name": "app_sizes.dart",
+      "filePath": "lib/core/constants/app_sizes.dart",
+      "summary": "여백, 아이콘 크기, 라운딩 반경 등 레이아웃 관련 수치 상수를 정의해 UI 일관성을 보장하는 디자인 시스템 상수 파일.",
+      "tags": ["상수", "레이아웃", "디자인-시스템", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "class",
+      "name": "AppSizes",
+      "filePath": "lib/core/constants/app_sizes.dart",
+      "lineRange": [4, 88],
+      "summary": "간격·크기·반경 등 UI 치수 상수를 모아 놓은 static 전용 클래스.",
+      "tags": ["상수", "레이아웃", "static-클래스"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/constants/app_strings.dart",
+      "type": "file",
+      "name": "app_strings.dart",
+      "filePath": "lib/core/constants/app_strings.dart",
+      "summary": "앱에서 사용하는 UI 문자열(레이블, 에러 메시지 등)을 한곳에 모아 정의하는 문자열 상수 파일.",
+      "tags": ["상수", "문자열", "localization", "utility"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "class",
+      "name": "AppStrings",
+      "filePath": "lib/core/constants/app_strings.dart",
+      "lineRange": [1, 90],
+      "summary": "화면 표시용 문자열 상수를 모아 놓은 static 전용 클래스.",
+      "tags": ["상수", "문자열", "static-클래스"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/database_service.dart",
+      "type": "file",
+      "name": "database_service.dart",
+      "filePath": "lib/core/database/database_service.dart",
+      "summary": "Isar 로컬 데이터베이스 인스턴스를 싱글턴으로 열고 닫는 서비스. FavoriteLocationModel 스키마를 등록해 즐겨찾기 저장소의 기반을 제공한다.",
+      "tags": ["database", "singleton", "isar", "service"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "class",
+      "name": "DatabaseService",
+      "filePath": "lib/core/database/database_service.dart",
+      "lineRange": [5, 26],
+      "summary": "앱 문서 디렉터리에 Isar DB를 lazy 하게 열어 재사용하고(close 포함), FavoriteLocationModelSchema를 등록하는 static 싱글턴 클래스.",
+      "tags": ["database", "singleton", "isar"],
+      "complexity": "simple",
+      "languageNotes": "static getter `instance`에서 null 체크 후 lazy 초기화하는 Dart식 싱글턴 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/core/errors/exceptions.dart",
+      "type": "file",
+      "name": "exceptions.dart",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "summary": "데이터 계층에서 던지는 예외 타입 7종(Server, Cache, Network, Location, Permission, Validation, Unknown)을 정의한다. 클린 아키텍처에서 Failure로 변환되기 전 단계의 저수준 에러 표현이다.",
+      "tags": ["에러-처리", "exception", "data-layer", "type-definition"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "class",
+      "name": "ServerException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [1, 12],
+      "summary": "API 서버 오류를 나타내는 예외로, 메시지와 함께 HTTP statusCode를 담는다.",
+      "tags": ["exception", "에러-처리", "network"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "class",
+      "name": "CacheException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [14, 21],
+      "summary": "로컬 캐시 읽기/쓰기 실패를 나타내는 예외.",
+      "tags": ["exception", "에러-처리", "cache"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "class",
+      "name": "NetworkException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [23, 30],
+      "summary": "네트워크 연결 실패를 나타내는 예외.",
+      "tags": ["exception", "에러-처리", "network"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "class",
+      "name": "LocationException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [32, 39],
+      "summary": "위치 정보 조회 실패를 나타내는 예외.",
+      "tags": ["exception", "에러-처리", "위치"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "class",
+      "name": "PermissionException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [41, 48],
+      "summary": "권한(위치 등) 거부를 나타내는 예외.",
+      "tags": ["exception", "에러-처리", "권한"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "class",
+      "name": "ValidationException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [50, 61],
+      "summary": "입력 검증 실패를 나타내는 예외로, 필드별 오류 목록(errors)을 함께 담는다.",
+      "tags": ["exception", "에러-처리", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "class",
+      "name": "UnknownException",
+      "filePath": "lib/core/errors/exceptions.dart",
+      "lineRange": [63, 70],
+      "summary": "분류되지 않은 기타 오류를 나타내는 예외.",
+      "tags": ["exception", "에러-처리", "fallback"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/errors/failures.dart",
+      "type": "file",
+      "name": "failures.dart",
+      "filePath": "lib/core/errors/failures.dart",
+      "summary": "도메인 계층에서 Either의 Left 값으로 사용되는 Failure 추상 클래스와 7개 하위 타입을 정의한다. Equatable 기반으로 값 비교가 가능하다.",
+      "tags": ["에러-처리", "domain-layer", "functional", "type-definition"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:Failure",
+      "type": "class",
+      "name": "Failure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [3, 10],
+      "summary": "모든 실패 타입의 부모가 되는 추상 클래스. message를 공통 속성으로 가지며 Equatable을 상속해 값 동등성을 지원한다.",
+      "tags": ["abstract-class", "에러-처리", "domain-layer"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "class",
+      "name": "ServerFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [12, 22],
+      "summary": "서버 오류를 나타내는 Failure 하위 타입으로 statusCode를 추가로 담는다.",
+      "tags": ["에러-처리", "domain-layer", "network"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "class",
+      "name": "CacheFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [24, 26],
+      "summary": "로컬 캐시 실패를 나타내는 Failure 하위 타입.",
+      "tags": ["에러-처리", "domain-layer", "cache"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "class",
+      "name": "NetworkFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [28, 30],
+      "summary": "네트워크 연결 실패를 나타내는 Failure 하위 타입.",
+      "tags": ["에러-처리", "domain-layer", "network"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "class",
+      "name": "LocationFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [32, 34],
+      "summary": "위치 조회 실패를 나타내는 Failure 하위 타입.",
+      "tags": ["에러-처리", "domain-layer", "위치"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "class",
+      "name": "PermissionFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [36, 38],
+      "summary": "권한 거부를 나타내는 Failure 하위 타입.",
+      "tags": ["에러-처리", "domain-layer", "권한"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "class",
+      "name": "ValidationFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [40, 50],
+      "summary": "입력 검증 실패를 나타내는 Failure 하위 타입으로 필드별 오류 목록을 담는다.",
+      "tags": ["에러-처리", "domain-layer", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "class",
+      "name": "UnknownFailure",
+      "filePath": "lib/core/errors/failures.dart",
+      "lineRange": [52, 54],
+      "summary": "분류되지 않은 기타 실패를 나타내는 Failure 하위 타입.",
+      "tags": ["에러-처리", "domain-layer", "fallback"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/router/app_router_riverpod.dart",
+      "type": "file",
+      "name": "app_router_riverpod.dart",
+      "filePath": "lib/core/router/app_router_riverpod.dart",
+      "summary": "go_router 기반 앱 내비게이션을 정의하는 라우터 파일. 홈(날씨)과 즐겨찾기 라우트를 선언하고 라우팅 오류 시 표시할 에러 페이지를 제공한다.",
+      "tags": ["routing", "go-router", "내비게이션", "entry-point"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "class",
+      "name": "AppRouterRiverpod",
+      "filePath": "lib/core/router/app_router_riverpod.dart",
+      "lineRange": [14, 73],
+      "summary": "라우트 경로 상수('/'와 '/favorites')와 static GoRouter 인스턴스를 보유한 클래스. WeatherPageNew와 FavoritesPageRiverpod을 각 라우트에 매핑하고 errorBuilder로 404 화면을 처리한다.",
+      "tags": ["routing", "go-router", "내비게이션"],
+      "complexity": "moderate",
+      "languageNotes": "선언적 라우팅(GoRouter)을 static final 필드로 구성해 앱 전체에서 하나의 라우터 인스턴스를 공유한다."
+    },
+    {
+      "id": "file:lib/core/theme/app_text_styles.dart",
+      "type": "file",
+      "name": "app_text_styles.dart",
+      "filePath": "lib/core/theme/app_text_styles.dart",
+      "summary": "Pretendard 폰트 기반의 타이포그래피 스타일(제목, 본문, 캡션 등)을 static 상수로 정의하는 텍스트 스타일 모음. AppColors를 참조해 색상을 일관되게 적용한다.",
+      "tags": ["테마", "타이포그래피", "디자인-시스템", "상수"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "class",
+      "name": "AppTextStyles",
+      "filePath": "lib/core/theme/app_text_styles.dart",
+      "lineRange": [10, 207],
+      "summary": "앱 전역 TextStyle 상수를 모아 놓은 static 전용 클래스.",
+      "tags": ["테마", "타이포그래피", "static-클래스"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/core/theme/app_theme.dart",
+      "type": "file",
+      "name": "app_theme.dart",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "summary": "Material ThemeData(라이트/다크)를 구성하는 앱 테마 정의 파일. AppColors·AppSizes·AppTextStyles를 조합해 버튼, 입력 필드, 카드, 다이얼로그 등 위젯별 테마를 상세하게 설정한다.",
+      "tags": ["테마", "디자인-시스템", "material-design", "configuration"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "class",
+      "name": "AppTheme",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [10, 266],
+      "summary": "lightTheme/darkTheme static getter로 ThemeData를 생성하는 클래스. AppBar, Button, InputDecoration, BottomSheet, Dialog, SnackBar, Chip 등 세부 위젯 테마를 모두 커스터마이징한다.",
+      "tags": ["테마", "material-design", "static-클래스"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/utils/logger_utils.dart",
+      "type": "file",
+      "name": "logger_utils.dart",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "summary": "레벨별 로깅(debug~fatal), 네트워크·DB·캐시·보안 등 도메인별 로그, 파일 로깅과 로그 로테이션, 성능 측정(measurePerformance), 로그 통계까지 제공하는 종합 로깅 유틸리티. 파일 입출력은 StorageUtils에 위임한다.",
+      "tags": ["utility", "logging", "성능-측정", "진단"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "class",
+      "name": "LoggerUtils",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [14, 685],
+      "summary": "로그 레벨 필터링, 콘솔/파일 이중 출력, 로그 파일 로테이션, 호출자 정보 추출, 성능 측정 래퍼를 제공하는 static 전용 로깅 클래스.",
+      "tags": ["logging", "static-클래스", "utility"],
+      "complexity": "complex",
+      "languageNotes": "StackTrace.current를 파싱해 호출자 정보를 추출하고, 로그 파일 크기 기준 로테이션을 직접 구현했다."
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "class",
+      "name": "LogLevel",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [688, 694],
+      "summary": "debug, info, warning, error, fatal 다섯 단계의 로그 레벨을 정의하는 enum.",
+      "tags": ["enum", "logging", "type-definition"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "class",
+      "name": "LogStats",
+      "filePath": "lib/core/utils/logger_utils.dart",
+      "lineRange": [697, 746],
+      "summary": "레벨별 로그 개수, 총 크기, 파일 수와 에러 비율(errorRate) 계산을 제공하는 로그 통계 값 객체.",
+      "tags": ["logging", "value-object", "통계"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/utils/storage_utils.dart",
+      "type": "file",
+      "name": "storage_utils.dart",
+      "filePath": "lib/core/utils/storage_utils.dart",
+      "summary": "SharedPreferences 키-값 저장, 파일/디렉터리 입출력, TTL 기반 캐시, 설정 내보내기/가져오기, 백업·복원까지 아우르는 로컬 저장소 유틸리티. LoggerUtils의 파일 로깅 등 앱 전반의 저장 작업이 이 클래스를 거친다.",
+      "tags": ["utility", "storage", "cache", "file-io", "shared-preferences"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "class",
+      "name": "StorageUtils",
+      "filePath": "lib/core/utils/storage_utils.dart",
+      "lineRange": [13, 703],
+      "summary": "타입별 SharedPreferences 접근자, path_provider 기반 디렉터리 조회, 파일 읽기/쓰기/복사/이동, 만료 캐시 정리, 저장소 용량 계산과 백업·복원을 담당하는 60여 개 static 메서드를 가진 저장소 클래스.",
+      "tags": ["storage", "static-클래스", "file-io", "cache"],
+      "complexity": "complex",
+      "languageNotes": "설정·캐시 키에 접두사(prefix)를 붙여 SharedPreferences 안에서 네임스페이스를 구분하는 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "type": "file",
+      "name": "favorites_local_data_source.dart",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "summary": "즐겨찾기 지역의 CRUD를 Isar 컬렉션으로 수행하는 로컬 데이터소스. 추상 인터페이스와 Isar 구현체를 함께 정의한다.",
+      "tags": ["data-layer", "datasource", "isar", "database"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "class",
+      "name": "FavoritesLocalDataSource",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "lineRange": [4, 10],
+      "summary": "즐겨찾기 조회·추가·삭제·날씨 갱신·존재 확인 5개 메서드를 선언하는 추상 데이터소스 인터페이스.",
+      "tags": ["abstract-class", "datasource", "interface"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "class",
+      "name": "FavoritesLocalDataSourceImpl",
+      "filePath": "lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "lineRange": [12, 56],
+      "summary": "Isar 인스턴스를 주입받아 FavoriteLocationModel 컬렉션에 대해 트랜잭션 기반 CRUD를 수행하는 구현체.",
+      "tags": ["datasource", "isar", "database", "구현체"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "file",
+      "name": "favorite_location_model.dart",
+      "filePath": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "summary": "Isar @collection으로 정의된 즐겨찾기 지역 영속 모델. 위치 정보와 마지막 날씨 스냅샷을 저장하며, 5분 기준 날씨 신선도 판단(isWeatherFresh)을 제공한다.",
+      "tags": ["data-model", "isar", "database", "영속성"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "class",
+      "name": "FavoriteLocationModel",
+      "filePath": "lib/features/favorites/data/models/favorite_location_model.dart",
+      "lineRange": [6, 53],
+      "summary": "자동 증가 Id와 unique 인덱스가 걸린 name을 가진 Isar 컬렉션 모델. updateWeather로 날씨 스냅샷을 갱신하고 isWeatherFresh getter로 5분 이내 갱신 여부를 판단한다.",
+      "tags": ["data-model", "isar", "collection"],
+      "complexity": "simple",
+      "languageNotes": "`part 'favorite_location_model.g.dart'`로 Isar 코드 생성 파일과 연결되는 Dart part 패턴을 사용한다."
+    },
+    {
+      "id": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "type": "file",
+      "name": "favorites_repository_impl.dart",
+      "filePath": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "summary": "도메인 FavoritesRepository 인터페이스의 데이터 계층 구현. 로컬 데이터소스 호출을 try-catch로 감싸 Either<Failure, T>로 변환하고, Isar 모델을 도메인 엔티티로 매핑한다.",
+      "tags": ["repository", "data-layer", "clean-architecture", "구현체"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "class",
+      "name": "FavoritesRepositoryImpl",
+      "filePath": "lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "lineRange": [8, 103],
+      "summary": "FavoritesLocalDataSource를 주입받아 CRUD 결과를 Either<Failure, T>로 감싸 반환하고, _modelToEntity로 FavoriteLocationModel을 FavoriteLocation 엔티티로 변환하는 레포지토리 구현체.",
+      "tags": ["repository", "clean-architecture", "functional", "매핑"],
+      "complexity": "moderate",
+      "languageNotes": "dartz의 Either를 사용해 예외 대신 함수형 방식으로 실패를 표현한다."
+    },
+    {
+      "id": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "file",
+      "name": "favorite_location.dart",
+      "filePath": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "summary": "즐겨찾기 지역을 표현하는 불변 도메인 엔티티. 위치·날씨 스냅샷 속성과 함께 copyWith, displayName, 날씨 신선도 판단 로직을 제공한다.",
+      "tags": ["domain-layer", "entity", "data-model", "불변성"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "class",
+      "name": "FavoriteLocation",
+      "filePath": "lib/features/favorites/domain/entities/favorite_location.dart",
+      "lineRange": [3, 76],
+      "summary": "Equatable을 상속한 불변 즐겨찾기 엔티티. hasWeatherData/isWeatherFresh getter와 copyWith를 제공해 도메인 로직에서 안전하게 사용된다.",
+      "tags": ["entity", "domain-layer", "value-object"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "type": "file",
+      "name": "favorites_repository.dart",
+      "filePath": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "summary": "즐겨찾기 기능의 도메인 레포지토리 계약. 모든 메서드가 Either<Failure, T>를 반환하도록 정의해 데이터 계층 구현과 도메인을 분리한다.",
+      "tags": ["domain-layer", "repository", "interface", "clean-architecture"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "class",
+      "name": "FavoritesRepository",
+      "filePath": "lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "lineRange": [5, 21],
+      "summary": "즐겨찾기 조회·추가·삭제·날씨 갱신·존재 확인을 Either<Failure, T> 시그니처로 선언하는 추상 레포지토리 인터페이스.",
+      "tags": ["abstract-class", "repository", "interface"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/core/constants/app_colors.dart",
+      "target": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_colors.dart",
+      "target": "class:lib/core/constants/app_colors.dart:AppColors",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/constants/app_sizes.dart",
+      "target": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_sizes.dart",
+      "target": "class:lib/core/constants/app_sizes.dart:AppSizes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/constants/app_strings.dart",
+      "target": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/constants/app_strings.dart",
+      "target": "class:lib/core/constants/app_strings.dart:AppStrings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "class:lib/core/database/database_service.dart:DatabaseService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ServerException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:CacheException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:NetworkException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:LocationException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:PermissionException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:ValidationException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/exceptions.dart",
+      "target": "class:lib/core/errors/exceptions.dart:UnknownException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ServerFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:CacheFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:LocationFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/errors/failures.dart",
+      "target": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "class:lib/core/router/app_router_riverpod.dart:AppRouterRiverpod",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "class:lib/core/theme/app_text_styles.dart:AppTextStyles",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogLevel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "class:lib/core/utils/logger_utils.dart:LogStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/storage_utils.dart",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/storage_utils.dart",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "target": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "target": "class:lib/features/favorites/domain/entities/favorite_location.dart:FavoriteLocation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/database_service.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "file:lib/features/weather/presentation/pages/weather_page_new.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/router/app_router_riverpod.dart",
+      "target": "file:lib/features/favorites/presentation/pages/favorites_page_riverpod.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/constants/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/constants/app_sizes.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/theme/app_text_styles.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/logger_utils.dart",
+      "target": "file:lib/core/utils/storage_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/core/errors/failures.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/data/datasources/favorites_local_data_source.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/data/models/favorite_location_model.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/domain/entities/favorite_location.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/favorites/data/repositories/favorites_repository_impl.dart",
+      "target": "file:lib/features/favorites/domain/repositories/favorites_repository.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:ServerFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:CacheFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:NetworkFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:LocationFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:PermissionFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:ValidationFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/errors/failures.dart:UnknownFailure",
+      "target": "class:lib/core/errors/failures.dart:Failure",
+      "type": "inherits",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "target": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSource",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/features/favorites/data/repositories/favorites_repository_impl.dart:FavoritesRepositoryImpl",
+      "target": "class:lib/features/favorites/domain/repositories/favorites_repository.dart:FavoritesRepository",
+      "type": "implements",
+      "direction": "forward",
+      "weight": 0.9
+    },
+    {
+      "source": "class:lib/core/utils/logger_utils.dart:LoggerUtils",
+      "target": "class:lib/core/utils/storage_utils.dart:StorageUtils",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/core/database/database_service.dart:DatabaseService",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:lib/features/favorites/data/datasources/favorites_local_data_source.dart:FavoritesLocalDataSourceImpl",
+      "target": "class:lib/features/favorites/data/models/favorite_location_model.dart:FavoriteLocationModel",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Bold.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Medium.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-Regular.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:assets/fonts/Pretendard-SemiBold.otf",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:assets/data/weather_data.json",
+      "target": "config:pubspec.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:lib/core/theme/app_text_styles.dart",
+      "target": "file:assets/fonts/Pretendard-Regular.otf",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}
