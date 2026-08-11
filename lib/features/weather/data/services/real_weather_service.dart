@@ -101,6 +101,7 @@ class RealWeatherService {
     final temperature = weatherData['temperature'] ?? 0.0;
     final skyCondition = weatherData['skyCondition'] ?? 'clear';
     final precipitationType = weatherData['precipitationType'] ?? 'none';
+    final precipitationProbability = (weatherData['pop'] as num?)?.toInt() ?? 0;
 
     //
     final weatherCondition = _determineWeatherCondition(
@@ -131,6 +132,7 @@ class RealWeatherService {
       uvIndex: 0, //
       //
       precipitation: weatherData['precipitation'] ?? 0.0,
+      precipitationProbability: precipitationProbability,
       precipitationType: precipitationType,
       skyCondition: skyCondition,
 

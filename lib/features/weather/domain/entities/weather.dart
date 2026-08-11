@@ -1,17 +1,17 @@
 import 'package:equatable/equatable.dart';
 
 class Weather extends Equatable {
-  //  
+  //
   final String location;
   final double latitude;
   final double longitude;
-  
-  //   
+
+  //
   final double temperature;
   final String condition;
   final String description;
-  
-  //   
+
+  //
   final double? maxTemperature;
   final double? minTemperature;
   final int humidity;
@@ -20,21 +20,22 @@ class Weather extends Equatable {
   final double pressure;
   final double visibility;
   final int uvIndex;
-  
+
   //   ()
   final double precipitation;
+  final int precipitationProbability;
   final String precipitationType; // none, rain, snow, rain_snow
   final String skyCondition; // clear, partly_cloudy, cloudy
-  
+
   // /
   final DateTime sunrise;
   final DateTime sunset;
-  
-  // UI 
+
+  // UI
   final String icon;
   final DateTime lastUpdated;
-  
-  //  
+
+  //
   final String dataSource; // 'korea_weather_api', 'fallback', etc.
 
   const Weather({
@@ -53,6 +54,7 @@ class Weather extends Equatable {
     required this.visibility,
     required this.uvIndex,
     required this.precipitation,
+    this.precipitationProbability = 0,
     required this.precipitationType,
     required this.skyCondition,
     required this.sunrise,
@@ -64,29 +66,30 @@ class Weather extends Equatable {
 
   @override
   List<Object?> get props => [
-        location,
-        latitude,
-        longitude,
-        temperature,
-        condition,
-        description,
-        maxTemperature,
-        minTemperature,
-        humidity,
-        windSpeed,
-        windDirection,
-        pressure,
-        visibility,
-        uvIndex,
-        precipitation,
-        precipitationType,
-        skyCondition,
-        sunrise,
-        sunset,
-        icon,
-        lastUpdated,
-        dataSource,
-      ];
+    location,
+    latitude,
+    longitude,
+    temperature,
+    condition,
+    description,
+    maxTemperature,
+    minTemperature,
+    humidity,
+    windSpeed,
+    windDirection,
+    pressure,
+    visibility,
+    uvIndex,
+    precipitation,
+    precipitationProbability,
+    precipitationType,
+    skyCondition,
+    sunrise,
+    sunset,
+    icon,
+    lastUpdated,
+    dataSource,
+  ];
 
   Weather copyWith({
     String? location,
@@ -104,6 +107,7 @@ class Weather extends Equatable {
     double? visibility,
     int? uvIndex,
     double? precipitation,
+    int? precipitationProbability,
     String? precipitationType,
     String? skyCondition,
     DateTime? sunrise,
@@ -128,6 +132,8 @@ class Weather extends Equatable {
       visibility: visibility ?? this.visibility,
       uvIndex: uvIndex ?? this.uvIndex,
       precipitation: precipitation ?? this.precipitation,
+      precipitationProbability:
+          precipitationProbability ?? this.precipitationProbability,
       precipitationType: precipitationType ?? this.precipitationType,
       skyCondition: skyCondition ?? this.skyCondition,
       sunrise: sunrise ?? this.sunrise,

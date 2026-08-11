@@ -140,6 +140,30 @@ class KoreaWeatherService {
       timeData[timeKey]![category] = fcstValue;
     }
 
+    final todayKey =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    final todayTemperatures = <double>[];
+    for (final entry in timeData.entries) {
+      if (!entry.key.startsWith('${todayKey}_')) continue;
+
+      for (final category in const ['TMP', 'TMX', 'TMN']) {
+        final temperature = double.tryParse(
+          entry.value[category]?.toString() ?? '',
+        );
+        if (temperature != null) todayTemperatures.add(temperature);
+      }
+    }
+
+    if (todayTemperatures.isNotEmpty) {
+      weatherData['maxTemp'] = todayTemperatures.reduce(
+        (current, value) => current > value ? current : value,
+      );
+      weatherData['minTemp'] = todayTemperatures.reduce(
+        (current, value) => current < value ? current : value,
+      );
+      print('  : ${weatherData['maxTemp']}°C / ${weatherData['minTemp']}°C');
+    }
+
     //
     String? bestTimeKey;
     int minTimeDiff = 9999;

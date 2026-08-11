@@ -41,12 +41,12 @@ class SceneForeground {
 
   /// 하늘(그라데이션) 위에 직접 놓이는 히어로 텍스트의 가독성 보강 그림자.
   List<Shadow> get heroShadows => [
-        Shadow(
-          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-          blurRadius: 10,
-          offset: const Offset(0, 1),
-        ),
-      ];
+    Shadow(
+      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+      blurRadius: 10,
+      offset: const Offset(0, 1),
+    ),
+  ];
 
   static SceneForeground of(TimeOfDayBand band) {
     switch (band) {
@@ -60,7 +60,7 @@ class SceneForeground {
           iconColor: const Color(0xFF191F28),
           glassTint: Colors.white.withValues(alpha: 0.55),
           glassBorder: Colors.white.withValues(alpha: 0.60),
-          circleButtonTint: Colors.white.withValues(alpha: 0.60),
+          circleButtonTint: Colors.white.withValues(alpha: 0.24),
           isDark: false,
         );
       case TimeOfDayBand.night:
