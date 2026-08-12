@@ -12,6 +12,7 @@ import '../background/weather_effect_overlay.dart';
 import '../background/weather_scene.dart';
 import '../providers/weather_providers.dart';
 import '../widgets/forecast_card.dart';
+import '../widgets/hourly_forecast_card.dart';
 import '../widgets/weather_details_card.dart';
 
 /// 날씨 메인 페이지 — 날씨/시간대별 일러스트 배경 위 토스 스타일 글래스 UI
@@ -19,53 +20,77 @@ import '../widgets/weather_details_card.dart';
 /// 하늘·풍경 일러스트 배경을 풀블리드로 깔고, 그 위에 큼직한 온도와
 /// 반투명 글래스 카드로 정보를 올립니다. 텍스트 색은 시간대에 맞춰 자동 조정됩니다.
 class WeatherPageNew extends ConsumerStatefulWidget {
-  const WeatherPageNew({super.key});
+  final double? initialLatitude;
+  final double? initialLongitude;
+
+  const WeatherPageNew({
+    super.key,
+    this.initialLatitude,
+    this.initialLongitude,
+  });
 
   @override
   ConsumerState<WeatherPageNew> createState() => _WeatherPageNewState();
 }
 
 class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
+  Weather? _lastWeather;
+  bool _isRefreshing = false;
+
   @override
   void initState() {
     super.initState();
-    // 첫 프레임 이후 현재 위치 날씨 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(currentWeatherProvider.notifier).loadCurrentLocationWeather();
+      final latitude = widget.initialLatitude;
+      final longitude = widget.initialLongitude;
+      if (latitude != null && longitude != null) {
+        ref
+            .read(currentWeatherProvider.notifier)
+            .loadWeatherByCoordinates(latitude, longitude);
+      } else {
+        ref.read(currentWeatherProvider.notifier).loadCurrentLocationWeather();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final weatherState = ref.watch(currentWeatherProvider);
+    final weather = weatherState.valueOrNull ?? _lastWeather;
+
+    if (weather == null) {
+      if (weatherState.hasError) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            bottom: false,
+            child: _buildError(weatherState.error.toString()),
+          ),
+        );
+      }
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(bottom: false, child: _LoadingView()),
+      );
+    }
+
+    _lastWeather = weather;
+    final scene = resolveScene(weather);
+    final band = resolveTimeOfDay(weather);
+    final fg = SceneForeground.of(band);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: weatherState.when(
-        loading: () => const SafeArea(bottom: false, child: _LoadingView()),
-        error: (error, _) =>
-            SafeArea(bottom: false, child: _buildError(error.toString())),
-        data: (weather) {
-          if (weather == null) {
-            return const SafeArea(bottom: false, child: _LoadingView());
-          }
-
-          final scene = resolveScene(weather);
-          final band = resolveTimeOfDay(weather);
-          final fg = SceneForeground.of(band);
-
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: WeatherBackground(scene: scene, band: band),
-              ),
-              Positioned.fill(
-                child: WeatherEffectOverlay(scene: scene, band: band),
-              ),
-              SafeArea(bottom: false, child: _buildContent(weather, fg)),
-            ],
-          );
-        },
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: WeatherBackground(scene: scene, band: band),
+          ),
+          Positioned.fill(
+            child: WeatherEffectOverlay(scene: scene, band: band),
+          ),
+          SafeArea(bottom: false, child: _buildContent(weather, fg)),
+        ],
       ),
     );
   }
@@ -124,44 +149,65 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
 
   // ───────────────────────── Content ─────────────────────────
 
+  Future<void> _refreshWeather() async {
+    if (_isRefreshing) return;
+
+    setState(() => _isRefreshing = true);
+    try {
+      await ref.read(currentWeatherProvider.notifier).refreshWeather();
+      await ref
+          .read(weatherForecastNotifierProvider.notifier)
+          .refreshForecast();
+    } finally {
+      if (mounted) setState(() => _isRefreshing = false);
+    }
+  }
+
   Widget _buildContent(Weather weather, SceneForeground fg) {
     final forecastState = ref.watch(weatherForecastNotifierProvider);
     final forecast = forecastState.valueOrNull ?? [];
-    final isRefreshing = ref.watch(currentWeatherProvider).isLoading;
 
     return RefreshIndicator(
       color: AppColors.primary,
       backgroundColor: AppColors.surface,
-      onRefresh: () async {
-        await ref.read(currentWeatherProvider.notifier).refreshWeather();
-        await ref
-            .read(weatherForecastNotifierProvider.notifier)
-            .refreshForecast();
-      },
+      onRefresh: _refreshWeather,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(child: _buildTopBar(weather, isRefreshing, fg)),
+          SliverToBoxAdapter(child: _buildTopBar(weather, fg)),
           SliverToBoxAdapter(child: _buildHero(weather, fg)),
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSizes.spaceXL + AppSizes.spaceM * 2),
           ),
-          SliverToBoxAdapter(
-            child: WeatherDetailsCard(weather: weather, fg: fg),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceXL)),
+          if (weather.hourlyForecast.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: HourlyForecastCard(
+                forecast: weather.hourlyForecast,
+                fg: fg,
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+          ],
           if (forecast.isNotEmpty)
             SliverToBoxAdapter(
               child: ForecastCard(forecast: forecast, fg: fg),
             ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+          SliverToBoxAdapter(
+            child: WeatherSummaryCard(weather: weather, fg: fg),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+          SliverToBoxAdapter(
+            child: WeatherDetailsCard(weather: weather, fg: fg),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceXXL)),
         ],
       ),
     );
   }
 
-  /// 상단 바: 위치명 + 새로고침/즐겨찾기
-  Widget _buildTopBar(Weather weather, bool isRefreshing, SceneForeground fg) {
+  /// 상단 바: 위치명 + 즐겨찾기/검색
+  Widget _buildTopBar(Weather weather, SceneForeground fg) {
     final overlayPrimary = Colors.white.withValues(alpha: 0.96);
     final overlaySecondary = Colors.white.withValues(alpha: 0.78);
 
@@ -197,17 +243,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
             ),
           ),
           _circleIconButton(
-            icon: Icons.refresh_rounded,
-            loading: isRefreshing,
+            icon: Icons.star_border_rounded,
             fg: fg,
-            onTap: () =>
-                ref.read(currentWeatherProvider.notifier).refreshWeather(),
+            onTap: () => context.push('/favorites'),
           ),
           const SizedBox(width: AppSizes.spaceS),
           _circleIconButton(
-            icon: Icons.star_rounded,
+            icon: Icons.search_rounded,
             fg: fg,
-            onTap: () => context.push('/favorites'),
+            onTap: () => context.push('/search'),
           ),
         ],
       ),
@@ -218,7 +262,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     required IconData icon,
     required VoidCallback onTap,
     required SceneForeground fg,
-    bool loading = false,
   }) {
     final iconColor = fg.isDark
         ? fg.textPrimary
@@ -233,15 +276,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
         child: SizedBox(
           width: 36,
           height: 36,
-          child: loading
-              ? Padding(
-                  padding: const EdgeInsets.all(9),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: iconColor,
-                  ),
-                )
-              : Icon(icon, size: 18, color: iconColor),
+          child: Icon(icon, size: 18, color: iconColor),
         ),
       ),
     );
@@ -281,7 +316,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           ),
           const SizedBox(height: AppSizes.spaceXS),
           Text(
-            '체감 ${(weather.temperature + 2).round()}°  ·  오늘 최고 ${hasRange ? weather.maxTemperature!.round() : '-'}° / 최저 ${hasRange ? weather.minTemperature!.round() : '-'}°',
+            '체감 ${(weather.feelsLike ?? weather.temperature).round()}°  ·  오늘 최고 ${hasRange ? weather.maxTemperature!.round() : '-'}° / 최저 ${hasRange ? weather.minTemperature!.round() : '-'}°',
             style: AppTextStyles.bodySmall.copyWith(
               color: overlaySecondary,
               shadows: fg.heroShadows,

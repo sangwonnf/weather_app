@@ -124,7 +124,14 @@ class LocationService {
             //  //
             final sido = structure['level1'] ?? '';
             final sigungu = structure['level2'] ?? '';
-            final eupmyeondong = structure['level3'] ?? '';
+            final eupmyeondong =
+                [
+                      structure['level3'],
+                      structure['level4A'],
+                      structure['level4LC'],
+                    ]
+                    .map((value) => value?.toString().trim() ?? '')
+                    .firstWhere((value) => value.isNotEmpty, orElse: () => '');
 
             final address = '$sido $sigungu $eupmyeondong'.trim();
             print('  : $address');
@@ -139,6 +146,129 @@ class LocationService {
       print('   : $e');
       return null;
     }
+  }
+
+  ///    VWorld  (  )
+  static Future<List<Map<String, dynamic>>> searchAddresses(
+    String query,
+  ) async {
+    final trimmedQuery = query.trim();
+    if (trimmedQuery.isEmpty) return const [];
+
+    try {
+      const apiKey = String.fromEnvironment('VWORLD_API_KEY');
+      if (apiKey.isEmpty) {
+        print(' VWorld API key is not configured');
+        return const [];
+      }
+
+      Future<List<Map<String, dynamic>>> search({
+        required String type,
+        String? category,
+      }) async {
+        final parameters = <String, String>{
+          'service': 'search',
+          'request': 'search',
+          'version': '2.0',
+          'crs': 'EPSG:4326',
+          'format': 'json',
+          'type': type,
+          'query': trimmedQuery,
+          'size': '5',
+          'page': '1',
+          'key': apiKey,
+        };
+        if (category != null) parameters['category'] = category;
+
+        final uri = Uri.https('api.vworld.kr', '/req/search', parameters);
+        final response = await http
+            .get(uri)
+            .timeout(const Duration(seconds: 10));
+        if (response.statusCode != 200) return const [];
+
+        final jsonData = json.decode(response.body) as Map<String, dynamic>;
+        final responseData = jsonData['response'] as Map<String, dynamic>?;
+        if (responseData?['status'] != 'OK') return const [];
+
+        final result = responseData?['result'] as Map<String, dynamic>?;
+        final items = result?['items'] as List<dynamic>?;
+        if (items == null || items.isEmpty) return const [];
+
+        return [
+          for (final rawItem in items)
+            if (rawItem is Map<String, dynamic>)
+              if (_mapSearchResult(rawItem) case final result?) result,
+        ];
+      }
+
+      final searchResults = await Future.wait([
+        search(type: 'address', category: 'road'),
+        search(type: 'address', category: 'parcel'),
+        search(type: 'place'),
+      ]);
+      final candidates = searchResults.expand((results) => results).toList();
+      final uniqueCandidates = <String, Map<String, dynamic>>{};
+      for (final candidate in candidates) {
+        final key = '${candidate['latitude']},${candidate['longitude']}';
+        uniqueCandidates[key] = candidate;
+      }
+
+      final resolvedCandidates = await Future.wait(
+        uniqueCandidates.values.take(15).map((candidate) async {
+          final administrativeAddress = await getAddressFromCoordinates(
+            latitude: candidate['latitude'] as double,
+            longitude: candidate['longitude'] as double,
+          );
+          if (!_isEupmyeondong(administrativeAddress)) return null;
+
+          return {...candidate, 'address': administrativeAddress};
+        }),
+      );
+
+      final uniqueAddresses = <String, Map<String, dynamic>>{};
+      for (final candidate
+          in resolvedCandidates.whereType<Map<String, dynamic>>()) {
+        final address = candidate['address'] as String;
+        uniqueAddresses.putIfAbsent(address, () => candidate);
+      }
+      return uniqueAddresses.values.take(5).toList();
+    } catch (e) {
+      print('    : $e');
+      return const [];
+    }
+  }
+
+  ///    VWorld  (  )
+  static Future<Map<String, dynamic>?> getCoordinatesFromAddress(
+    String query,
+  ) async {
+    final results = await searchAddresses(query);
+    return results.isEmpty ? null : results.first;
+  }
+
+  static Map<String, dynamic>? _mapSearchResult(Map<String, dynamic> item) {
+    final point = item['point'] as Map<String, dynamic>?;
+    final latitude = double.tryParse(point?['y']?.toString() ?? '');
+    final longitude = double.tryParse(point?['x']?.toString() ?? '');
+    if (latitude == null || longitude == null) return null;
+
+    final addressData = item['address'] as Map<String, dynamic>?;
+    final address =
+        addressData?['road']?.toString() ??
+        addressData?['parcel']?.toString() ??
+        item['title']?.toString() ??
+        '';
+    if (address.isEmpty) return null;
+
+    return {'latitude': latitude, 'longitude': longitude, 'address': address};
+  }
+
+  static bool _isEupmyeondong(String? address) {
+    if (address == null || address.trim().isEmpty) return false;
+    final lastPart = address.trim().split(RegExp(r'\s+')).last;
+    return lastPart.endsWith('읍') ||
+        lastPart.endsWith('면') ||
+        lastPart.endsWith('동');
   }
 
   ///    //   ( )

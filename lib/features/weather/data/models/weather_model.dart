@@ -10,6 +10,7 @@ class WeatherModel extends Weather {
     required super.description,
     super.maxTemperature,
     super.minTemperature,
+    super.feelsLike,
     required super.humidity,
     required super.windSpeed,
     required super.windDirection,
@@ -25,6 +26,7 @@ class WeatherModel extends Weather {
     required super.icon,
     required super.lastUpdated,
     required super.dataSource,
+    super.hourlyForecast,
   });
 
   factory WeatherModel.fromJson(Map<String, dynamic> json) {
@@ -37,6 +39,7 @@ class WeatherModel extends Weather {
       description: json['description'] as String,
       maxTemperature: (json['max_temperature'] as num?)?.toDouble(),
       minTemperature: (json['min_temperature'] as num?)?.toDouble(),
+      feelsLike: (json['feels_like'] as num?)?.toDouble(),
       humidity: json['humidity'] as int,
       windSpeed: (json['wind_speed'] as num).toDouble(),
       windDirection: json['wind_direction'] as int? ?? 0,
@@ -65,6 +68,7 @@ class WeatherModel extends Weather {
       'description': description,
       'max_temperature': maxTemperature,
       'min_temperature': minTemperature,
+      'feels_like': feelsLike,
       'humidity': humidity,
       'wind_speed': windSpeed,
       'wind_direction': windDirection,
@@ -93,6 +97,7 @@ class WeatherModel extends Weather {
       description: weather.description,
       maxTemperature: weather.maxTemperature,
       minTemperature: weather.minTemperature,
+      feelsLike: weather.feelsLike,
       humidity: weather.humidity,
       windSpeed: weather.windSpeed,
       windDirection: weather.windDirection,
@@ -108,6 +113,7 @@ class WeatherModel extends Weather {
       icon: weather.icon,
       lastUpdated: weather.lastUpdated,
       dataSource: weather.dataSource,
+      hourlyForecast: weather.hourlyForecast,
     );
   }
 }

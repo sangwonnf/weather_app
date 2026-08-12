@@ -1,8 +1,8 @@
-import 'dart:async';
-import 'dart:math' as math;
 import '../../../weather/domain/entities/weather.dart';
+import '../../../weather/domain/entities/hourly_weather.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
+import 'open_meteo_service.dart';
 
 ///
 ///
@@ -19,32 +19,45 @@ class RealWeatherService {
     try {
       print('       ...');
 
-      Map<String, dynamic>? locationInfo;
-
-      //  1:     (GPS     )
-      try {
-        locationInfo = await LocationService.getCurrentLocationInfo();
-      } catch (e) {
-        print(' GPS  ,     : $e');
-      }
-
+      final locationInfo = await LocationService.getCurrentLocationInfo();
       if (locationInfo == null) {
         print(' GPS ,    ');
-        //    ()
-        locationInfo = {
-          'latitude': 37.5665,
-          'longitude': 126.9780,
-          'address': '서울특별시 중구',
-          'accuracy': 0.0,
-          'timestamp': DateTime.now(),
-        };
+        return null;
       }
 
-      final latitude = locationInfo['latitude'] as double;
-      final longitude = locationInfo['longitude'] as double;
-      final address = locationInfo['address'] as String;
+      return getWeatherForCoordinates(
+        latitude: locationInfo['latitude'] as double,
+        longitude: locationInfo['longitude'] as double,
+        address: locationInfo['address'] as String?,
+      );
+    } catch (e) {
+      print('    : $e');
+      return null;
+    }
+  }
 
-      print('  : $address ($latitude, $longitude)');
+  ///   Weather
+  static Future<Weather?> getWeatherForCoordinates({
+    required double latitude,
+    required double longitude,
+    String? address,
+  }) async {
+    try {
+      final resolvedAddress =
+          address ??
+          await LocationService.getAddressFromCoordinates(
+            latitude: latitude,
+            longitude: longitude,
+          ) ??
+          '현재 위치';
+
+      final locationInfo = {
+        'latitude': latitude,
+        'longitude': longitude,
+        'address': resolvedAddress,
+      };
+
+      print('  : $resolvedAddress ($latitude, $longitude)');
 
       //  2: GPS
       final gridCoords = KoreaWeatherService.convertToGrid(latitude, longitude);
@@ -71,8 +84,37 @@ class RealWeatherService {
         );
       } catch (e) {
         print('  API ,    : $e');
-        //    (API    )
-        weatherData = _createDummyWeatherData();
+        weatherData = {};
+      }
+
+      try {
+        final supplementary = await OpenMeteoService.getWeather(
+          latitude: latitude,
+          longitude: longitude,
+        );
+        if (weatherData.isEmpty) {
+          weatherData = supplementary;
+        } else {
+          for (final key in const [
+            'pressure',
+            'visibility',
+            'uvIndex',
+            'sunrise',
+            'sunset',
+            'feelsLike',
+          ]) {
+            weatherData[key] = supplementary[key];
+          }
+          if (weatherData['hourlyForecast'] is! List ||
+              (weatherData['hourlyForecast'] as List).isEmpty) {
+            weatherData['hourlyForecast'] = supplementary['hourlyForecast'];
+          }
+          weatherData['maxTemp'] ??= supplementary['maxTemp'];
+          weatherData['minTemp'] ??= supplementary['minTemp'];
+        }
+      } catch (e) {
+        if (weatherData.isEmpty) rethrow;
+        print('  Open-Meteo supplementary data unavailable: $e');
       }
 
       //  5: Weather
@@ -85,7 +127,6 @@ class RealWeatherService {
       return weather;
     } catch (e) {
       print('    : $e');
-      //    null  (   )
       return null;
     }
   }
@@ -127,9 +168,10 @@ class RealWeatherService {
       humidity: weatherData['humidity'] ?? 0,
       windSpeed: weatherData['windSpeed'] ?? 0.0,
       windDirection: weatherData['windDirection'] ?? 0,
-      pressure: 1013.0, //  ( API  )
-      visibility: 10.0, //
-      uvIndex: 0, //
+      pressure: (weatherData['pressure'] as num?)?.toDouble() ?? 0.0,
+      visibility: (weatherData['visibility'] as num?)?.toDouble() ?? 0.0,
+      uvIndex: (weatherData['uvIndex'] as num?)?.toInt() ?? 0,
+      feelsLike: (weatherData['feelsLike'] as num?)?.toDouble() ?? temperature,
       //
       precipitation: weatherData['precipitation'] ?? 0.0,
       precipitationProbability: precipitationProbability,
@@ -137,8 +179,12 @@ class RealWeatherService {
       skyCondition: skyCondition,
 
       //  / ( )
-      sunrise: DateTime(now.year, now.month, now.day, 6, 30),
-      sunset: DateTime(now.year, now.month, now.day, 18, 30),
+      sunrise:
+          weatherData['sunrise'] as DateTime? ??
+          DateTime(now.year, now.month, now.day, 6, 30),
+      sunset:
+          weatherData['sunset'] as DateTime? ??
+          DateTime(now.year, now.month, now.day, 18, 30),
 
       //  UI
       icon: weatherIcon,
@@ -146,6 +192,11 @@ class RealWeatherService {
 
       //
       dataSource: 'korea_weather_api',
+      hourlyForecast:
+          (weatherData['hourlyForecast'] as List<dynamic>?)
+              ?.whereType<HourlyWeather>()
+              .toList() ??
+          const [],
     );
   }
 
@@ -203,129 +254,5 @@ class RealWeatherService {
       default:
         return '';
     }
-  }
-
-  ///      (API     )
-  static Map<String, dynamic> _createDummyWeatherData() {
-    final now = DateTime.now();
-    final hour = now.hour;
-
-    //
-    double baseTemp;
-    int humidity;
-    double windSpeed;
-    String skyCondition;
-
-    if (hour >= 6 && hour < 12) {
-      // :
-      baseTemp = 20.0;
-      humidity = 70;
-      windSpeed = 2.5;
-      skyCondition = 'clear';
-    } else if (hour >= 12 && hour < 18) {
-      // :
-      baseTemp = 25.0;
-      humidity = 60;
-      windSpeed = 3.8;
-      skyCondition = 'partly_cloudy';
-    } else if (hour >= 18 && hour < 24) {
-      // :
-      baseTemp = 22.0;
-      humidity = 75;
-      windSpeed = 2.0;
-      skyCondition = 'clear';
-    } else {
-      // :
-      baseTemp = 16.0;
-      humidity = 85;
-      windSpeed = 1.2;
-      skyCondition = 'clear';
-    }
-
-    return {
-      //
-      'temperature': baseTemp + (math.Random().nextDouble() * 4 - 2), // ±2
-      'maxTemp': baseTemp + 3.0 + math.Random().nextDouble() * 2,
-      'minTemp': baseTemp - 5.0 + math.Random().nextDouble() * 2,
-      'feelsLike': baseTemp + (math.Random().nextDouble() * 3 - 1.5),
-
-      //
-      'humidity': humidity + (math.Random().nextInt(20) - 10), // ±10%
-      'precipitation': 0.0,
-      'precipitationType': 'none',
-      'pop': math.Random().nextInt(30), // 0-30%
-      'dewPoint': baseTemp - 8.0 + math.Random().nextDouble() * 4,
-
-      //
-      'windSpeed': windSpeed + (math.Random().nextDouble() * 2 - 1), // ±1 m/s
-      'windDirection': math.Random().nextInt(360),
-      'windGust': windSpeed * 1.5 + math.Random().nextDouble(),
-
-      //
-      'skyCondition': skyCondition,
-      'visibility': 10.0 + math.Random().nextDouble() * 5, // 10-15km
-      'uvIndex': _calculateDummyUVIndex(hour, skyCondition),
-
-      //
-      'pressure': 1013.25 + (math.Random().nextDouble() * 20 - 10), // ±10 hPa
-      //  / (   )
-      'sunrise': DateTime(now.year, now.month, now.day, 6, 30),
-      'sunset': DateTime(now.year, now.month, now.day, 18, 30),
-    };
-  }
-
-  ///   UV
-  static int _calculateDummyUVIndex(int hour, String skyCondition) {
-    if (hour < 6 || hour > 18) return 0;
-
-    int baseUV;
-    if (hour >= 11 && hour <= 14) {
-      baseUV = 8;
-    } else if (hour >= 9 && hour <= 16) {
-      baseUV = 6;
-    } else {
-      baseUV = 3;
-    }
-
-    switch (skyCondition) {
-      case 'clear':
-        return baseUV;
-      case 'partly_cloudy':
-        return (baseUV * 0.8).round();
-      case 'cloudy':
-        return (baseUV * 0.5).round();
-      default:
-        return baseUV;
-    }
-  }
-
-  ///     (API   )
-  static Weather _createFallbackWeather() {
-    final now = DateTime.now();
-
-    return Weather(
-      location: '서울특별시',
-      latitude: 37.5665,
-      longitude: 126.9780,
-      temperature: 20.0,
-      condition: 'partly_cloudy',
-      description: '구름 조금',
-      maxTemperature: 25.0,
-      minTemperature: 15.0,
-      humidity: 60,
-      windSpeed: 2.5,
-      windDirection: 180,
-      pressure: 1013.0,
-      visibility: 10.0,
-      uvIndex: 5,
-      precipitation: 0.0,
-      precipitationType: 'none',
-      skyCondition: 'partly_cloudy',
-      sunrise: DateTime(now.year, now.month, now.day, 6, 30),
-      sunset: DateTime(now.year, now.month, now.day, 18, 30),
-      icon: '',
-      lastUpdated: now,
-      dataSource: 'fallback',
-    );
   }
 }

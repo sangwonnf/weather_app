@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'hourly_weather.dart';
+
 class Weather extends Equatable {
   //
   final String location;
@@ -14,6 +16,7 @@ class Weather extends Equatable {
   //
   final double? maxTemperature;
   final double? minTemperature;
+  final double? feelsLike;
   final int humidity;
   final double windSpeed;
   final int windDirection;
@@ -37,6 +40,7 @@ class Weather extends Equatable {
 
   //
   final String dataSource; // 'korea_weather_api', 'fallback', etc.
+  final List<HourlyWeather> hourlyForecast;
 
   const Weather({
     required this.location,
@@ -47,6 +51,7 @@ class Weather extends Equatable {
     required this.description,
     this.maxTemperature,
     this.minTemperature,
+    this.feelsLike,
     required this.humidity,
     required this.windSpeed,
     required this.windDirection,
@@ -62,6 +67,7 @@ class Weather extends Equatable {
     required this.icon,
     required this.lastUpdated,
     required this.dataSource,
+    this.hourlyForecast = const [],
   });
 
   @override
@@ -74,6 +80,7 @@ class Weather extends Equatable {
     description,
     maxTemperature,
     minTemperature,
+    feelsLike,
     humidity,
     windSpeed,
     windDirection,
@@ -89,6 +96,7 @@ class Weather extends Equatable {
     icon,
     lastUpdated,
     dataSource,
+    hourlyForecast,
   ];
 
   Weather copyWith({
@@ -100,6 +108,7 @@ class Weather extends Equatable {
     String? description,
     double? maxTemperature,
     double? minTemperature,
+    double? feelsLike,
     int? humidity,
     double? windSpeed,
     int? windDirection,
@@ -115,6 +124,7 @@ class Weather extends Equatable {
     String? icon,
     DateTime? lastUpdated,
     String? dataSource,
+    List<HourlyWeather>? hourlyForecast,
   }) {
     return Weather(
       location: location ?? this.location,
@@ -125,6 +135,7 @@ class Weather extends Equatable {
       description: description ?? this.description,
       maxTemperature: maxTemperature ?? this.maxTemperature,
       minTemperature: minTemperature ?? this.minTemperature,
+      feelsLike: feelsLike ?? this.feelsLike,
       humidity: humidity ?? this.humidity,
       windSpeed: windSpeed ?? this.windSpeed,
       windDirection: windDirection ?? this.windDirection,
@@ -141,6 +152,7 @@ class Weather extends Equatable {
       icon: icon ?? this.icon,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       dataSource: dataSource ?? this.dataSource,
+      hourlyForecast: hourlyForecast ?? this.hourlyForecast,
     );
   }
 }

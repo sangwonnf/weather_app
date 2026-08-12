@@ -10,11 +10,13 @@ import '../../../../core/utils/logger_utils.dart';
 part 'favorites_providers.g.dart';
 
 /// 즐겨찾기 데이터 접근을 위한 Repository Provider
-/// 
+///
 /// 로컬 데이터베이스(Isar)를 통해 즐겨찾기 데이터를 관리합니다.
 /// 앱 전체에서 싱글톤으로 유지됩니다.
 @Riverpod(keepAlive: true)
-Future<FavoritesRepository> favoritesRepository(FavoritesRepositoryRef ref) async {
+Future<FavoritesRepository> favoritesRepository(
+  FavoritesRepositoryRef ref,
+) async {
   final isar = await DatabaseService.instance;
   return FavoritesRepositoryImpl(
     localDataSource: FavoritesLocalDataSourceImpl(isar),
@@ -22,48 +24,45 @@ Future<FavoritesRepository> favoritesRepository(FavoritesRepositoryRef ref) asyn
 }
 
 ///  Favorites List State Provider
-/// 
+///
 ///     .
 /// AsyncValue  , ,    .
-/// 
+///
 /// ** :**
-/// -    
-/// -     UI 
-/// -  dispose    
+/// -
+/// -     UI
+/// -  dispose
 @Riverpod()
 class FavoritesList extends _$FavoritesList {
-  ///  :  
+  ///  :
   @override
   FutureOr<List<FavoriteLocation>> build() async {
-    //        
+    //
     return _loadFavorites();
   }
 
-  ///    
-  /// 
+  ///
+  ///
   ///     .
   ///    .
   Future<List<FavoriteLocation>> _loadFavorites() async {
     final repository = await ref.read(favoritesRepositoryProvider.future);
     final result = await repository.getFavorites();
-    
-    return result.fold(
-      (failure) {
-        // 에러 발생 시 원본 Failure 타입을 유지하여 던지기
-        LoggerUtils.error('즐겨찾기 목록 로드 실패', error: failure);
-        throw failure;
-      },
-      (favorites) => favorites,
-    );
+
+    return result.fold((failure) {
+      // 에러 발생 시 원본 Failure 타입을 유지하여 던지기
+      LoggerUtils.error('즐겨찾기 목록 로드 실패', error: failure);
+      throw failure;
+    }, (favorites) => favorites);
   }
 
-  ///    
-  /// 
+  ///
+  ///
   ///      .
   /// UI Pull-to-refresh  .
   Future<void> refreshFavorites() async {
     state = const AsyncValue.loading();
-    
+
     try {
       final favorites = await _loadFavorites();
       state = AsyncValue.data(favorites);
@@ -72,19 +71,19 @@ class FavoritesList extends _$FavoritesList {
     }
   }
 
-  ///   
-  /// 
+  ///
+  ///
   /// [name]  (: "")
-  /// [country]  (: "") 
-  /// [latitude] 
-  /// [longitude] 
-  /// 
+  /// [country]  (: "")
+  /// [latitude]
+  /// [longitude]
+  ///
   /// ** :**
-  /// -   (/ )   
-  /// -       
-  /// 
+  /// -   (/ )
+  /// -
+  ///
   /// ** :**
-  /// -            
+  /// -
   Future<bool> addFavorite({
     required String name,
     required String country,
@@ -92,7 +91,7 @@ class FavoritesList extends _$FavoritesList {
     required double longitude,
   }) async {
     try {
-      //   
+      //
       final currentFavorites = state.valueOrNull ?? [];
       final isDuplicate = currentFavorites.any(
         (favorite) =>
@@ -101,10 +100,10 @@ class FavoritesList extends _$FavoritesList {
       );
 
       if (isDuplicate) {
-        throw Exception('   .');
+        return false;
       }
 
-      //    
+      //
       final repository = await ref.read(favoritesRepositoryProvider.future);
       final result = await repository.addFavorite(
         name: name,
@@ -121,10 +120,10 @@ class FavoritesList extends _$FavoritesList {
           //       ( )
           final updatedFavorites = [newFavorite, ...currentFavorites];
           state = AsyncValue.data(updatedFavorites);
-          
-          //    
+
+          //
           ref.invalidate(favoritesStatsProvider);
-          
+
           return true;
         },
       );
@@ -134,13 +133,13 @@ class FavoritesList extends _$FavoritesList {
     }
   }
 
-  ///   
-  /// 
+  ///
+  ///
   /// [id]    ID
-  /// 
+  ///
   /// ** :**
-  /// -        
-  /// -       
+  /// -
+  /// -
   Future<bool> removeFavorite(int id) async {
     try {
       final repository = await ref.read(favoritesRepositoryProvider.future);
@@ -151,17 +150,17 @@ class FavoritesList extends _$FavoritesList {
           throw Exception(failure.message);
         },
         (_) {
-          //      
+          //
           final currentFavorites = state.valueOrNull ?? [];
           final updatedFavorites = currentFavorites
               .where((favorite) => favorite.id != id)
               .toList();
-          
+
           state = AsyncValue.data(updatedFavorites);
-          
-          //    
+
+          //
           ref.invalidate(favoritesStatsProvider);
-          
+
           return true;
         },
       );
@@ -171,16 +170,16 @@ class FavoritesList extends _$FavoritesList {
     }
   }
 
-  ///      
-  /// 
+  ///
+  ///
   /// [id]    ID
-  /// [temperature] 
-  /// [condition]  
-  /// [description]  
-  /// 
+  /// [temperature]
+  /// [condition]
+  /// [description]
+  ///
   /// ** :**
-  /// -     
-  /// -     
+  /// -
+  /// -
   Future<void> updateWeatherInfo({
     required int id,
     required double temperature,
@@ -203,18 +202,18 @@ class FavoritesList extends _$FavoritesList {
     state = AsyncValue.data(updatedFavorites);
   }
 
-  ///    
-  /// 
+  ///
+  ///
   ///       .
   Future<bool> clearAllFavorites() async {
     try {
       final currentFavorites = state.valueOrNull ?? [];
-      
-      //    
+
+      //
       for (final favorite in currentFavorites) {
         await removeFavorite(favorite.id);
       }
-      
+
       return true;
     } catch (error) {
       return false;
@@ -223,19 +222,19 @@ class FavoritesList extends _$FavoritesList {
 }
 
 ///  Favorites Statistics Provider
-/// 
+///
 ///     .
 /// ( ,    ,    )
 @Riverpod()
 FavoritesStats favoritesStats(FavoritesStatsRef ref) {
   final favoritesAsync = ref.watch(favoritesListProvider);
-  
+
   return favoritesAsync.when(
     data: (favorites) {
       final totalCount = favorites.length;
       final withWeatherCount = favorites.where((f) => f.hasWeatherData).length;
       final recentFavorite = favorites.isNotEmpty ? favorites.first : null;
-      
+
       return FavoritesStats(
         totalCount: totalCount,
         withWeatherCount: withWeatherCount,
@@ -249,7 +248,7 @@ FavoritesStats favoritesStats(FavoritesStatsRef ref) {
 }
 
 ///  Favorites Search Provider
-/// 
+///
 ///     .
 /// ,    .
 @Riverpod()
@@ -259,36 +258,36 @@ class FavoritesSearch extends _$FavoritesSearch {
     return '';
   }
 
-  ///   
+  ///
   void setSearchQuery(String query) {
     state = query;
   }
 
-  ///   
+  ///
   void clearSearch() {
     state = '';
   }
 }
 
 ///  Filtered Favorites Provider
-/// 
+///
 ///      .
 ///     .
 @Riverpod()
 List<FavoriteLocation> filteredFavorites(FilteredFavoritesRef ref) {
   final favoritesAsync = ref.watch(favoritesListProvider);
   final searchQuery = ref.watch(favoritesSearchProvider);
-  
+
   return favoritesAsync.when(
     data: (favorites) {
       if (searchQuery.isEmpty) {
         return favorites;
       }
-      
+
       final lowercaseQuery = searchQuery.toLowerCase();
       return favorites.where((favorite) {
         return favorite.name.toLowerCase().contains(lowercaseQuery) ||
-               favorite.country.toLowerCase().contains(lowercaseQuery);
+            favorite.country.toLowerCase().contains(lowercaseQuery);
       }).toList();
     },
     loading: () => [],
@@ -297,16 +296,16 @@ List<FavoriteLocation> filteredFavorites(FilteredFavoritesRef ref) {
 }
 
 ///  Top Favorites Provider
-/// 
+///
 ///      .
 /// (    ,      )
 @Riverpod()
 List<FavoriteLocation> topFavorites(TopFavoritesRef ref) {
   final favoritesAsync = ref.watch(favoritesListProvider);
-  
+
   return favoritesAsync.when(
     data: (favorites) {
-      //  5   
+      //  5
       return favorites.take(5).toList();
     },
     loading: () => [],
@@ -315,13 +314,13 @@ List<FavoriteLocation> topFavorites(TopFavoritesRef ref) {
 }
 
 ///  Favorites with Weather Provider
-/// 
+///
 ///      .
 ///     .
 @Riverpod()
 List<FavoriteLocation> favoritesWithWeather(FavoritesWithWeatherRef ref) {
   final favoritesAsync = ref.watch(favoritesListProvider);
-  
+
   return favoritesAsync.when(
     data: (favorites) {
       return favorites.where((favorite) => favorite.hasWeatherData).toList();
@@ -331,7 +330,7 @@ List<FavoriteLocation> favoritesWithWeather(FavoritesWithWeatherRef ref) {
   );
 }
 
-///    
+///
 class FavoritesStats {
   final int totalCount;
   final int withWeatherCount;
@@ -356,7 +355,7 @@ class FavoritesStats {
     return (weatherCoverageRatio * 100).round();
   }
 
-  ///   
+  ///
   bool get isEmpty => totalCount == 0;
 
   ///      (: 20 )

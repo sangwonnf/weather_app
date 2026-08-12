@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -23,133 +24,162 @@ class WeatherDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
-      child: Column(
-        children: [
-          GlassCard(
-            radius: AppSizes.radiusXL,
-            tint: fg.glassTint,
-            borderColor: fg.glassBorder,
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: GlassCard(
+        radius: AppSizes.radiusXL,
+        tint: fg.glassTint,
+        borderColor: fg.glassBorder,
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '상세 정보',
+              style: AppTextStyles.titleMedium.copyWith(color: fg.textPrimary),
+            ),
+            const SizedBox(height: 12),
+            Column(
               children: [
-                Text(
-                  '상세 정보',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: fg.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                GridView.count(
-                  crossAxisCount: 3,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  childAspectRatio: 1.18,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _DetailTile(
-                      icon: Icons.water_drop_rounded,
-                      iconColor: AppColors.rainy,
-                      label: AppStrings.humidity,
-                      value: '${weather.humidity}%',
-                      progress: weather.humidity / 100,
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.drop_fill,
+                        iconColor: AppColors.rainy,
+                        label: AppStrings.humidity,
+                        value: '${weather.humidity}%',
+                        progress: weather.humidity / 100,
+                      ),
                     ),
-                    _DetailTile(
-                      icon: Icons.air_rounded,
-                      iconColor: AppColors.grey700,
-                      label: AppStrings.windSpeed,
-                      value: '${weather.windSpeed.toStringAsFixed(1)} m/s',
-                      progress: weather.windSpeed / 20,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.wind,
+                        iconColor: AppColors.grey700,
+                        label: AppStrings.windSpeed,
+                        value: '${weather.windSpeed.toStringAsFixed(1)} m/s',
+                        progress: weather.windSpeed / 20,
+                      ),
                     ),
-                    _DetailTile(
-                      icon: Icons.compress_rounded,
-                      iconColor: AppColors.grey700,
-                      label: AppStrings.pressure,
-                      value: '${weather.pressure.toStringAsFixed(0)} hPa',
-                      progress: 0.48,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.gauge,
+                        iconColor: AppColors.grey700,
+                        label: AppStrings.pressure,
+                        value: '${weather.pressure.toStringAsFixed(0)} hPa',
+                        progress: 0.48,
+                      ),
                     ),
-                    _DetailTile(
-                      icon: Icons.visibility_rounded,
-                      iconColor: AppColors.grey700,
-                      label: AppStrings.visibility,
-                      value: '${weather.visibility.toStringAsFixed(1)} km',
-                      progress: weather.visibility / 20,
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.eye_fill,
+                        iconColor: AppColors.grey700,
+                        label: AppStrings.visibility,
+                        value: '${weather.visibility.toStringAsFixed(1)} km',
+                        progress: weather.visibility / 20,
+                      ),
                     ),
-                    _DetailTile(
-                      icon: Icons.wb_sunny_rounded,
-                      iconColor: AppColors.sunny,
-                      label: AppStrings.uvIndex,
-                      value: '${weather.uvIndex}',
-                      progress: weather.uvIndex / 11,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.sun_max_fill,
+                        iconColor: AppColors.sunny,
+                        label: AppStrings.uvIndex,
+                        value: '${weather.uvIndex}',
+                        progress: weather.uvIndex / 11,
+                      ),
                     ),
-                    _DetailTile(
-                      icon: Icons.thermostat_rounded,
-                      iconColor: AppColors.secondary,
-                      label: AppStrings.feelsLike,
-                      value: '${(weather.temperature + 2).round()}°',
-                      progress: (weather.temperature + 2) / 40,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _DetailTile(
+                        icon: CupertinoIcons.thermometer_sun,
+                        iconColor: AppColors.secondary,
+                        label: AppStrings.feelsLike,
+                        value:
+                            '${(weather.feelsLike ?? weather.temperature).round()}°',
+                        progress:
+                            (weather.feelsLike ?? weather.temperature) / 40,
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          GlassCard(
-            radius: AppSizes.radiusXL,
-            tint: fg.glassTint,
-            borderColor: fg.glassBorder,
-            padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _SummaryColumn(
-                    icon: Icons.water_drop_rounded,
-                    iconColor: AppColors.rainy,
-                    label: '강수 확률',
-                    value: '${weather.precipitationProbability}%',
-                    chipIcon: weather.precipitationType == 'none'
-                        ? Icons.cloud_outlined
-                        : Icons.water_drop_rounded,
-                    fg: fg,
-                  ),
-                ),
-                Container(width: 1, height: 72, color: fg.glassBorder),
-                Expanded(
-                  child: _SummaryColumn(
-                    icon: Icons.wb_sunny_outlined,
-                    iconColor: AppColors.sunrise,
-                    label: '일출',
-                    value: _formatTime(weather.sunrise),
-                    chipIcon: Icons.wb_sunny_rounded,
-                    fg: fg,
-                  ),
-                ),
-                Container(width: 1, height: 72, color: fg.glassBorder),
-                Expanded(
-                  child: _SummaryColumn(
-                    icon: Icons.wb_twilight_rounded,
-                    iconColor: AppColors.sunrise,
-                    label: '일몰',
-                    value: _formatTime(weather.sunset),
-                    chipIcon: Icons.nightlight_round,
-                    fg: fg,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
 
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+class WeatherSummaryCard extends StatelessWidget {
+  final Weather weather;
+  final SceneForeground fg;
+
+  const WeatherSummaryCard({
+    super.key,
+    required this.weather,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
+      child: GlassCard(
+        radius: AppSizes.radiusXL,
+        tint: fg.glassTint,
+        borderColor: fg.glassBorder,
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: _SummaryColumn(
+                icon: CupertinoIcons.drop_fill,
+                iconColor: AppColors.rainy,
+                label: '강수 확률',
+                value: '${weather.precipitationProbability}%',
+                fg: fg,
+              ),
+            ),
+            Container(width: 1, height: 56, color: fg.glassBorder),
+            Expanded(
+              child: _SummaryColumn(
+                icon: CupertinoIcons.sunrise_fill,
+                iconColor: AppColors.sunrise,
+                label: '일출',
+                value: _formatTime(weather.sunrise),
+                fg: fg,
+              ),
+            ),
+            Container(width: 1, height: 56, color: fg.glassBorder),
+            Expanded(
+              child: _SummaryColumn(
+                icon: CupertinoIcons.sunset_fill,
+                iconColor: AppColors.sunrise,
+                label: '일몰',
+                value: _formatTime(weather.sunset),
+                fg: fg,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+String _formatTime(DateTime dateTime) {
+  final hour = dateTime.hour.toString().padLeft(2, '0');
+  final minute = dateTime.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }
 
 class _DetailTile extends StatelessWidget {
@@ -170,6 +200,7 @@ class _DetailTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 104,
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.42),
@@ -214,7 +245,7 @@ class _DetailTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  ColoredBox(color: const Color(0xFFDCE5F2)),
+                  ColoredBox(color: AppColors.primary.withValues(alpha: 0.14)),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
@@ -247,8 +278,6 @@ class _SummaryColumn extends StatelessWidget {
   final Color iconColor;
   final String label;
   final String value;
-  final IconData chipIcon;
-  final String? chipLabel;
   final SceneForeground fg;
 
   const _SummaryColumn({
@@ -256,8 +285,6 @@ class _SummaryColumn extends StatelessWidget {
     required this.iconColor,
     required this.label,
     required this.value,
-    required this.chipIcon,
-    this.chipLabel,
     required this.fg,
   });
 
@@ -282,27 +309,6 @@ class _SummaryColumn extends StatelessWidget {
         Text(
           value,
           style: AppTextStyles.headlineMedium.copyWith(color: fg.textPrimary),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(chipIcon, size: 12, color: iconColor),
-              if (chipLabel != null) ...[
-                const SizedBox(width: 4),
-                Text(
-                  chipLabel!,
-                  style: AppTextStyles.labelSmall.copyWith(color: iconColor),
-                ),
-              ],
-            ],
-          ),
         ),
       ],
     );

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:http/http.dart' as http;
 
+import '../../domain/entities/hourly_weather.dart';
+
 ///   API
 ///
 /// ()
@@ -139,6 +141,8 @@ class KoreaWeatherService {
 
       timeData[timeKey]![category] = fcstValue;
     }
+
+    weatherData['hourlyForecast'] = _buildHourlyForecast(timeData, now);
 
     final todayKey =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
@@ -283,6 +287,71 @@ class KoreaWeatherService {
 
     print('    ');
     return weatherData;
+  }
+
+  static List<HourlyWeather> _buildHourlyForecast(
+    Map<String, Map<String, dynamic>> timeData,
+    DateTime now,
+  ) {
+    final slots =
+        timeData.entries
+            .map((entry) {
+              final parts = entry.key.split('_');
+              final date = parts[0];
+              final time = parts[1];
+              return MapEntry(
+                DateTime(
+                  int.parse(date.substring(0, 4)),
+                  int.parse(date.substring(4, 6)),
+                  int.parse(date.substring(6, 8)),
+                  int.parse(time.substring(0, 2)),
+                ),
+                entry.value,
+              );
+            })
+            .where(
+              (entry) =>
+                  !entry.key.isBefore(now.subtract(const Duration(hours: 1))) &&
+                  entry.value['TMP'] != null,
+            )
+            .toList()
+          ..sort((a, b) => a.key.compareTo(b.key));
+
+    return slots.take(8).map((entry) {
+      final values = entry.value;
+      final precipitationType = _parseRainType(
+        values['PTY']?.toString() ?? '0',
+      );
+      final skyCondition = _parseSkyCondition(values['SKY']?.toString() ?? '1');
+
+      return HourlyWeather(
+        time: entry.key,
+        temperature: double.tryParse(values['TMP'].toString()) ?? 0,
+        condition: _conditionFor(skyCondition, precipitationType),
+        precipitationProbability:
+            int.tryParse(values['POP']?.toString() ?? '') ?? 0,
+      );
+    }).toList();
+  }
+
+  static String _conditionFor(String skyCondition, String precipitationType) {
+    switch (precipitationType) {
+      case 'rain':
+      case 'drizzle':
+        return 'rainy';
+      case 'snow':
+      case 'rain_snow':
+        return 'snowy';
+    }
+
+    switch (skyCondition) {
+      case 'partly_cloudy':
+        return 'partly_cloudy';
+      case 'cloudy':
+        return 'cloudy';
+      default:
+        return 'sunny';
+    }
   }
 
   ///    ( )
@@ -478,16 +547,29 @@ class KoreaWeatherService {
     final double olat = OLAT * DEGRAD;
 
     final double sn =
-        (math.log(math.tan(slat1) / math.tan(slat2))) /
-        (math.log(math.cos(slat1) / math.cos(slat2)));
-    final double sf = math.pow(math.tan(slat1), sn) * math.cos(slat1) / sn;
-    final double ro = re * sf / math.pow(math.tan(olat), sn);
+        math.log(math.cos(slat1) / math.cos(slat2)) /
+        math.log(
+          math.tan(math.pi * 0.25 + slat2 * 0.5) /
+              math.tan(math.pi * 0.25 + slat1 * 0.5),
+        );
+    final double sf =
+        math.pow(math.tan(math.pi * 0.25 + slat1 * 0.5), sn) *
+        math.cos(slat1) /
+        sn;
+    final double ro =
+        re * sf / math.pow(math.tan(math.pi * 0.25 + olat * 0.5), sn);
 
-    final double ra = re * sf / math.pow(math.tan(latitude * DEGRAD), sn);
-    final double theta = longitude * DEGRAD - olon;
+    final double ra =
+        re *
+        sf /
+        math.pow(math.tan(math.pi * 0.25 + latitude * DEGRAD * 0.5), sn);
+    var theta = longitude * DEGRAD - olon;
+    if (theta > math.pi) theta -= 2 * math.pi;
+    if (theta < -math.pi) theta += 2 * math.pi;
+    theta *= sn;
 
-    final int nx = ((ra * math.sin(theta * sn)) + XO + 0.5).floor();
-    final int ny = (ro - ra * math.cos(theta * sn) + YO + 0.5).floor();
+    final int nx = ((ra * math.sin(theta)) + XO + 0.5).floor();
+    final int ny = (ro - ra * math.cos(theta) + YO + 0.5).floor();
 
     return {'nx': nx, 'ny': ny};
   }

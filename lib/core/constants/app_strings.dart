@@ -46,7 +46,6 @@ class AppStrings {
   static const String currentLocation = '현재 위치';
   static const String searchLocation = '위치 검색';
   static const String favoriteLocations = '즐겨찾기';
-  static const String addLocation = '위치 추가';
 
   // Error Messages
   static const String errorGeneral = '문제가 발생했어요';
