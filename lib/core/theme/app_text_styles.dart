@@ -4,7 +4,7 @@ import '../constants/app_colors.dart';
 /// 토스 디자인 시스템 타이포그래피
 ///
 /// - 글꼴: Pretendard
-/// - 제목: Bold(700) + 음수 자간으로 또렷하게
+/// - 제목: Bold(700) + 일관된 자간
 /// - 본문: 15~17px, 넉넉한 행간
 /// - 숫자/금액: 굵고 큼직하게
 class AppTextStyles {
@@ -23,21 +23,21 @@ class AppTextStyles {
   static final TextStyle displayLarge = _base.copyWith(
     fontSize: 40.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -1.0,
+    letterSpacing: 0,
     height: 1.2,
   );
 
   static final TextStyle displayMedium = _base.copyWith(
     fontSize: 32.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.8,
+    letterSpacing: 0,
     height: 1.25,
   );
 
   static final TextStyle displaySmall = _base.copyWith(
     fontSize: 28.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
+    letterSpacing: 0,
     height: 1.3,
   );
 
@@ -45,21 +45,21 @@ class AppTextStyles {
   static final TextStyle headlineLarge = _base.copyWith(
     fontSize: 26.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
+    letterSpacing: 0,
     height: 1.35,
   );
 
   static final TextStyle headlineMedium = _base.copyWith(
     fontSize: 22.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
     height: 1.4,
   );
 
   static final TextStyle headlineSmall = _base.copyWith(
     fontSize: 20.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
     height: 1.4,
   );
 
@@ -67,21 +67,21 @@ class AppTextStyles {
   static final TextStyle titleLarge = _base.copyWith(
     fontSize: 19.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
     height: 1.4,
   );
 
   static final TextStyle titleMedium = _base.copyWith(
     fontSize: 17.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.3,
+    letterSpacing: 0,
     height: 1.45,
   );
 
   static final TextStyle titleSmall = _base.copyWith(
     fontSize: 15.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     height: 1.45,
   );
 
@@ -89,14 +89,14 @@ class AppTextStyles {
   static final TextStyle bodyLarge = _base.copyWith(
     fontSize: 17.0,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.3,
+    letterSpacing: 0,
     height: 1.5,
   );
 
   static final TextStyle bodyMedium = _base.copyWith(
     fontSize: 15.0,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     height: 1.5,
     color: AppColors.textSecondary,
   );
@@ -104,7 +104,7 @@ class AppTextStyles {
   static final TextStyle bodySmall = _base.copyWith(
     fontSize: 13.0,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.45,
     color: AppColors.textTertiary,
   );
@@ -113,14 +113,14 @@ class AppTextStyles {
   static final TextStyle labelLarge = _base.copyWith(
     fontSize: 15.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     height: 1.4,
   );
 
   static final TextStyle labelMedium = _base.copyWith(
     fontSize: 13.0,
     fontWeight: FontWeight.w500,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.textSecondary,
   );
@@ -138,21 +138,21 @@ class AppTextStyles {
   static final TextStyle temperature = _base.copyWith(
     fontSize: 84.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -3.0,
+    letterSpacing: 0,
     height: 1.0,
   );
 
   static final TextStyle temperatureSmall = _base.copyWith(
     fontSize: 24.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
     height: 1.1,
   );
 
   static final TextStyle weatherCondition = _base.copyWith(
     fontSize: 18.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.3,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.textSecondary,
   );
@@ -160,7 +160,7 @@ class AppTextStyles {
   static final TextStyle weatherDetail = _base.copyWith(
     fontSize: 14.0,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.textSecondary,
   );
@@ -168,7 +168,7 @@ class AppTextStyles {
   static final TextStyle location = _base.copyWith(
     fontSize: 18.0,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
     height: 1.4,
   );
 
@@ -176,7 +176,7 @@ class AppTextStyles {
   static final TextStyle error = _base.copyWith(
     fontSize: 14.0,
     fontWeight: FontWeight.w500,
-    letterSpacing: -0.2,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.error,
   );
@@ -184,7 +184,7 @@ class AppTextStyles {
   static final TextStyle button = _base.copyWith(
     fontSize: 17.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.3,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.onPrimary,
   );
@@ -192,7 +192,7 @@ class AppTextStyles {
   static final TextStyle caption = _base.copyWith(
     fontSize: 13.0,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.textTertiary,
   );
@@ -200,7 +200,7 @@ class AppTextStyles {
   static final TextStyle overline = _base.copyWith(
     fontSize: 11.0,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.5,
+    letterSpacing: 0,
     height: 1.4,
     color: AppColors.textTertiary,
   );

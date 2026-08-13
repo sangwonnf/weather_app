@@ -13,6 +13,13 @@ class AppStrings {
   // Weather
   static const String currentWeather = '현재 날씨';
   static const String weatherForecast = '주간 예보';
+  static const String hourlyForecast = '시간별 예보';
+  static const String threeHourInterval = '3시간 간격';
+  static const String weatherDetails = '상세 정보';
+  static const String precipitationProbability = '강수 확률';
+  static const String weatherLoadFailed = '날씨를 불러오지 못했어요';
+  static const String todayHigh = '오늘 최고';
+  static const String todayLow = '최저';
   static const String temperature = '온도';
   static const String humidity = '습도';
   static const String windSpeed = '풍속';
@@ -29,6 +36,9 @@ class AppStrings {
   static const String partlyCloudy = '구름 조금';
   static const String rainy = '비';
   static const String snowy = '눈';
+  static const String sleet = '진눈깨비';
+  static const String drizzle = '이슬비';
+  static const String unknownWeather = '정보 없음';
   static const String thunderstorm = '천둥번개';
   static const String foggy = '안개';
   static const String windy = '바람';
@@ -44,8 +54,34 @@ class AppStrings {
 
   // Location
   static const String currentLocation = '현재 위치';
+  static const String seoul = '서울';
+  static const String seoulKorea = 'Seoul, Korea';
+  static const String currentLocationSubtitle = 'Current location';
+  static const String countryKorea = '대한민국';
   static const String searchLocation = '위치 검색';
   static const String favoriteLocations = '즐겨찾기';
+  static const String locationSearch = '지역 검색';
+  static const String locationSearchHint = '읍·면·동 또는 지역명 검색';
+  static const String searchPrompt = '어디의 날씨가 궁금하세요?';
+  static const String searchPromptDetail = '주소나 지역명을 입력하면\n연관된 읍·면·동을 찾아드려요';
+  static const String searchAgain = '지역명이나 읍·면·동으로 다시 검색해 보세요';
+  static const String searchMinimumLength = '두 글자 이상 입력해 주세요';
+  static const String noSearchResults = '검색 결과가 없어요';
+  static const String favoriteSaved = '즐겨찾기 저장됨';
+  static const String saveFavorite = '즐겨찾기 저장';
+  static const String deleteFavorite = '즐겨찾기 삭제';
+  static const String openFavorites = '즐겨찾기 열기';
+  static const String openLocationSearch = '지역 검색 열기';
+  static const String clearSearch = '검색어 지우기';
+  static const String favoriteSavedSuffix = '을(를) 즐겨찾기에 저장했어요';
+  static const String saveFailed = '저장하지 못했어요';
+  static const String favoritesLoadFailed = '즐겨찾기를 불러오지 못했어요';
+  static const String tryAgainLater = '잠시 후 다시 시도해 주세요';
+  static const String noSavedLocations = '저장한 지역이 없어요';
+  static const String saveLocationHint = '검색 결과에서 별표를 눌러\n자주 보는 지역을 저장해 보세요';
+  static const String favoriteWeatherLoading = '날씨 정보를 불러오는 중이에요';
+  static const String pageNotFound = '페이지를 찾을 수 없어요';
+  static const String goHome = '홈으로 이동';
 
   // Error Messages
   static const String errorGeneral = '문제가 발생했어요';
@@ -58,6 +94,9 @@ class AppStrings {
   static const String loading = '불러오는 중...';
   static const String loadingWeather = '날씨 정보를 불러오는 중...';
   static const String refreshing = '새로고침 중...';
+  static const String currentTime = '지금';
+  static const String hourSuffix = '시';
+  static const List<String> weekdayShortNames = ['월', '화', '수', '목', '금', '토', '일'];
 
   // Actions
   static const String refresh = '새로고침';

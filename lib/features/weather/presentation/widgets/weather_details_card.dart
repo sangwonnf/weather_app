@@ -33,7 +33,7 @@ class WeatherDetailsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '상세 정보',
+              AppStrings.weatherDetails,
               style: AppTextStyles.titleMedium.copyWith(color: fg.textPrimary),
             ),
             const SizedBox(height: 12),
@@ -158,7 +158,7 @@ class WeatherSummaryCard extends StatelessWidget {
               child: _SummaryColumn(
                 icon: CupertinoIcons.drop_fill,
                 iconColor: AppColors.rainy,
-                label: '강수 확률',
+                label: AppStrings.precipitationProbability,
                 value: weather.precipitationProbability == null
                     ? '-'
                     : '${weather.precipitationProbability}%',
@@ -170,7 +170,7 @@ class WeatherSummaryCard extends StatelessWidget {
               child: _SummaryColumn(
                 icon: CupertinoIcons.sunrise_fill,
                 iconColor: AppColors.sunrise,
-                label: '일출',
+                label: AppStrings.sunrise,
                 value: _formatTime(weather.sunrise),
                 fg: fg,
               ),
@@ -180,7 +180,7 @@ class WeatherSummaryCard extends StatelessWidget {
               child: _SummaryColumn(
                 icon: CupertinoIcons.sunset_fill,
                 iconColor: AppColors.sunrise,
-                label: '일몰',
+                label: AppStrings.sunset,
                 value: _formatTime(weather.sunset),
                 fg: fg,
               ),
@@ -251,7 +251,7 @@ class _DetailTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.titleMedium.copyWith(
               color: AppColors.grey900,
-              letterSpacing: -0.6,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 7),

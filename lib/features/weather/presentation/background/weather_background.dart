@@ -69,8 +69,9 @@ class _Celestial extends StatelessWidget {
   Widget build(BuildContext context) {
     const double size = 76;
     // 낮/저녁의 해는 오른쪽 위, 밤의 달은 왼쪽 위.
-    final alignment =
-        palette.showSun ? const Alignment(0.62, -0.6) : const Alignment(-0.6, -0.66);
+    final alignment = palette.showSun
+        ? const Alignment(0.62, -0.6)
+        : const Alignment(-0.6, -0.66);
 
     return Align(
       alignment: alignment,

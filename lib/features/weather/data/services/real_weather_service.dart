@@ -1,42 +1,26 @@
-import '../../../weather/domain/entities/weather.dart';
-import '../../../weather/domain/entities/hourly_weather.dart';
+import '../../domain/entities/weather.dart';
+import '../models/korea_weather_data.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
 
-///
-///
-///     API
+/// Coordinates location resolution and the KMA data adapter.
 class RealWeatherService {
-  ///
-  ///
-  /// 1. GPS
-  /// 2. VWorld API //
-  /// 3.
-  /// 4.  API
-  /// 5. Weather
-  static Future<Weather?> getCurrentLocationWeather() async {
-    try {
-      print('       ...');
+  final LocationService locationService;
 
-      final locationInfo = await LocationService.getCurrentLocationInfo();
-      if (locationInfo == null) {
-        print(' GPS ,    ');
-        return null;
-      }
+  const RealWeatherService({required this.locationService});
 
-      return getWeatherForCoordinates(
-        latitude: locationInfo['latitude'] as double,
-        longitude: locationInfo['longitude'] as double,
-        address: locationInfo['address'] as String?,
-      );
-    } catch (e) {
-      print('    : $e');
-      return null;
-    }
+  Future<Weather?> getCurrentLocationWeather() async {
+    final location = await locationService.getCurrentLocationInfo();
+    if (location == null) return null;
+
+    return getWeatherForCoordinates(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      address: location.address,
+    );
   }
 
-  ///   Weather
-  static Future<Weather?> getWeatherForCoordinates({
+  Future<Weather?> getWeatherForCoordinates({
     required double latitude,
     required double longitude,
     String? address,
@@ -44,196 +28,116 @@ class RealWeatherService {
     try {
       final resolvedAddress =
           address ??
-          await LocationService.getAddressFromCoordinates(
+          await locationService.getAddressFromCoordinates(
             latitude: latitude,
             longitude: longitude,
           ) ??
-          '현재 위치';
+          '';
 
-      final locationInfo = {
-        'latitude': latitude,
-        'longitude': longitude,
-        'address': resolvedAddress,
-      };
-
-      print('  : $resolvedAddress ($latitude, $longitude)');
-
-      //  2: GPS
-      final gridCoords = KoreaWeatherService.convertToGrid(latitude, longitude);
-      final nx = gridCoords['nx']!;
-      final ny = gridCoords['ny']!;
-
-      print('   : nx=$nx, ny=$ny');
-
-      //  3:
-      final baseTimeInfo = KoreaWeatherService.getCurrentBaseTime();
-      final baseDate = baseTimeInfo['baseDate']!;
-      final baseTime = baseTimeInfo['baseTime']!;
-
-      print('  API : $baseDate $baseTime');
-
-      //  4:  API    (   )
-      Map<String, dynamic> weatherData;
-      try {
-        weatherData = await KoreaWeatherService.getWeatherForecast(
-          nx: nx,
-          ny: ny,
-          baseDate: baseDate,
-          baseTime: baseTime,
-        );
-      } catch (e) {
-        print('  API ,    : $e');
-        weatherData = {};
-      }
+      final grid = KoreaWeatherService.convertToGrid(latitude, longitude);
+      final baseTime = KoreaWeatherService.getCurrentBaseTime();
+      var weatherData = await KoreaWeatherService.getWeatherForecast(
+        nx: grid['nx']!,
+        ny: grid['ny']!,
+        baseDate: baseTime['baseDate']!,
+        baseTime: baseTime['baseTime']!,
+      );
 
       try {
         final observationBaseTime = KoreaWeatherService.getCurrentObservationBaseTime();
         final observation = await KoreaWeatherService.getCurrentObservation(
-          nx: nx,
-          ny: ny,
+          nx: grid['nx']!,
+          ny: grid['ny']!,
           baseDate: observationBaseTime['baseDate']!,
           baseTime: observationBaseTime['baseTime']!,
         );
-        weatherData.addAll(observation);
-      } catch (e) {
-        print('  API unavailable: $e');
+        weatherData = weatherData.mergeObservation(observation);
+      } catch (_) {
+        // Forecast data remains usable when the optional observation call fails.
       }
 
-      //  5: Weather
-      final weather = _createWeatherEntity(
-        locationInfo: locationInfo,
+      return _createWeatherEntity(
+        latitude: latitude,
+        longitude: longitude,
+        address: resolvedAddress,
         weatherData: weatherData,
       );
-
-      print('     ');
-      return weather;
-    } catch (e) {
-      print('    : $e');
+    } catch (_) {
       return null;
     }
   }
 
-  ///    Weather
-  static Weather _createWeatherEntity({
-    required Map<String, dynamic> locationInfo,
-    required Map<String, dynamic> weatherData,
+  Weather _createWeatherEntity({
+    required double latitude,
+    required double longitude,
+    required String address,
+    required KoreaWeatherData weatherData,
   }) {
-    final now = DateTime.now();
-
-    //
-    final temperature = (weatherData['temperature'] as num?)?.toDouble();
+    final temperature = weatherData.temperature;
     if (temperature == null) {
       throw StateError('KMA temperature is unavailable');
     }
-    final skyCondition = weatherData['skyCondition'] as String? ?? 'unknown';
-    final precipitationType = weatherData['precipitationType'] as String? ?? 'unknown';
-    final precipitationProbability = (weatherData['pop'] as num?)?.toInt();
 
-    //
-    final weatherCondition = _determineWeatherCondition(
+    final skyCondition = weatherData.skyCondition ?? 'unknown';
+    final precipitationType = weatherData.precipitationType ?? 'unknown';
+    final condition = _determineWeatherCondition(
       skyCondition,
       precipitationType,
     );
-    final weatherIcon = _getWeatherIcon(weatherCondition['condition']!);
 
     return Weather(
-      //
-      location: locationInfo['address'] ?? '현재 위치',
-      latitude: locationInfo['latitude'] ?? 0.0,
-      longitude: locationInfo['longitude'] ?? 0.0,
-
-      //
+      location: address,
+      latitude: latitude,
+      longitude: longitude,
       temperature: temperature,
-      condition: weatherCondition['condition']!,
-      description: weatherCondition['description']!,
-
-      //
-      maxTemperature: (weatherData['maxTemp'] as num?)?.toDouble(),
-      minTemperature: (weatherData['minTemp'] as num?)?.toDouble(),
-      humidity: (weatherData['humidity'] as num?)?.toInt(),
-      windSpeed: (weatherData['windSpeed'] as num?)?.toDouble(),
-      windDirection: (weatherData['windDirection'] as num?)?.toInt(),
-      pressure: (weatherData['pressure'] as num?)?.toDouble(),
-      visibility: (weatherData['visibility'] as num?)?.toDouble(),
-      uvIndex: (weatherData['uvIndex'] as num?)?.toInt(),
-      feelsLike: (weatherData['feelsLike'] as num?)?.toDouble(),
-      //
-      precipitation: (weatherData['precipitation'] as num?)?.toDouble(),
-      precipitationProbability: precipitationProbability,
+      condition: condition.condition,
+      description: condition.description,
+      maxTemperature: weatherData.maxTemperature,
+      minTemperature: weatherData.minTemperature,
+      humidity: weatherData.humidity,
+      windSpeed: weatherData.windSpeed,
+      windDirection: weatherData.windDirection,
+      pressure: weatherData.pressure,
+      visibility: weatherData.visibility,
+      uvIndex: weatherData.uvIndex,
+      feelsLike: weatherData.feelsLike,
+      precipitation: weatherData.precipitation,
+      precipitationProbability: weatherData.precipitationProbability,
       precipitationType: precipitationType,
       skyCondition: skyCondition,
-
-      //  / ( )
-      sunrise: weatherData['sunrise'] as DateTime?,
-      sunset: weatherData['sunset'] as DateTime?,
-
-      //  UI
-      icon: weatherIcon,
-      lastUpdated: now,
-
-      //
+      sunrise: weatherData.sunrise,
+      sunset: weatherData.sunset,
+      icon: condition.condition,
+      lastUpdated: DateTime.now(),
       dataSource: 'korea_weather_api',
-      hourlyForecast:
-          (weatherData['hourlyForecast'] as List<dynamic>?)
-              ?.whereType<HourlyWeather>()
-              .toList() ??
-          const [],
+      hourlyForecast: weatherData.hourlyForecast,
     );
   }
 
-  ///
-  static Map<String, String> _determineWeatherCondition(
+  ({String condition, String description}) _determineWeatherCondition(
     String skyCondition,
     String precipitationType,
   ) {
-    //
-    if (precipitationType != 'none') {
-      switch (precipitationType) {
-        case 'rain':
-          return {'condition': 'rainy', 'description': '비'};
-        case 'snow':
-          return {'condition': 'snowy', 'description': '눈'};
-        case 'rain_snow':
-          return {'condition': 'sleet', 'description': '진눈깨비'};
-        case 'drizzle':
-          return {'condition': 'drizzle', 'description': '이슬비'};
-        default:
-          break;
-      }
+    switch (precipitationType) {
+      case 'rain':
+        return (condition: 'rainy', description: '비');
+      case 'snow':
+        return (condition: 'snowy', description: '눈');
+      case 'rain_snow':
+        return (condition: 'sleet', description: '진눈깨비');
+      case 'drizzle':
+        return (condition: 'drizzle', description: '이슬비');
     }
 
-    //
     switch (skyCondition) {
       case 'clear':
-        return {'condition': 'sunny', 'description': '맑음'};
+        return (condition: 'sunny', description: '맑음');
       case 'partly_cloudy':
-        return {'condition': 'partly_cloudy', 'description': '구름 조금'};
+        return (condition: 'partly_cloudy', description: '구름 조금');
       case 'cloudy':
-        return {'condition': 'cloudy', 'description': '흐림'};
+        return (condition: 'cloudy', description: '흐림');
       default:
-        return {'condition': 'unknown', 'description': '정보 없음'};
-    }
-  }
-
-  ///
-  static String _getWeatherIcon(String condition) {
-    switch (condition) {
-      case 'sunny':
-        return '';
-      case 'partly_cloudy':
-        return '';
-      case 'cloudy':
-        return '';
-      case 'rainy':
-        return '';
-      case 'snowy':
-        return '';
-      case 'sleet':
-        return '';
-      case 'drizzle':
-        return '';
-      default:
-        return '';
+        return (condition: 'unknown', description: '정보 없음');
     }
   }
 }

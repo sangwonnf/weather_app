@@ -1,23 +1,27 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
-import '../../../../core/errors/exceptions.dart';
+import '../../../../shared/errors/failures.dart';
+import '../../../../shared/errors/exceptions.dart';
 import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../../domain/repositories/weather_repository.dart';
-import '../datasources/weather_local_datasource.dart';
 import '../services/real_weather_service.dart';
 import '../services/korea_weather_service.dart';
 import '../services/location_service.dart';
 import '../../../../core/utils/logger_utils.dart';
+import '../../../../shared/location/location.dart';
 
 /// 날씨 데이터 저장소 구현체
 ///
 /// 로컬 데이터 소스와 외부 API를 통해 날씨 정보를 관리합니다.
 /// 모든 메서드는 Either 타입을 반환하여 에러 안전성을 보장합니다.
 class WeatherRepositoryImpl implements WeatherRepository {
-  final WeatherLocalDataSource localDataSource;
+  final LocationService locationService;
+  final RealWeatherService weatherService;
 
-  const WeatherRepositoryImpl({required this.localDataSource});
+  const WeatherRepositoryImpl({
+    required this.locationService,
+    required this.weatherService,
+  });
 
   /// 지역명으로 현재 날씨 조회
   ///
@@ -30,20 +34,20 @@ class WeatherRepositoryImpl implements WeatherRepository {
     try {
       LoggerUtils.info('지역별 날씨 조회 시작: $location');
 
-      final locationInfo = location.trim().isEmpty
-          ? await LocationService.getCurrentLocationInfo()
-          : await LocationService.getCoordinatesFromAddress(location);
+      final AddressedLocation? locationInfo = location.trim().isEmpty
+          ? await locationService.getCurrentLocationInfo()
+          : await locationService.getCoordinatesFromAddress(location);
       if (locationInfo == null) {
-        return Left(NetworkFailure(message: '$location 위치를 찾을 수 없습니다.'));
+        return const Left(NetworkFailure());
       }
 
-      final weather = await RealWeatherService.getWeatherForCoordinates(
-        latitude: locationInfo['latitude'] as double,
-        longitude: locationInfo['longitude'] as double,
-        address: locationInfo['address'] as String?,
+      final weather = await weatherService.getWeatherForCoordinates(
+        latitude: locationInfo.latitude,
+        longitude: locationInfo.longitude,
+        address: locationInfo.address,
       );
       if (weather == null) {
-        return Left(NetworkFailure(message: '$location 날씨를 불러올 수 없습니다.'));
+        return const Left(NetworkFailure());
       }
 
       LoggerUtils.info('지역별 날씨 조회 성공: $location');
@@ -75,7 +79,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         error: e,
         stackTrace: stackTrace,
       );
-      return Left(UnknownFailure(message: 'An unexpected error occurred: $e'));
+      return const Left(UnknownFailure());
     }
   }
 
@@ -91,16 +95,16 @@ class WeatherRepositoryImpl implements WeatherRepository {
     try {
       LoggerUtils.info('지역별 날씨 예보 조회 시작: $location');
 
-      final locationInfo = location.trim().isEmpty
-          ? await LocationService.getCurrentLocationInfo()
-          : await LocationService.getCoordinatesFromAddress(location);
+      final AddressedLocation? locationInfo = location.trim().isEmpty
+          ? await locationService.getCurrentLocationInfo()
+          : await locationService.getCoordinatesFromAddress(location);
       if (locationInfo == null) {
-        return Left(NetworkFailure(message: '$location 위치를 찾을 수 없습니다.'));
+        return const Left(NetworkFailure());
       }
 
       final forecast = await KoreaWeatherService.getForecast(
-        latitude: locationInfo['latitude'] as double,
-        longitude: locationInfo['longitude'] as double,
+        latitude: locationInfo.latitude,
+        longitude: locationInfo.longitude,
       );
 
       LoggerUtils.info('지역별 날씨 예보 조회 성공: $location (${forecast.length}일)');
@@ -132,7 +136,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         error: e,
         stackTrace: stackTrace,
       );
-      return Left(UnknownFailure(message: 'An unexpected error occurred: $e'));
+      return const Left(UnknownFailure());
     }
   }
 
@@ -150,12 +154,12 @@ class WeatherRepositoryImpl implements WeatherRepository {
     try {
       LoggerUtils.info('좌표별 날씨 조회 시작: ($lat, $lon)');
 
-      final weather = await RealWeatherService.getWeatherForCoordinates(
+      final weather = await weatherService.getWeatherForCoordinates(
         latitude: lat,
         longitude: lon,
       );
       if (weather == null) {
-        return Left(NetworkFailure(message: '해당 위치의 날씨를 불러올 수 없습니다.'));
+        return const Left(NetworkFailure());
       }
 
       LoggerUtils.info('좌표별 날씨 조회 성공: ($lat, $lon)');
@@ -187,7 +191,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         error: e,
         stackTrace: stackTrace,
       );
-      return Left(UnknownFailure(message: 'An unexpected error occurred: $e'));
+      return const Left(UnknownFailure());
     }
   }
 
@@ -239,7 +243,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         error: e,
         stackTrace: stackTrace,
       );
-      return Left(UnknownFailure(message: 'An unexpected error occurred: $e'));
+      return const Left(UnknownFailure());
     }
   }
 
@@ -253,18 +257,14 @@ class WeatherRepositoryImpl implements WeatherRepository {
       LoggerUtils.info('현재 위치 기반 날씨 조회 시작');
 
       // 실제 API 호출을 통한 현재 위치 날씨 조회
-      final weather = await RealWeatherService.getCurrentLocationWeather();
+      final weather = await weatherService.getCurrentLocationWeather();
 
       if (weather != null) {
         LoggerUtils.info('현재 위치 날씨 조회 성공: ${weather.location}');
         return Right(weather);
       } else {
         LoggerUtils.warning('현재 위치 날씨 조회 실패: null 반환');
-        return Left(
-          NetworkFailure(
-            message: '현재 위치의 날씨를 불러올 수 없습니다.\n\n확인사항:\n• 위치 권한 허용\n• 인터넷 연결 상태',
-          ),
-        );
+        return const Left(NetworkFailure());
       }
     } catch (e, stackTrace) {
       LoggerUtils.error(
@@ -273,7 +273,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         stackTrace: stackTrace,
       );
       return Left(
-        NetworkFailure(message: '날씨 조회 중 오류가 발생했습니다.\n\n잠시 후 다시 시도해주세요.'),
+        const NetworkFailure(),
       );
     }
   }

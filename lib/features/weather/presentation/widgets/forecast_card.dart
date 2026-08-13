@@ -8,6 +8,7 @@ import '../../domain/entities/weather_forecast.dart';
 import '../background/scene_foreground.dart';
 import 'glass_card.dart';
 import 'weather_icon.dart';
+import 'weather_condition_label.dart';
 
 /// 주간 예보 — 글래스 리스트
 ///
@@ -26,8 +27,10 @@ class ForecastCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppStrings.weatherForecast,
-              style: AppTextStyles.headlineSmall.copyWith(color: fg.textPrimary)),
+          Text(
+            AppStrings.weatherForecast,
+            style: AppTextStyles.headlineSmall.copyWith(color: fg.textPrimary),
+          ),
           const SizedBox(height: AppSizes.spaceS),
           GlassCard(
             tint: fg.glassTint,
@@ -66,7 +69,7 @@ class ForecastCard extends StatelessWidget {
           const SizedBox(width: AppSizes.spaceM),
           Expanded(
             child: Text(
-              item.description,
+              localizedWeatherCondition(item.condition),
               style: AppTextStyles.bodyMedium.copyWith(color: fg.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -99,8 +102,7 @@ class ForecastCard extends StatelessWidget {
       case 1:
         return AppStrings.tomorrow;
       default:
-        const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-        return weekdays[date.weekday - 1];
+        return AppStrings.weekdayShortNames[date.weekday - 1];
     }
   }
 }

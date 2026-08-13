@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
+import '../../../../shared/errors/failures.dart';
 import '../entities/favorite_location.dart';
 
 abstract class FavoritesRepository {

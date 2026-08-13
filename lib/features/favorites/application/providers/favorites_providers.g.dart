@@ -6,36 +6,9 @@ part of 'favorites_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$favoritesRepositoryHash() =>
-    r'b2e52b49cc8821011db0da8f75fbd2097155d64c';
+String _$favoritesStatsHash() => r'80c1289323a202d3f019448e99c47fdc122d3b79';
 
-/// 즐겨찾기 데이터 접근을 위한 Repository Provider
-///
-/// 로컬 데이터베이스(Isar)를 통해 즐겨찾기 데이터를 관리합니다.
-/// 앱 전체에서 싱글톤으로 유지됩니다.
-///
-/// Copied from [favoritesRepository].
-@ProviderFor(favoritesRepository)
-final favoritesRepositoryProvider =
-    FutureProvider<FavoritesRepository>.internal(
-  favoritesRepository,
-  name: r'favoritesRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$favoritesRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef FavoritesRepositoryRef = FutureProviderRef<FavoritesRepository>;
-String _$favoritesStatsHash() => r'68b2ee4cad6703725079978a01d7b18d1acbfb84';
-
-///  Favorites Statistics Provider
-///
-///     .
-/// ( ,    ,    )
-///
-/// Copied from [favoritesStats].
+/// See also [favoritesStats].
 @ProviderFor(favoritesStats)
 final favoritesStatsProvider = AutoDisposeProvider<FavoritesStats>.internal(
   favoritesStats,
@@ -48,14 +21,9 @@ final favoritesStatsProvider = AutoDisposeProvider<FavoritesStats>.internal(
 );
 
 typedef FavoritesStatsRef = AutoDisposeProviderRef<FavoritesStats>;
-String _$filteredFavoritesHash() => r'f5d143effc06ae4d9adbdb0e030017de97677efa';
+String _$filteredFavoritesHash() => r'78364b42facbffe8176789816a9606d0b2c34d0a';
 
-///  Filtered Favorites Provider
-///
-///      .
-///     .
-///
-/// Copied from [filteredFavorites].
+/// See also [filteredFavorites].
 @ProviderFor(filteredFavorites)
 final filteredFavoritesProvider =
     AutoDisposeProvider<List<FavoriteLocation>>.internal(
@@ -69,14 +37,9 @@ final filteredFavoritesProvider =
 );
 
 typedef FilteredFavoritesRef = AutoDisposeProviderRef<List<FavoriteLocation>>;
-String _$topFavoritesHash() => r'32e351995d75e1cf4c79e910cb60dfdd410959a2';
+String _$topFavoritesHash() => r'8b1c9c55483614a4d9a7269084910c46b49f2392';
 
-///  Top Favorites Provider
-///
-///      .
-/// (    ,      )
-///
-/// Copied from [topFavorites].
+/// See also [topFavorites].
 @ProviderFor(topFavorites)
 final topFavoritesProvider =
     AutoDisposeProvider<List<FavoriteLocation>>.internal(
@@ -90,14 +53,9 @@ final topFavoritesProvider =
 
 typedef TopFavoritesRef = AutoDisposeProviderRef<List<FavoriteLocation>>;
 String _$favoritesWithWeatherHash() =>
-    r'e3a0f98cd1a5ee828f799bd5c15851b503cde66e';
+    r'f196a38c243210f254d4f8a2bd4393dc101c57ea';
 
-///  Favorites with Weather Provider
-///
-///      .
-///     .
-///
-/// Copied from [favoritesWithWeather].
+/// See also [favoritesWithWeather].
 @ProviderFor(favoritesWithWeather)
 final favoritesWithWeatherProvider =
     AutoDisposeProvider<List<FavoriteLocation>>.internal(
@@ -112,19 +70,9 @@ final favoritesWithWeatherProvider =
 
 typedef FavoritesWithWeatherRef
     = AutoDisposeProviderRef<List<FavoriteLocation>>;
-String _$favoritesListHash() => r'940e8c61e19b67bb605faf8f5d8dbf39f49ee5fd';
+String _$favoritesListHash() => r'8eaba812f070b45710d614ac017a508068e28d50';
 
-///  Favorites List State Provider
-///
-///     .
-/// AsyncValue  , ,    .
-///
-/// ** :**
-/// -
-/// -     UI
-/// -  dispose
-///
-/// Copied from [FavoritesList].
+/// See also [FavoritesList].
 @ProviderFor(FavoritesList)
 final favoritesListProvider = AutoDisposeAsyncNotifierProvider<FavoritesList,
     List<FavoriteLocation>>.internal(
@@ -138,14 +86,9 @@ final favoritesListProvider = AutoDisposeAsyncNotifierProvider<FavoritesList,
 );
 
 typedef _$FavoritesList = AutoDisposeAsyncNotifier<List<FavoriteLocation>>;
-String _$favoritesSearchHash() => r'9b739e2068da97302203692a56bae02529f47fc7';
+String _$favoritesSearchHash() => r'c2fcf3a03de25680e459ef9f042f2b060bb7d512';
 
-///  Favorites Search Provider
-///
-///     .
-/// ,    .
-///
-/// Copied from [FavoritesSearch].
+/// See also [FavoritesSearch].
 @ProviderFor(FavoritesSearch)
 final favoritesSearchProvider =
     AutoDisposeNotifierProvider<FavoritesSearch, String>.internal(

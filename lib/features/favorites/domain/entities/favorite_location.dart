@@ -62,15 +62,15 @@ class FavoriteLocation extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        country,
-        latitude,
-        longitude,
-        createdAt,
-        temperature,
-        condition,
-        description,
-        lastWeatherUpdate,
-      ];
+    id,
+    name,
+    country,
+    latitude,
+    longitude,
+    createdAt,
+    temperature,
+    condition,
+    description,
+    lastWeatherUpdate,
+  ];
 }

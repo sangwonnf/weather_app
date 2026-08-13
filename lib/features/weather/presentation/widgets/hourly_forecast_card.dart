@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../background/scene_foreground.dart';
@@ -29,13 +30,13 @@ class HourlyForecastCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '시간별 예보',
+                AppStrings.hourlyForecast,
                 style: AppTextStyles.headlineSmall.copyWith(
                   color: fg.textPrimary,
                 ),
               ),
               Text(
-                '3시간 간격',
+                AppStrings.threeHourInterval,
                 style: AppTextStyles.labelSmall.copyWith(
                   color: fg.textTertiary,
                 ),
@@ -91,7 +92,9 @@ class _HourlyItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            isCurrent ? '지금' : '${item.time.hour.toString().padLeft(2, '0')}시',
+            isCurrent
+                ? AppStrings.currentTime
+                : '${item.time.hour.toString().padLeft(2, '0')}${AppStrings.hourSuffix}',
             style: AppTextStyles.labelSmall.copyWith(
               color: isCurrent ? AppColors.primary : fg.textSecondary,
               fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,

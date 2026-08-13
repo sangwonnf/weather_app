@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
+import '../../../../shared/errors/failures.dart';
 import '../datasources/favorites_local_data_source.dart';
 import '../models/favorite_location_model.dart';
 import '../../domain/entities/favorite_location.dart';
@@ -16,8 +16,8 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
       final favoriteModels = await localDataSource.getFavorites();
       final favorites = favoriteModels.map((model) => _modelToEntity(model)).toList();
       return Right(favorites);
-    } catch (e) {
-      return Left(CacheFailure(message: 'Failed to get favorites: $e'));
+    } catch (_) {
+      return const Left(CacheFailure());
     }
   }
 
@@ -37,8 +37,8 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
       );
       final savedModel = await localDataSource.addFavorite(model);
       return Right(_modelToEntity(savedModel));
-    } catch (e) {
-      return Left(CacheFailure(message: 'Failed to add favorite: $e'));
+    } catch (_) {
+      return const Left(CacheFailure());
     }
   }
 
@@ -47,8 +47,8 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     try {
       await localDataSource.removeFavorite(id);
       return const Right(null);
-    } catch (e) {
-      return Left(CacheFailure(message: 'Failed to remove favorite: $e'));
+    } catch (_) {
+      return const Left(CacheFailure());
     }
   }
 
@@ -62,17 +62,17 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     try {
       final favorites = await localDataSource.getFavorites();
       final model = favorites.firstWhere((f) => f.id == id);
-      
+
       model.updateWeather(
         temperature: temperature,
         condition: condition,
         description: description,
       );
-      
+
       final updatedModel = await localDataSource.updateFavoriteWeather(model);
       return Right(_modelToEntity(updatedModel));
-    } catch (e) {
-      return Left(CacheFailure(message: 'Failed to update favorite weather: $e'));
+    } catch (_) {
+      return const Left(CacheFailure());
     }
   }
 
@@ -81,8 +81,8 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     try {
       final result = await localDataSource.isFavorite(name);
       return Right(result);
-    } catch (e) {
-      return Left(CacheFailure(message: 'Failed to check if favorite: $e'));
+    } catch (_) {
+      return const Left(CacheFailure());
     }
   }
 

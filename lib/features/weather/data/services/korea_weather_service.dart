@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../domain/entities/hourly_weather.dart';
 import '../../domain/entities/weather_forecast.dart';
+import '../models/korea_weather_data.dart';
 
 ///   API
 ///
@@ -23,7 +24,7 @@ class KoreaWeatherService {
   /// [baseDate]:   (YYYYMMDD)
   ///
   /// [baseTime]:   (HHMM)
-  static Future<Map<String, dynamic>> getWeatherForecast({
+  static Future<KoreaWeatherData> getWeatherForecast({
     required int nx,
     required int ny,
     required String baseDate,
@@ -48,49 +49,36 @@ class KoreaWeatherService {
         },
       );
 
-      final logUri = uri.replace(
-        queryParameters: {...uri.queryParameters, 'serviceKey': '***'},
-      );
-      print('  API : $logUri');
-
       final response = await http.get(uri).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final responseBody = response.body;
-        print(
-          '  API : ${responseBody.substring(0, math.min(500, responseBody.length))}...',
-        );
-
         try {
           final jsonData = json.decode(responseBody);
 
           //  OpenAPI
           if (jsonData['response']['header']['resultCode'] == '00') {
             final items = jsonData['response']['body']['items']['item'] as List;
-            print(' JSON  : ${items.length} ');
             return _parseWeatherData(items);
           } else {
             final resultMsg =
                 jsonData['response']['header']['resultMsg'] ?? 'Unknown error';
             throw Exception(' API : $resultMsg');
           }
-        } catch (e) {
-          print(' JSON  : $e');
-          print(
-            '   ( 200): ${responseBody.length > 200 ? responseBody.substring(0, 200) : responseBody}',
-          );
-          throw Exception('JSON  : $e');
+        } catch (_) {
+          throw const FormatException('KMA response could not be parsed.');
         }
       } else {
-        throw Exception('HTTP : ${response.statusCode}');
+        throw Exception('KMA forecast request failed.');
       }
     } catch (e) {
-      throw Exception('   : $e');
+      if (e is FormatException) rethrow;
+      throw Exception('KMA forecast request failed.');
     }
   }
 
   /// 기상청 초단기실황 조회.
-  static Future<Map<String, dynamic>> getCurrentObservation({
+  static Future<KoreaObservationData> getCurrentObservation({
     required int nx,
     required int ny,
     required String baseDate,
@@ -114,17 +102,17 @@ class KoreaWeatherService {
     );
     final response = await http.get(uri).timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
-      throw Exception('KMA observation HTTP ${response.statusCode}');
+      throw Exception('KMA observation request failed.');
     }
 
     final jsonData = json.decode(response.body) as Map<String, dynamic>;
     final header = jsonData['response']['header'] as Map<String, dynamic>;
     if (header['resultCode'] != '00') {
-      throw Exception('KMA observation API: ${header['resultMsg']}');
+      throw Exception('KMA observation request was rejected.');
     }
 
     final items = jsonData['response']['body']['items']['item'] as List;
-    return _parseCurrentObservation(items);
+    return KoreaObservationData.fromDecoded(_parseCurrentObservation(items));
   }
 
   static Map<String, dynamic> _parseCurrentObservation(List items) {
@@ -178,14 +166,11 @@ class KoreaWeatherService {
       baseDate: baseTime['baseDate']!,
       baseTime: baseTime['baseTime']!,
     );
-    return (weatherData['dailyForecast'] as List<dynamic>?)
-            ?.whereType<WeatherForecast>()
-            .toList() ??
-        const [];
+    return weatherData.dailyForecast;
   }
 
   ///
-  static Map<String, dynamic> _parseWeatherData(List items) {
+  static KoreaWeatherData _parseWeatherData(List items) {
     final weatherData = <String, dynamic>{
       //
       'temperature': null, //   (TMP)
@@ -213,8 +198,6 @@ class KoreaWeatherService {
       'dewPoint': null, //  (   )
       'feelsLike': null, //  (, ,  )
     };
-
-    print('    : ${items.length} ');
 
     //
     final now = DateTime.now();
@@ -260,7 +243,6 @@ class KoreaWeatherService {
       weatherData['minTemp'] = todayTemperatures.reduce(
         (current, value) => current < value ? current : value,
       );
-      print('  : ${weatherData['maxTemp']}°C / ${weatherData['minTemp']}°C');
     }
 
     //
@@ -288,8 +270,6 @@ class KoreaWeatherService {
 
     if (bestTimeKey != null && timeData.containsKey(bestTimeKey)) {
       final selectedData = timeData[bestTimeKey]!;
-      print('  : $bestTimeKey (${minTimeDiff} )');
-
       //
       selectedData.forEach((category, fcstValue) {
         switch (category) {
@@ -297,7 +277,6 @@ class KoreaWeatherService {
             final temp = double.tryParse(fcstValue);
             if (temp != null) {
               weatherData['temperature'] = temp;
-              print(' : ${temp}°C');
             }
             break;
 
@@ -305,7 +284,6 @@ class KoreaWeatherService {
             final humidity = int.tryParse(fcstValue);
             if (humidity != null) {
               weatherData['humidity'] = humidity;
-              print(' : $humidity%');
             }
             break;
 
@@ -313,7 +291,6 @@ class KoreaWeatherService {
             final windSpeed = double.tryParse(fcstValue);
             if (windSpeed != null) {
               weatherData['windSpeed'] = windSpeed;
-              print(' : ${windSpeed}m/s');
             }
             break;
 
@@ -321,9 +298,6 @@ class KoreaWeatherService {
             final windDirection = int.tryParse(fcstValue);
             if (windDirection != null) {
               weatherData['windDirection'] = windDirection;
-              print(
-                ' : ${windDirection} (${_getWindDirectionName(windDirection)})',
-              );
             }
             break;
 
@@ -331,7 +305,6 @@ class KoreaWeatherService {
             final precipitation = _parseRainfall(fcstValue);
             if (precipitation != null) {
               weatherData['precipitation'] = precipitation;
-              print(' : ${precipitation}mm');
             }
             break;
 
@@ -339,7 +312,6 @@ class KoreaWeatherService {
             final precipitationType = _parseRainType(fcstValue);
             if (precipitationType != null) {
               weatherData['precipitationType'] = precipitationType;
-              print(' : $precipitationType');
             }
             break;
 
@@ -347,23 +319,20 @@ class KoreaWeatherService {
             final skyCondition = _parseSkyCondition(fcstValue);
             if (skyCondition != null) {
               weatherData['skyCondition'] = skyCondition;
-              print(' : $skyCondition');
             }
             break;
 
           case 'TMX': //
-            final maxTemp = double.tryParse(fcstValue) ?? null;
+            final maxTemp = double.tryParse(fcstValue);
             if (maxTemp != null) {
               weatherData['maxTemp'] = maxTemp;
-              print(' : ${maxTemp}°C');
             }
             break;
 
           case 'TMN': //
-            final minTemp = double.tryParse(fcstValue) ?? null;
+            final minTemp = double.tryParse(fcstValue);
             if (minTemp != null) {
               weatherData['minTemp'] = minTemp;
-              print(' : ${minTemp}°C');
             }
             break;
 
@@ -371,12 +340,10 @@ class KoreaWeatherService {
             final pop = int.tryParse(fcstValue);
             if (pop != null) {
               weatherData['pop'] = pop;
-              print(' : $pop%');
             }
             break;
 
           case 'WAV': //  ()
-            print(' : ${fcstValue}m');
             break;
 
           case 'UUU': //
@@ -385,19 +352,15 @@ class KoreaWeatherService {
             break;
 
           default:
-            print('    : $category = $fcstValue');
             break;
         }
       });
 
       //
       _calculateAdditionalData(weatherData);
-    } else {
-      print('      .');
-    }
+    } else {}
 
-    print('    ');
-    return weatherData;
+    return KoreaWeatherData.fromDecoded(weatherData);
   }
 
   static List<HourlyWeather> _buildHourlyForecast(
@@ -612,19 +575,6 @@ class KoreaWeatherService {
     }
   }
 
-  ///
-  static String _getWindDirectionName(int degree) {
-    if (degree >= 337.5 || degree < 22.5) return '';
-    if (degree >= 22.5 && degree < 67.5) return '';
-    if (degree >= 67.5 && degree < 112.5) return '';
-    if (degree >= 112.5 && degree < 157.5) return '';
-    if (degree >= 157.5 && degree < 202.5) return '';
-    if (degree >= 202.5 && degree < 247.5) return '';
-    if (degree >= 247.5 && degree < 292.5) return '';
-    if (degree >= 292.5 && degree < 337.5) return '';
-    return '';
-  }
-
   ///     (,  )
   static void _calculateAdditionalData(Map<String, dynamic> weatherData) {
     final temperature = (weatherData['temperature'] as num?)?.toDouble();
@@ -637,12 +587,10 @@ class KoreaWeatherService {
       //    (Heat Index)
       final hi = _calculateHeatIndex(temperature, humidity);
       weatherData['feelsLike'] = hi;
-      print('  (Heat Index): ${hi.toStringAsFixed(1)}°C');
     } else if (temperature <= 10.0 && windSpeed != null && windSpeed > 1.34) {
       //    (Wind Chill)
       final wc = _calculateWindChill(temperature, windSpeed);
       weatherData['feelsLike'] = wc;
-      print('  (Wind Chill): ${wc.toStringAsFixed(1)}°C');
     } else {
       //
       weatherData['feelsLike'] = temperature;
@@ -652,7 +600,6 @@ class KoreaWeatherService {
     if (humidity != null) {
       final dewPoint = _calculateDewPoint(temperature, humidity);
       weatherData['dewPoint'] = dewPoint;
-      print(' : ${dewPoint.toStringAsFixed(1)}°C');
     }
   }
 
@@ -701,22 +648,22 @@ class KoreaWeatherService {
   ///
   static Map<String, int> convertToGrid(double latitude, double longitude) {
     //  WGS84     (Lambert Conformal Conic)
-    const double RE = 6371.00877; //   (km)
-    const double GRID = 5.0; //   (km)
-    const double SLAT1 = 30.0; //  1 (degree)
-    const double SLAT2 = 60.0; //  2 (degree)
-    const double OLON = 126.0; //   (degree)
-    const double OLAT = 38.0; //   (degree)
-    const double XO = 43; //  X (GRID)
-    const double YO = 136; //  Y (GRID)
+    const double reEarth = 6371.00877; //   (km)
+    const double gridSize = 5.0; //   (km)
+    const double standardLatitude1 = 30.0; //  1 (degree)
+    const double standardLatitude2 = 60.0; //  2 (degree)
+    const double originLongitude = 126.0; //   (degree)
+    const double originLatitude = 38.0; //   (degree)
+    const double originX = 43; //  X (GRID)
+    const double originY = 136; //  Y (GRID)
 
     //      ( )
-    final double DEGRAD = 3.141592653589793 / 180.0;
-    final double re = RE / GRID;
-    final double slat1 = SLAT1 * DEGRAD;
-    final double slat2 = SLAT2 * DEGRAD;
-    final double olon = OLON * DEGRAD;
-    final double olat = OLAT * DEGRAD;
+    const double degreeToRadian = 3.141592653589793 / 180.0;
+    final double re = reEarth / gridSize;
+    final double slat1 = standardLatitude1 * degreeToRadian;
+    final double slat2 = standardLatitude2 * degreeToRadian;
+    final double olon = originLongitude * degreeToRadian;
+    final double olat = originLatitude * degreeToRadian;
 
     final double sn =
         math.log(math.cos(slat1) / math.cos(slat2)) /
@@ -728,14 +675,16 @@ class KoreaWeatherService {
     final double ro = re * sf / math.pow(math.tan(math.pi * 0.25 + olat * 0.5), sn);
 
     final double ra =
-        re * sf / math.pow(math.tan(math.pi * 0.25 + latitude * DEGRAD * 0.5), sn);
-    var theta = longitude * DEGRAD - olon;
+        re *
+        sf /
+        math.pow(math.tan(math.pi * 0.25 + latitude * degreeToRadian * 0.5), sn);
+    var theta = longitude * degreeToRadian - olon;
     if (theta > math.pi) theta -= 2 * math.pi;
     if (theta < -math.pi) theta += 2 * math.pi;
     theta *= sn;
 
-    final int nx = ((ra * math.sin(theta)) + XO + 0.5).floor();
-    final int ny = (ro - ra * math.cos(theta) + YO + 0.5).floor();
+    final int nx = ((ra * math.sin(theta)) + originX + 0.5).floor();
+    final int ny = (ro - ra * math.cos(theta) + originY + 0.5).floor();
 
     return {'nx': nx, 'ny': ny};
   }

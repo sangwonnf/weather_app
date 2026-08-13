@@ -16,10 +16,7 @@ class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
 
   @override
   Future<List<FavoriteLocationModel>> getFavorites() async {
-    return await isar.favoriteLocationModels
-        .where()
-        .sortByCreatedAtDesc()
-        .findAll();
+    return await isar.favoriteLocationModels.where().sortByCreatedAtDesc().findAll();
   }
 
   @override
@@ -38,7 +35,9 @@ class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
   }
 
   @override
-  Future<FavoriteLocationModel> updateFavoriteWeather(FavoriteLocationModel favorite) async {
+  Future<FavoriteLocationModel> updateFavoriteWeather(
+    FavoriteLocationModel favorite,
+  ) async {
     await isar.writeTxn(() async {
       await isar.favoriteLocationModels.put(favorite);
     });

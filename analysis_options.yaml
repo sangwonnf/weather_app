@@ -5,6 +5,10 @@ formatter:
   trailing_commas: preserve
 
 analyzer:
+  # Generated code is validated by build_runner freshness and the analyzer of
+  # its source declarations; package-generated APIs are excluded from app lint.
+  exclude:
+    - lib/**/*.g.dart
   errors:
     invalid_annotation_target: ignore
 

@@ -6,25 +6,27 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/location/location.dart';
+import '../../../../shared/navigation/app_routes.dart';
+import '../../../weather/api/weather_route.dart';
 import '../../domain/entities/favorite_location.dart';
-import '../providers/favorites_providers.dart';
-import '../../../weather/data/services/location_service.dart';
+import '../../application/providers/favorites_providers.dart';
 
 /// 한국 주소를 검색해 해당 위치의 날씨를 확인하는 화면.
 class FavoritesPageRiverpod extends ConsumerStatefulWidget {
   const FavoritesPageRiverpod({super.key});
 
   @override
-  ConsumerState<FavoritesPageRiverpod> createState() =>
-      _FavoritesPageRiverpodState();
+  ConsumerState<FavoritesPageRiverpod> createState() => _FavoritesPageRiverpodState();
 }
 
 class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
   Timer? _searchDebounce;
-  List<Map<String, dynamic>> _results = const [];
+  List<LocationSearchResult> _results = const [];
   String? _message;
   bool _isSearching = false;
   int _requestId = 0;
@@ -47,7 +49,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
       _message = query.isEmpty
           ? null
           : query.length < 2
-          ? '두 글자 이상 입력해 주세요'
+          ? AppStrings.searchMinimumLength
           : null;
       _isSearching = false;
     });
@@ -58,14 +60,24 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
       if (!mounted) return;
       setState(() => _isSearching = true);
 
-      final results = await LocationService.searchAddresses(query);
-      if (!mounted || requestId != _requestId) return;
+      try {
+        final results = await ref.read(locationSearchPortProvider).search(query);
+        if (!mounted || requestId != _requestId) return;
 
-      setState(() {
-        _isSearching = false;
-        _results = results;
-        _message = results.isEmpty ? '검색 결과가 없어요' : null;
-      });
+        setState(() {
+          _isSearching = false;
+          _results = results;
+          _message = results.isEmpty ? AppStrings.noSearchResults : null;
+        });
+      } catch (_) {
+        if (!mounted || requestId != _requestId) return;
+
+        setState(() {
+          _isSearching = false;
+          _results = const [];
+          _message = AppStrings.errorData;
+        });
+      }
     });
   }
 
@@ -81,17 +93,20 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     });
   }
 
-  void _showWeather(Map<String, dynamic> result) {
+  void _showWeather(LocationSearchResult result) {
     context.go(
-      '/',
-      extra: {'latitude': result['latitude'], 'longitude': result['longitude']},
+      AppRoutePath.home,
+      extra: WeatherRouteArgs(
+        latitude: result.latitude,
+        longitude: result.longitude,
+      ),
     );
   }
 
-  Future<void> _saveFavorite(Map<String, dynamic> result) async {
-    final address = result['address'] as String;
-    final latitude = result['latitude'] as double;
-    final longitude = result['longitude'] as double;
+  Future<void> _saveFavorite(LocationSearchResult result) async {
+    final address = result.address;
+    final latitude = result.latitude;
+    final longitude = result.longitude;
     final favorites = ref.read(favoritesListProvider).valueOrNull ?? const [];
     final alreadySaved = favorites.any(
       (favorite) =>
@@ -104,14 +119,16 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
         .read(favoritesListProvider.notifier)
         .addFavorite(
           name: address,
-          country: '대한민국',
+          country: AppStrings.countryKorea,
           latitude: latitude,
           longitude: longitude,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(saved ? '$address을(를) 즐겨찾기에 저장했어요' : '저장하지 못했어요'),
+        content: Text(
+          saved ? '$address${AppStrings.favoriteSavedSuffix}' : AppStrings.saveFailed,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -121,17 +138,17 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
   Widget build(BuildContext context) {
     final hasQuery = _searchController.text.trim().isNotEmpty;
     final favorites =
-        ref.watch(favoritesListProvider).valueOrNull ??
-        const <FavoriteLocation>[];
+        ref.watch(favoritesListProvider).valueOrNull ?? const <FavoriteLocation>[];
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutePath.home),
         ),
-        title: const Text('지역 검색'),
+        title: const Text(AppStrings.locationSearch),
       ),
       body: SafeArea(
         child: Column(
@@ -150,7 +167,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 textInputAction: TextInputAction.search,
                 style: AppTextStyles.bodyLarge,
                 decoration: InputDecoration(
-                  hintText: '읍·면·동 또는 지역명 검색',
+                  hintText: AppStrings.locationSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _isSearching
                       ? const Padding(
@@ -164,6 +181,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                       : hasQuery
                       ? IconButton(
                           onPressed: _clearSearch,
+                          tooltip: AppStrings.clearSearch,
                           icon: const Icon(Icons.cancel_rounded, size: 20),
                         )
                       : null,
@@ -183,8 +201,8 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     if (!hasQuery) {
       return _emptyState(
         icon: Icons.location_searching_rounded,
-        title: '어디의 날씨가 궁금하세요?',
-        message: '주소나 지역명을 입력하면\n연관된 읍·면·동을 찾아드려요',
+        title: AppStrings.searchPrompt,
+        message: AppStrings.searchPromptDetail,
       );
     }
 
@@ -200,8 +218,8 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     if (_results.isEmpty) {
       return _emptyState(
         icon: Icons.search_off_rounded,
-        title: _message ?? '검색 결과가 없어요',
-        message: '지역명이나 읍·면·동으로 다시 검색해 보세요',
+        title: _message ?? AppStrings.noSearchResults,
+        message: AppStrings.searchAgain,
       );
     }
 
@@ -219,12 +237,12 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
   }
 
   Widget _resultTile(
-    Map<String, dynamic> result,
+    LocationSearchResult result,
     List<FavoriteLocation> favorites,
   ) {
-    final address = result['address'] as String;
-    final latitude = result['latitude'] as double;
-    final longitude = result['longitude'] as double;
+    final address = result.address;
+    final latitude = result.latitude;
+    final longitude = result.longitude;
     final isFavorite = favorites.any(
       (favorite) =>
           (favorite.latitude - latitude).abs() < 0.001 &&
@@ -272,7 +290,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 ),
               ),
               IconButton(
-                tooltip: isFavorite ? '즐겨찾기 저장됨' : '즐겨찾기 저장',
+                tooltip: isFavorite ? AppStrings.favoriteSaved : AppStrings.saveFavorite,
                 onPressed: isFavorite ? null : () => _saveFavorite(result),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
@@ -281,9 +299,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 ),
                 icon: Icon(
                   isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: isFavorite
-                      ? AppColors.secondary
-                      : AppColors.textTertiary,
+                  color: isFavorite ? AppColors.secondary : AppColors.textTertiary,
                 ),
               ),
               const Icon(

@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/navigation/app_routes.dart';
+import '../../../weather/api/weather_route.dart';
 import '../../domain/entities/favorite_location.dart';
-import '../providers/favorites_providers.dart';
+import '../../application/providers/favorites_providers.dart';
 
 class FavoritesListPage extends ConsumerWidget {
   const FavoritesListPage({super.key});
@@ -20,22 +23,23 @@ class FavoritesListPage extends ConsumerWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutePath.home),
         ),
-        title: const Text('즐겨찾기'),
+        title: const Text(AppStrings.favoriteLocations),
       ),
       body: favorites.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => const _EmptyState(
           icon: Icons.error_outline_rounded,
-          title: '즐겨찾기를 불러오지 못했어요',
-          message: '잠시 후 다시 시도해 주세요',
+          title: AppStrings.favoritesLoadFailed,
+          message: AppStrings.tryAgainLater,
         ),
         data: (items) => items.isEmpty
             ? const _EmptyState(
                 icon: Icons.star_border_rounded,
-                title: '저장한 지역이 없어요',
-                message: '검색 결과에서 별표를 눌러\n자주 보는 지역을 저장해 보세요',
+                title: AppStrings.noSavedLocations,
+                message: AppStrings.saveLocationHint,
               )
             : RefreshIndicator(
                 onRefresh: () =>
@@ -49,16 +53,15 @@ class FavoritesListPage extends ConsumerWidget {
                     AppSizes.spaceXXL,
                   ),
                   itemCount: items.length,
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: AppSizes.spaceS),
+                  separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceS),
                   itemBuilder: (context, index) => _FavoriteTile(
                     favorite: items[index],
                     onTap: () => context.go(
-                      '/',
-                      extra: {
-                        'latitude': items[index].latitude,
-                        'longitude': items[index].longitude,
-                      },
+                      AppRoutePath.home,
+                      extra: WeatherRouteArgs(
+                        latitude: items[index].latitude,
+                        longitude: items[index].longitude,
+                      ),
                     ),
                     onRemove: () => ref
                         .read(favoritesListProvider.notifier)
@@ -117,7 +120,7 @@ class _FavoriteTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: '즐겨찾기 삭제',
+                tooltip: AppStrings.deleteFavorite,
                 onPressed: onRemove,
                 icon: const Icon(
                   Icons.close_rounded,

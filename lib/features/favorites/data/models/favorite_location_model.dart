@@ -33,7 +33,7 @@ class FavoriteLocationModel {
   }) : createdAt = DateTime.now(),
        lastWeatherUpdate = temperature != null ? DateTime.now() : null;
 
-  //   
+  //
   void updateWeather({
     required double temperature,
     required String condition,
