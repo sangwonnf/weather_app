@@ -47,8 +47,10 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.drop_fill,
                         iconColor: AppColors.rainy,
                         label: AppStrings.humidity,
-                        value: '${weather.humidity}%',
-                        progress: weather.humidity / 100,
+                        value: weather.humidity == null ? '-' : '${weather.humidity}%',
+                        progress: weather.humidity == null
+                            ? null
+                            : weather.humidity! / 100,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -57,8 +59,12 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.wind,
                         iconColor: AppColors.grey700,
                         label: AppStrings.windSpeed,
-                        value: '${weather.windSpeed.toStringAsFixed(1)} m/s',
-                        progress: weather.windSpeed / 20,
+                        value: weather.windSpeed == null
+                            ? '-'
+                            : '${weather.windSpeed!.toStringAsFixed(1)} m/s',
+                        progress: weather.windSpeed == null
+                            ? null
+                            : weather.windSpeed! / 20,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -67,8 +73,10 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.gauge,
                         iconColor: AppColors.grey700,
                         label: AppStrings.pressure,
-                        value: '${weather.pressure.toStringAsFixed(0)} hPa',
-                        progress: 0.48,
+                        value: weather.pressure == null
+                            ? '-'
+                            : '${weather.pressure!.toStringAsFixed(0)} hPa',
+                        progress: null,
                       ),
                     ),
                   ],
@@ -82,8 +90,12 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.eye_fill,
                         iconColor: AppColors.grey700,
                         label: AppStrings.visibility,
-                        value: '${weather.visibility.toStringAsFixed(1)} km',
-                        progress: weather.visibility / 20,
+                        value: weather.visibility == null
+                            ? '-'
+                            : '${weather.visibility!.toStringAsFixed(1)} km',
+                        progress: weather.visibility == null
+                            ? null
+                            : weather.visibility! / 20,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -92,8 +104,8 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.sun_max_fill,
                         iconColor: AppColors.sunny,
                         label: AppStrings.uvIndex,
-                        value: '${weather.uvIndex}',
-                        progress: weather.uvIndex / 11,
+                        value: weather.uvIndex == null ? '-' : '${weather.uvIndex}',
+                        progress: weather.uvIndex == null ? null : weather.uvIndex! / 11,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -102,10 +114,12 @@ class WeatherDetailsCard extends StatelessWidget {
                         icon: CupertinoIcons.thermometer_sun,
                         iconColor: AppColors.secondary,
                         label: AppStrings.feelsLike,
-                        value:
-                            '${(weather.feelsLike ?? weather.temperature).round()}°',
-                        progress:
-                            (weather.feelsLike ?? weather.temperature) / 40,
+                        value: weather.feelsLike == null
+                            ? '-'
+                            : '${weather.feelsLike!.round()}°',
+                        progress: weather.feelsLike == null
+                            ? null
+                            : weather.feelsLike! / 40,
                       ),
                     ),
                   ],
@@ -145,7 +159,9 @@ class WeatherSummaryCard extends StatelessWidget {
                 icon: CupertinoIcons.drop_fill,
                 iconColor: AppColors.rainy,
                 label: '강수 확률',
-                value: '${weather.precipitationProbability}%',
+                value: weather.precipitationProbability == null
+                    ? '-'
+                    : '${weather.precipitationProbability}%',
                 fg: fg,
               ),
             ),
@@ -176,7 +192,8 @@ class WeatherSummaryCard extends StatelessWidget {
   }
 }
 
-String _formatTime(DateTime dateTime) {
+String _formatTime(DateTime? dateTime) {
+  if (dateTime == null) return '-';
   final hour = dateTime.hour.toString().padLeft(2, '0');
   final minute = dateTime.minute.toString().padLeft(2, '0');
   return '$hour:$minute';
@@ -187,7 +204,7 @@ class _DetailTile extends StatelessWidget {
   final Color iconColor;
   final String label;
   final String value;
-  final double progress;
+  final double? progress;
 
   const _DetailTile({
     required this.icon,
@@ -238,35 +255,40 @@ class _DetailTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              height: 6,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ColoredBox(color: AppColors.primary.withValues(alpha: 0.14)),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: progress.clamp(0.0, 1.0).toDouble(),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.primary.withValues(alpha: 0.55),
-                              AppColors.primary,
-                            ],
+          if (progress == null)
+            const SizedBox(height: 6)
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                height: 6,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(
+                      color: AppColors.primary.withValues(alpha: 0.14),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: progress!.clamp(0.0, 1.0).toDouble(),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.primary.withValues(alpha: 0.55),
+                                AppColors.primary,
+                              ],
+                            ),
                           ),
+                          child: const SizedBox.expand(),
                         ),
-                        child: const SizedBox.expand(),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

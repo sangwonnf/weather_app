@@ -2,7 +2,6 @@ import '../../../weather/domain/entities/weather.dart';
 import '../../../weather/domain/entities/hourly_weather.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
-import 'open_meteo_service.dart';
 
 ///
 ///
@@ -88,33 +87,16 @@ class RealWeatherService {
       }
 
       try {
-        final supplementary = await OpenMeteoService.getWeather(
-          latitude: latitude,
-          longitude: longitude,
+        final observationBaseTime = KoreaWeatherService.getCurrentObservationBaseTime();
+        final observation = await KoreaWeatherService.getCurrentObservation(
+          nx: nx,
+          ny: ny,
+          baseDate: observationBaseTime['baseDate']!,
+          baseTime: observationBaseTime['baseTime']!,
         );
-        if (weatherData.isEmpty) {
-          weatherData = supplementary;
-        } else {
-          for (final key in const [
-            'pressure',
-            'visibility',
-            'uvIndex',
-            'sunrise',
-            'sunset',
-            'feelsLike',
-          ]) {
-            weatherData[key] = supplementary[key];
-          }
-          if (weatherData['hourlyForecast'] is! List ||
-              (weatherData['hourlyForecast'] as List).isEmpty) {
-            weatherData['hourlyForecast'] = supplementary['hourlyForecast'];
-          }
-          weatherData['maxTemp'] ??= supplementary['maxTemp'];
-          weatherData['minTemp'] ??= supplementary['minTemp'];
-        }
+        weatherData.addAll(observation);
       } catch (e) {
-        if (weatherData.isEmpty) rethrow;
-        print('  Open-Meteo supplementary data unavailable: $e');
+        print('  API unavailable: $e');
       }
 
       //  5: Weather
@@ -139,10 +121,13 @@ class RealWeatherService {
     final now = DateTime.now();
 
     //
-    final temperature = weatherData['temperature'] ?? 0.0;
-    final skyCondition = weatherData['skyCondition'] ?? 'clear';
-    final precipitationType = weatherData['precipitationType'] ?? 'none';
-    final precipitationProbability = (weatherData['pop'] as num?)?.toInt() ?? 0;
+    final temperature = (weatherData['temperature'] as num?)?.toDouble();
+    if (temperature == null) {
+      throw StateError('KMA temperature is unavailable');
+    }
+    final skyCondition = weatherData['skyCondition'] as String? ?? 'unknown';
+    final precipitationType = weatherData['precipitationType'] as String? ?? 'unknown';
+    final precipitationProbability = (weatherData['pop'] as num?)?.toInt();
 
     //
     final weatherCondition = _determineWeatherCondition(
@@ -163,28 +148,24 @@ class RealWeatherService {
       description: weatherCondition['description']!,
 
       //
-      maxTemperature: weatherData['maxTemp'],
-      minTemperature: weatherData['minTemp'],
-      humidity: weatherData['humidity'] ?? 0,
-      windSpeed: weatherData['windSpeed'] ?? 0.0,
-      windDirection: weatherData['windDirection'] ?? 0,
-      pressure: (weatherData['pressure'] as num?)?.toDouble() ?? 0.0,
-      visibility: (weatherData['visibility'] as num?)?.toDouble() ?? 0.0,
-      uvIndex: (weatherData['uvIndex'] as num?)?.toInt() ?? 0,
-      feelsLike: (weatherData['feelsLike'] as num?)?.toDouble() ?? temperature,
+      maxTemperature: (weatherData['maxTemp'] as num?)?.toDouble(),
+      minTemperature: (weatherData['minTemp'] as num?)?.toDouble(),
+      humidity: (weatherData['humidity'] as num?)?.toInt(),
+      windSpeed: (weatherData['windSpeed'] as num?)?.toDouble(),
+      windDirection: (weatherData['windDirection'] as num?)?.toInt(),
+      pressure: (weatherData['pressure'] as num?)?.toDouble(),
+      visibility: (weatherData['visibility'] as num?)?.toDouble(),
+      uvIndex: (weatherData['uvIndex'] as num?)?.toInt(),
+      feelsLike: (weatherData['feelsLike'] as num?)?.toDouble(),
       //
-      precipitation: weatherData['precipitation'] ?? 0.0,
+      precipitation: (weatherData['precipitation'] as num?)?.toDouble(),
       precipitationProbability: precipitationProbability,
       precipitationType: precipitationType,
       skyCondition: skyCondition,
 
       //  / ( )
-      sunrise:
-          weatherData['sunrise'] as DateTime? ??
-          DateTime(now.year, now.month, now.day, 6, 30),
-      sunset:
-          weatherData['sunset'] as DateTime? ??
-          DateTime(now.year, now.month, now.day, 18, 30),
+      sunrise: weatherData['sunrise'] as DateTime?,
+      sunset: weatherData['sunset'] as DateTime?,
 
       //  UI
       icon: weatherIcon,
@@ -230,7 +211,7 @@ class RealWeatherService {
       case 'cloudy':
         return {'condition': 'cloudy', 'description': '흐림'};
       default:
-        return {'condition': 'sunny', 'description': '맑음'};
+        return {'condition': 'unknown', 'description': '정보 없음'};
     }
   }
 

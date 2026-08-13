@@ -6,8 +6,8 @@ class WeatherForecast extends Equatable {
   final double minTemperature;
   final String condition;
   final String description;
-  final int humidity;
-  final double windSpeed;
+  final int? humidity;
+  final double? windSpeed;
   final String icon;
 
   const WeatherForecast({
@@ -23,15 +23,15 @@ class WeatherForecast extends Equatable {
 
   @override
   List<Object?> get props => [
-        date,
-        maxTemperature,
-        minTemperature,
-        condition,
-        description,
-        humidity,
-        windSpeed,
-        icon,
-      ];
+    date,
+    maxTemperature,
+    minTemperature,
+    condition,
+    description,
+    humidity,
+    windSpeed,
+    icon,
+  ];
 
   WeatherForecast copyWith({
     DateTime? date,

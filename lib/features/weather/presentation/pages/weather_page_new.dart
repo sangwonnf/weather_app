@@ -155,9 +155,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     setState(() => _isRefreshing = true);
     try {
       await ref.read(currentWeatherProvider.notifier).refreshWeather();
-      await ref
-          .read(weatherForecastNotifierProvider.notifier)
-          .refreshForecast();
+      await ref.read(weatherForecastNotifierProvider.notifier).refreshForecast();
     } finally {
       if (mounted) setState(() => _isRefreshing = false);
     }
@@ -263,9 +261,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     required VoidCallback onTap,
     required SceneForeground fg,
   }) {
-    final iconColor = fg.isDark
-        ? fg.textPrimary
-        : Colors.white.withValues(alpha: 0.96);
+    final iconColor = fg.isDark ? fg.textPrimary : Colors.white.withValues(alpha: 0.96);
 
     return Material(
       color: fg.circleButtonTint,
@@ -284,8 +280,13 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
 
   /// 히어로: 날씨 아이콘 + 큼직한 온도 + 상태/최고최저
   Widget _buildHero(Weather weather, SceneForeground fg) {
-    final hasRange =
-        weather.maxTemperature != null && weather.minTemperature != null;
+    final maxTemperature = weather.maxTemperature == null
+        ? '-'
+        : '${weather.maxTemperature!.round()}°';
+    final minTemperature = weather.minTemperature == null
+        ? '-'
+        : '${weather.minTemperature!.round()}°';
+    final feelsLike = weather.feelsLike == null ? '-' : '${weather.feelsLike!.round()}°';
     final overlayPrimary = Colors.white.withValues(alpha: 0.96);
     final overlaySecondary = Colors.white.withValues(alpha: 0.78);
 
@@ -316,7 +317,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           ),
           const SizedBox(height: AppSizes.spaceXS),
           Text(
-            '체감 ${(weather.feelsLike ?? weather.temperature).round()}°  ·  오늘 최고 ${hasRange ? weather.maxTemperature!.round() : '-'}° / 최저 ${hasRange ? weather.minTemperature!.round() : '-'}°',
+            '체감 $feelsLike  ·  오늘 최고 $maxTemperature / 최저 $minTemperature',
             style: AppTextStyles.bodySmall.copyWith(
               color: overlaySecondary,
               shadows: fg.heroShadows,

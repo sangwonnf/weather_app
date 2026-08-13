@@ -17,22 +17,22 @@ class Weather extends Equatable {
   final double? maxTemperature;
   final double? minTemperature;
   final double? feelsLike;
-  final int humidity;
-  final double windSpeed;
-  final int windDirection;
-  final double pressure;
-  final double visibility;
-  final int uvIndex;
+  final int? humidity;
+  final double? windSpeed;
+  final int? windDirection;
+  final double? pressure;
+  final double? visibility;
+  final int? uvIndex;
 
   //   ()
-  final double precipitation;
-  final int precipitationProbability;
+  final double? precipitation;
+  final int? precipitationProbability;
   final String precipitationType; // none, rain, snow, rain_snow
   final String skyCondition; // clear, partly_cloudy, cloudy
 
   // /
-  final DateTime sunrise;
-  final DateTime sunset;
+  final DateTime? sunrise;
+  final DateTime? sunset;
 
   // UI
   final String icon;
@@ -59,7 +59,7 @@ class Weather extends Equatable {
     required this.visibility,
     required this.uvIndex,
     required this.precipitation,
-    this.precipitationProbability = 0,
+    this.precipitationProbability,
     required this.precipitationType,
     required this.skyCondition,
     required this.sunrise,
@@ -143,8 +143,7 @@ class Weather extends Equatable {
       visibility: visibility ?? this.visibility,
       uvIndex: uvIndex ?? this.uvIndex,
       precipitation: precipitation ?? this.precipitation,
-      precipitationProbability:
-          precipitationProbability ?? this.precipitationProbability,
+      precipitationProbability: precipitationProbability ?? this.precipitationProbability,
       precipitationType: precipitationType ?? this.precipitationType,
       skyCondition: skyCondition ?? this.skyCondition,
       sunrise: sunrise ?? this.sunrise,

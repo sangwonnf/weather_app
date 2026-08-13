@@ -19,8 +19,8 @@ class WeatherForecastModel extends WeatherForecast {
       minTemperature: (json['min_temperature'] as num).toDouble(),
       condition: json['condition'] as String,
       description: json['description'] as String,
-      humidity: json['humidity'] as int,
-      windSpeed: (json['wind_speed'] as num).toDouble(),
+      humidity: (json['humidity'] as num?)?.toInt(),
+      windSpeed: (json['wind_speed'] as num?)?.toDouble(),
       icon: json['icon'] as String,
     );
   }

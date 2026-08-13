@@ -4,7 +4,7 @@ class HourlyWeather extends Equatable {
   final DateTime time;
   final double temperature;
   final String condition;
-  final int precipitationProbability;
+  final int? precipitationProbability;
 
   const HourlyWeather({
     required this.time,

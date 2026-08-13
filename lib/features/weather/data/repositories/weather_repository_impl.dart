@@ -6,8 +6,8 @@ import '../../domain/entities/weather_forecast.dart';
 import '../../domain/repositories/weather_repository.dart';
 import '../datasources/weather_local_datasource.dart';
 import '../services/real_weather_service.dart';
+import '../services/korea_weather_service.dart';
 import '../services/location_service.dart';
-import '../services/open_meteo_service.dart';
 import '../../../../core/utils/logger_utils.dart';
 
 /// 날씨 데이터 저장소 구현체
@@ -98,7 +98,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         return Left(NetworkFailure(message: '$location 위치를 찾을 수 없습니다.'));
       }
 
-      final forecast = await OpenMeteoService.getForecast(
+      final forecast = await KoreaWeatherService.getForecast(
         latitude: locationInfo['latitude'] as double,
         longitude: locationInfo['longitude'] as double,
       );
@@ -198,12 +198,14 @@ class WeatherRepositoryImpl implements WeatherRepository {
   ///
   /// GPS 좌표를 이용한 5일 날씨 예보를 가져옵니다.
   @override
-  Future<Either<Failure, List<WeatherForecast>>>
-  getWeatherForecastByCoordinates(double lat, double lon) async {
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
+    double lat,
+    double lon,
+  ) async {
     try {
       LoggerUtils.info('좌표별 날씨 예보 조회 시작: ($lat, $lon)');
 
-      final forecast = await OpenMeteoService.getForecast(
+      final forecast = await KoreaWeatherService.getForecast(
         latitude: lat,
         longitude: lon,
       );

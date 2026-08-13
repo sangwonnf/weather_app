@@ -85,6 +85,8 @@ TimeOfDayBand resolveTimeOfDay(
   final sr = weather.sunrise;
   final ss = weather.sunset;
 
+  if (sr == null || ss == null) return TimeOfDayBand.day;
+
   // 이상 데이터 방어: 일몰이 일출보다 빠르면 낮으로 폴백
   if (!ss.isAfter(sr)) return TimeOfDayBand.day;
 
@@ -92,10 +94,8 @@ TimeOfDayBand resolveTimeOfDay(
     return TimeOfDayBand.night;
   }
 
-  final nearSunrise =
-      t.isAfter(sr.subtract(margin)) && t.isBefore(sr.add(margin));
-  final nearSunset =
-      t.isAfter(ss.subtract(margin)) && t.isBefore(ss.add(margin));
+  final nearSunrise = t.isAfter(sr.subtract(margin)) && t.isBefore(sr.add(margin));
+  final nearSunset = t.isAfter(ss.subtract(margin)) && t.isBefore(ss.add(margin));
   if (nearSunrise || nearSunset) return TimeOfDayBand.sunset;
 
   return TimeOfDayBand.day;

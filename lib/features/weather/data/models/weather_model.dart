@@ -40,18 +40,18 @@ class WeatherModel extends Weather {
       maxTemperature: (json['max_temperature'] as num?)?.toDouble(),
       minTemperature: (json['min_temperature'] as num?)?.toDouble(),
       feelsLike: (json['feels_like'] as num?)?.toDouble(),
-      humidity: json['humidity'] as int,
-      windSpeed: (json['wind_speed'] as num).toDouble(),
-      windDirection: json['wind_direction'] as int? ?? 0,
-      pressure: (json['pressure'] as num).toDouble(),
-      visibility: (json['visibility'] as num).toDouble(),
-      uvIndex: json['uv_index'] as int,
-      precipitation: (json['precipitation'] as num?)?.toDouble() ?? 0.0,
-      precipitationProbability: json['precipitation_probability'] as int? ?? 0,
-      precipitationType: json['precipitation_type'] as String? ?? 'none',
-      skyCondition: json['sky_condition'] as String? ?? 'clear',
-      sunrise: DateTime.parse(json['sunrise'] as String),
-      sunset: DateTime.parse(json['sunset'] as String),
+      humidity: (json['humidity'] as num?)?.toInt(),
+      windSpeed: (json['wind_speed'] as num?)?.toDouble(),
+      windDirection: (json['wind_direction'] as num?)?.toInt(),
+      pressure: (json['pressure'] as num?)?.toDouble(),
+      visibility: (json['visibility'] as num?)?.toDouble(),
+      uvIndex: (json['uv_index'] as num?)?.toInt(),
+      precipitation: (json['precipitation'] as num?)?.toDouble(),
+      precipitationProbability: json['precipitation_probability'] as int?,
+      precipitationType: json['precipitation_type'] as String? ?? 'unknown',
+      skyCondition: json['sky_condition'] as String? ?? 'unknown',
+      sunrise: _parseDateTime(json['sunrise']),
+      sunset: _parseDateTime(json['sunset']),
       icon: json['icon'] as String,
       lastUpdated: DateTime.parse(json['last_updated'] as String),
       dataSource: json['data_source'] as String? ?? 'fallback',
@@ -79,12 +79,17 @@ class WeatherModel extends Weather {
       'precipitation_probability': precipitationProbability,
       'precipitation_type': precipitationType,
       'sky_condition': skyCondition,
-      'sunrise': sunrise.toIso8601String(),
-      'sunset': sunset.toIso8601String(),
+      'sunrise': sunrise?.toIso8601String(),
+      'sunset': sunset?.toIso8601String(),
       'icon': icon,
       'last_updated': lastUpdated.toIso8601String(),
       'data_source': dataSource,
     };
+  }
+
+  static DateTime? _parseDateTime(Object? value) {
+    final text = value as String?;
+    return text == null ? null : DateTime.tryParse(text);
   }
 
   factory WeatherModel.fromEntity(Weather weather) {

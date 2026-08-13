@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:http/http.dart' as http;
 
 import '../../domain/entities/hourly_weather.dart';
+import '../../domain/entities/weather_forecast.dart';
 
 ///   API
 ///
@@ -88,32 +89,127 @@ class KoreaWeatherService {
     }
   }
 
+  /// 기상청 초단기실황 조회.
+  static Future<Map<String, dynamic>> getCurrentObservation({
+    required int nx,
+    required int ny,
+    required String baseDate,
+    required String baseTime,
+  }) async {
+    if (_apiKey.isEmpty) {
+      throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
+    }
+
+    final uri = Uri.parse('$_baseUrl/getUltraSrtNcst').replace(
+      queryParameters: {
+        'serviceKey': _apiKey,
+        'pageNo': '1',
+        'numOfRows': '1000',
+        'dataType': 'JSON',
+        'base_date': baseDate,
+        'base_time': baseTime,
+        'nx': nx.toString(),
+        'ny': ny.toString(),
+      },
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('KMA observation HTTP ${response.statusCode}');
+    }
+
+    final jsonData = json.decode(response.body) as Map<String, dynamic>;
+    final header = jsonData['response']['header'] as Map<String, dynamic>;
+    if (header['resultCode'] != '00') {
+      throw Exception('KMA observation API: ${header['resultMsg']}');
+    }
+
+    final items = jsonData['response']['body']['items']['item'] as List;
+    return _parseCurrentObservation(items);
+  }
+
+  static Map<String, dynamic> _parseCurrentObservation(List items) {
+    final data = <String, dynamic>{};
+    for (final rawItem in items) {
+      final item = rawItem as Map<String, dynamic>;
+      final category = item['category']?.toString();
+      final value = item['obsrValue']?.toString();
+      switch (category) {
+        case 'T1H':
+          final temperature = double.tryParse(value ?? '');
+          if (temperature != null) data['temperature'] = temperature;
+          break;
+        case 'REH':
+          final humidity = int.tryParse(value ?? '');
+          if (humidity != null) data['humidity'] = humidity;
+          break;
+        case 'WSD':
+          final windSpeed = double.tryParse(value ?? '');
+          if (windSpeed != null) data['windSpeed'] = windSpeed;
+          break;
+        case 'VEC':
+          final windDirection = int.tryParse(value ?? '');
+          if (windDirection != null) data['windDirection'] = windDirection;
+          break;
+        case 'RN1':
+          final precipitation = _parseRainfall(value ?? '');
+          if (precipitation != null) data['precipitation'] = precipitation;
+          break;
+        case 'PTY':
+          final precipitationType = _parseRainType(value);
+          if (precipitationType != null) {
+            data['precipitationType'] = precipitationType;
+          }
+          break;
+      }
+    }
+    return data;
+  }
+
+  /// 좌표 기준 기상청 단기예보(주간) 조회.
+  static Future<List<WeatherForecast>> getForecast({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final grid = convertToGrid(latitude, longitude);
+    final baseTime = getCurrentBaseTime();
+    final weatherData = await getWeatherForecast(
+      nx: grid['nx']!,
+      ny: grid['ny']!,
+      baseDate: baseTime['baseDate']!,
+      baseTime: baseTime['baseTime']!,
+    );
+    return (weatherData['dailyForecast'] as List<dynamic>?)
+            ?.whereType<WeatherForecast>()
+            .toList() ??
+        const [];
+  }
+
   ///
   static Map<String, dynamic> _parseWeatherData(List items) {
     final weatherData = <String, dynamic>{
       //
-      'temperature': 0.0, //   (TMP)
+      'temperature': null, //   (TMP)
       'maxTemp': null, //  (TMX)
       'minTemp': null, //  (TMN)
       //
-      'humidity': 50, //  (REH)
-      'precipitation': 0.0, // 1  (PCP)
-      'precipitationType': 'none', //  (PTY)
-      'pop': 0, //  (POP)
+      'humidity': null, //  (REH)
+      'precipitation': null, // 1  (PCP)
+      'precipitationType': null, //  (PTY)
+      'pop': null, //  (POP)
       //
-      'windSpeed': 0.0, //  (WSD)
-      'windDirection': 0, //  (VEC)
-      'windGust': 0.0, //  ( )
+      'windSpeed': null, //  (WSD)
+      'windDirection': null, //  (VEC)
+      'windGust': null, //  ( )
       //
-      'skyCondition': 'clear', //  (SKY)
-      'visibility': 10.0, //
-      'uvIndex': 5, //  (UVI,  )
+      'skyCondition': null, //  (SKY)
+      'visibility': null, //  (  API )
+      'uvIndex': null, //  (  API )
       //  / ( API   )
       'sunrise': null,
       'sunset': null,
 
       //
-      'pressure': 1013.25, //  (,   )
+      'pressure': null, //  (  API )
       'dewPoint': null, //  (   )
       'feelsLike': null, //  (, ,  )
     };
@@ -122,8 +218,6 @@ class KoreaWeatherService {
 
     //
     final now = DateTime.now();
-    final currentHour = now.hour;
-
     //
     final Map<String, Map<String, dynamic>> timeData = {};
 
@@ -143,6 +237,7 @@ class KoreaWeatherService {
     }
 
     weatherData['hourlyForecast'] = _buildHourlyForecast(timeData, now);
+    weatherData['dailyForecast'] = _buildDailyForecast(timeData);
 
     final todayKey =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
@@ -199,47 +294,61 @@ class KoreaWeatherService {
       selectedData.forEach((category, fcstValue) {
         switch (category) {
           case 'TMP': // 1
-            final temp = double.tryParse(fcstValue) ?? 0.0;
-            weatherData['temperature'] = temp;
-            print(' : ${temp}°C');
+            final temp = double.tryParse(fcstValue);
+            if (temp != null) {
+              weatherData['temperature'] = temp;
+              print(' : ${temp}°C');
+            }
             break;
 
           case 'REH': //
-            final humidity = int.tryParse(fcstValue) ?? 50;
-            weatherData['humidity'] = humidity;
-            print(' : $humidity%');
+            final humidity = int.tryParse(fcstValue);
+            if (humidity != null) {
+              weatherData['humidity'] = humidity;
+              print(' : $humidity%');
+            }
             break;
 
           case 'WSD': //  (m/s)
-            final windSpeed = double.tryParse(fcstValue) ?? 0.0;
-            weatherData['windSpeed'] = windSpeed;
-            print(' : ${windSpeed}m/s');
+            final windSpeed = double.tryParse(fcstValue);
+            if (windSpeed != null) {
+              weatherData['windSpeed'] = windSpeed;
+              print(' : ${windSpeed}m/s');
+            }
             break;
 
           case 'VEC': //  (deg)
-            final windDirection = int.tryParse(fcstValue) ?? 0;
-            weatherData['windDirection'] = windDirection;
-            print(
-              ' : ${windDirection} (${_getWindDirectionName(windDirection)})',
-            );
+            final windDirection = int.tryParse(fcstValue);
+            if (windDirection != null) {
+              weatherData['windDirection'] = windDirection;
+              print(
+                ' : ${windDirection} (${_getWindDirectionName(windDirection)})',
+              );
+            }
             break;
 
           case 'PCP': // 1
             final precipitation = _parseRainfall(fcstValue);
-            weatherData['precipitation'] = precipitation;
-            print(' : ${precipitation}mm');
+            if (precipitation != null) {
+              weatherData['precipitation'] = precipitation;
+              print(' : ${precipitation}mm');
+            }
             break;
 
           case 'PTY': //
             final precipitationType = _parseRainType(fcstValue);
-            weatherData['precipitationType'] = precipitationType;
-            print(' : $precipitationType');
+            if (precipitationType != null) {
+              weatherData['precipitationType'] = precipitationType;
+              print(' : $precipitationType');
+            }
             break;
 
           case 'SKY': //
             final skyCondition = _parseSkyCondition(fcstValue);
-            weatherData['skyCondition'] = skyCondition;
-            print(' : $skyCondition');
+            if (skyCondition != null) {
+              weatherData['skyCondition'] = skyCondition;
+              print(' : $skyCondition');
+            }
             break;
 
           case 'TMX': //
@@ -259,9 +368,11 @@ class KoreaWeatherService {
             break;
 
           case 'POP': //
-            final pop = int.tryParse(fcstValue) ?? 0;
-            weatherData['pop'] = pop;
-            print(' : $pop%');
+            final pop = int.tryParse(fcstValue);
+            if (pop != null) {
+              weatherData['pop'] = pop;
+              print(' : $pop%');
+            }
             break;
 
           case 'WAV': //  ()
@@ -320,21 +431,121 @@ class KoreaWeatherService {
     return slots.take(8).map((entry) {
       final values = entry.value;
       final precipitationType = _parseRainType(
-        values['PTY']?.toString() ?? '0',
+        values['PTY']?.toString(),
       );
-      final skyCondition = _parseSkyCondition(values['SKY']?.toString() ?? '1');
+      final skyCondition = _parseSkyCondition(values['SKY']?.toString());
 
       return HourlyWeather(
         time: entry.key,
-        temperature: double.tryParse(values['TMP'].toString()) ?? 0,
+        temperature: double.tryParse(values['TMP'].toString())!,
         condition: _conditionFor(skyCondition, precipitationType),
-        precipitationProbability:
-            int.tryParse(values['POP']?.toString() ?? '') ?? 0,
+        precipitationProbability: int.tryParse(
+          values['POP']?.toString() ?? '',
+        ),
       );
     }).toList();
   }
 
-  static String _conditionFor(String skyCondition, String precipitationType) {
+  static List<WeatherForecast> _buildDailyForecast(
+    Map<String, Map<String, dynamic>> timeData,
+  ) {
+    final byDate = <String, List<Map<String, dynamic>>>{};
+    for (final entry in timeData.entries) {
+      final date = entry.key.split('_').first;
+      byDate.putIfAbsent(date, () => []).add(entry.value);
+    }
+
+    return byDate.entries
+        .map((entry) {
+          final values = entry.value;
+          final temperatures = values
+              .map((value) => double.tryParse(value['TMP']?.toString() ?? ''))
+              .whereType<double>()
+              .toList();
+          final maxTemperature =
+              _firstNumber(values, 'TMX') ??
+              (temperatures.isEmpty ? null : temperatures.reduce(math.max));
+          final minTemperature =
+              _firstNumber(values, 'TMN') ??
+              (temperatures.isEmpty ? null : temperatures.reduce(math.min));
+          if (maxTemperature == null || minTemperature == null) return null;
+
+          final condition = _dailyCondition(values);
+          final date = DateTime(
+            int.parse(entry.key.substring(0, 4)),
+            int.parse(entry.key.substring(4, 6)),
+            int.parse(entry.key.substring(6, 8)),
+          );
+          return WeatherForecast(
+            date: date,
+            maxTemperature: maxTemperature,
+            minTemperature: minTemperature,
+            condition: condition,
+            description: _descriptionFor(condition),
+            humidity: _firstInt(values, 'REH'),
+            windSpeed: _firstNumber(values, 'WSD'),
+            icon: condition,
+          );
+        })
+        .whereType<WeatherForecast>()
+        .toList();
+  }
+
+  static double? _firstNumber(
+    List<Map<String, dynamic>> values,
+    String category,
+  ) {
+    for (final value in values) {
+      final parsed = double.tryParse(value[category]?.toString() ?? '');
+      if (parsed != null) return parsed;
+    }
+    return null;
+  }
+
+  static int? _firstInt(List<Map<String, dynamic>> values, String category) {
+    for (final value in values) {
+      final parsed = int.tryParse(value[category]?.toString() ?? '');
+      if (parsed != null) return parsed;
+    }
+    return null;
+  }
+
+  static String _dailyCondition(List<Map<String, dynamic>> values) {
+    var condition = 'sunny';
+    for (final value in values) {
+      final current = _conditionFor(
+        _parseSkyCondition(value['SKY']?.toString()),
+        _parseRainType(value['PTY']?.toString()),
+      );
+      if (current == 'snowy') return current;
+      if (current == 'rainy') condition = current;
+      if (current == 'cloudy' && condition == 'sunny') condition = current;
+      if (current == 'partly_cloudy' && condition == 'sunny') {
+        condition = current;
+      }
+    }
+    return condition;
+  }
+
+  static String _descriptionFor(String condition) {
+    switch (condition) {
+      case 'rainy':
+        return '비';
+      case 'snowy':
+        return '눈';
+      case 'partly_cloudy':
+        return '구름 조금';
+      case 'cloudy':
+        return '흐림';
+      default:
+        return '맑음';
+    }
+  }
+
+  static String _conditionFor(
+    String? skyCondition,
+    String? precipitationType,
+  ) {
     switch (precipitationType) {
       case 'rain':
       case 'drizzle':
@@ -350,23 +561,23 @@ class KoreaWeatherService {
       case 'cloudy':
         return 'cloudy';
       default:
-        return 'sunny';
+        return 'unknown';
     }
   }
 
   ///    ( )
-  static double _parseRainfall(String value) {
+  static double? _parseRainfall(String value) {
     if (value == '' || value == '0.0') return 0.0;
     if (value == '1.0mm ') return 0.5;
     if (value.contains('mm ')) {
       final num = value.replaceAll('mm ', '').trim();
-      return double.tryParse(num) ?? 0.0;
+      return double.tryParse(num);
     }
-    return double.tryParse(value.replaceAll('mm', '')) ?? 0.0;
+    return double.tryParse(value.replaceAll('mm', ''));
   }
 
   ///
-  static String _parseRainType(String code) {
+  static String? _parseRainType(String? code) {
     switch (code) {
       case '0':
         return 'none';
@@ -383,12 +594,12 @@ class KoreaWeatherService {
       case '7':
         return 'heavy_snow';
       default:
-        return 'none';
+        return null;
     }
   }
 
   ///
-  static String _parseSkyCondition(String code) {
+  static String? _parseSkyCondition(String? code) {
     switch (code) {
       case '1':
         return 'clear';
@@ -397,7 +608,7 @@ class KoreaWeatherService {
       case '4':
         return 'cloudy';
       default:
-        return 'clear';
+        return null;
     }
   }
 
@@ -416,17 +627,18 @@ class KoreaWeatherService {
 
   ///     (,  )
   static void _calculateAdditionalData(Map<String, dynamic> weatherData) {
-    final temperature = weatherData['temperature'] as double;
-    final humidity = weatherData['humidity'] as int;
-    final windSpeed = weatherData['windSpeed'] as double;
+    final temperature = (weatherData['temperature'] as num?)?.toDouble();
+    final humidity = (weatherData['humidity'] as num?)?.toDouble();
+    final windSpeed = (weatherData['windSpeed'] as num?)?.toDouble();
+    if (temperature == null) return;
 
     //    (Heat Index / Wind Chill)
-    if (temperature >= 27.0) {
+    if (temperature >= 27.0 && humidity != null) {
       //    (Heat Index)
-      final hi = _calculateHeatIndex(temperature, humidity.toDouble());
+      final hi = _calculateHeatIndex(temperature, humidity);
       weatherData['feelsLike'] = hi;
       print('  (Heat Index): ${hi.toStringAsFixed(1)}°C');
-    } else if (temperature <= 10.0 && windSpeed > 1.34) {
+    } else if (temperature <= 10.0 && windSpeed != null && windSpeed > 1.34) {
       //    (Wind Chill)
       final wc = _calculateWindChill(temperature, windSpeed);
       weatherData['feelsLike'] = wc;
@@ -437,20 +649,10 @@ class KoreaWeatherService {
     }
 
     //
-    final dewPoint = _calculateDewPoint(temperature, humidity.toDouble());
-    weatherData['dewPoint'] = dewPoint;
-    print(' : ${dewPoint.toStringAsFixed(1)}°C');
-
-    //  UV   (  )
-    final uvIndex = _estimateUVIndex(weatherData['skyCondition'] as String);
-    weatherData['uvIndex'] = uvIndex;
-    print(' UV  (): $uvIndex');
-
-    //    ( 1.5 )
-    final windGust = windSpeed * 1.5;
-    weatherData['windGust'] = windGust;
-    if (windGust > 0) {
-      print('  (): ${windGust.toStringAsFixed(1)}m/s');
+    if (humidity != null) {
+      final dewPoint = _calculateDewPoint(temperature, humidity);
+      weatherData['dewPoint'] = dewPoint;
+      print(' : ${dewPoint.toStringAsFixed(1)}°C');
     }
   }
 
@@ -495,36 +697,6 @@ class KoreaWeatherService {
     return (b * alpha) / (a - alpha);
   }
 
-  ///  UV   ( )
-  static int _estimateUVIndex(String skyCondition) {
-    final hour = DateTime.now().hour;
-
-    //  UV  0
-    if (hour < 6 || hour > 18) return 0;
-
-    //   UV
-    int baseUV;
-    if (hour >= 11 && hour <= 14) {
-      baseUV = 8; //
-    } else if (hour >= 9 && hour <= 16) {
-      baseUV = 6; // /
-    } else {
-      baseUV = 3; //  /
-    }
-
-    //
-    switch (skyCondition) {
-      case 'clear':
-        return baseUV;
-      case 'partly_cloudy':
-        return (baseUV * 0.8).round();
-      case 'cloudy':
-        return (baseUV * 0.5).round();
-      default:
-        return baseUV;
-    }
-  }
-
   ///
   ///
   static Map<String, int> convertToGrid(double latitude, double longitude) {
@@ -549,20 +721,14 @@ class KoreaWeatherService {
     final double sn =
         math.log(math.cos(slat1) / math.cos(slat2)) /
         math.log(
-          math.tan(math.pi * 0.25 + slat2 * 0.5) /
-              math.tan(math.pi * 0.25 + slat1 * 0.5),
+          math.tan(math.pi * 0.25 + slat2 * 0.5) / math.tan(math.pi * 0.25 + slat1 * 0.5),
         );
     final double sf =
-        math.pow(math.tan(math.pi * 0.25 + slat1 * 0.5), sn) *
-        math.cos(slat1) /
-        sn;
-    final double ro =
-        re * sf / math.pow(math.tan(math.pi * 0.25 + olat * 0.5), sn);
+        math.pow(math.tan(math.pi * 0.25 + slat1 * 0.5), sn) * math.cos(slat1) / sn;
+    final double ro = re * sf / math.pow(math.tan(math.pi * 0.25 + olat * 0.5), sn);
 
     final double ra =
-        re *
-        sf /
-        math.pow(math.tan(math.pi * 0.25 + latitude * DEGRAD * 0.5), sn);
+        re * sf / math.pow(math.tan(math.pi * 0.25 + latitude * DEGRAD * 0.5), sn);
     var theta = longitude * DEGRAD - olon;
     if (theta > math.pi) theta -= 2 * math.pi;
     if (theta < -math.pi) theta += 2 * math.pi;
@@ -602,5 +768,19 @@ class KoreaWeatherService {
     }
 
     return {'baseDate': baseDate, 'baseTime': baseTime};
+  }
+
+  /// 초단기실황 최신 발표시각(10분 단위)을 계산합니다.
+  static Map<String, String> getCurrentObservationBaseTime({DateTime? now}) {
+    final current = (now ?? DateTime.now()).subtract(
+      const Duration(minutes: 10),
+    );
+    final minute = (current.minute ~/ 10) * 10;
+    return {
+      'baseDate':
+          '${current.year}${current.month.toString().padLeft(2, '0')}${current.day.toString().padLeft(2, '0')}',
+      'baseTime':
+          '${current.hour.toString().padLeft(2, '0')}${minute.toString().padLeft(2, '0')}',
+    };
   }
 }

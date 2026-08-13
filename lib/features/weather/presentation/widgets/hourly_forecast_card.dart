@@ -106,7 +106,9 @@ class _HourlyItem extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            '${item.precipitationProbability}%',
+            item.precipitationProbability == null
+                ? '-'
+                : '${item.precipitationProbability}%',
             style: AppTextStyles.labelSmall.copyWith(color: fg.textTertiary),
           ),
         ],
