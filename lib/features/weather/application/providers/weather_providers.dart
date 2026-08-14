@@ -46,15 +46,16 @@ class CurrentWeather extends _$CurrentWeather {
 
   Future<void> loadWeatherByCoordinates(
     double latitude,
-    double longitude,
-  ) async {
+    double longitude, {
+    String? address,
+  }) async {
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getCurrentWeatherByCoordinates(latitude, longitude);
+          .getCurrentWeatherByCoordinates(latitude, longitude, address: address);
       if (!_canApply(requestId)) return;
       await result.fold(
         (failure) async => state = AsyncValue.error(failure, StackTrace.current),

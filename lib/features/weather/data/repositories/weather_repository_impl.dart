@@ -149,14 +149,16 @@ class WeatherRepositoryImpl implements WeatherRepository {
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
-    double lon,
-  ) async {
+    double lon, {
+    String? address,
+  }) async {
     try {
       LoggerUtils.info('좌표별 날씨 조회 시작: ($lat, $lon)');
 
       final weather = await weatherService.getWeatherForCoordinates(
         latitude: lat,
         longitude: lon,
+        address: address,
       );
       if (weather == null) {
         return const Left(NetworkFailure());

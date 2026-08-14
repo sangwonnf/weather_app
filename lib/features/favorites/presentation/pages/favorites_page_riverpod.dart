@@ -99,6 +99,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
       extra: WeatherRouteArgs(
         latitude: result.latitude,
         longitude: result.longitude,
+        address: result.address,
       ),
     );
   }

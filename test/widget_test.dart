@@ -5,12 +5,20 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:weather_app/app/bootstrap/app_provider_overrides.dart';
+import 'package:weather_app/features/weather/api/weather_route.dart';
+import 'package:weather_app/features/weather/application/providers/weather_providers.dart';
+import 'package:weather_app/features/weather/domain/entities/weather.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_forecast.dart';
+import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
+import 'package:weather_app/features/weather/presentation/pages/weather_page_new.dart';
 import 'package:weather_app/main.dart';
+import 'package:weather_app/shared/errors/failures.dart';
 
 void main() {
   testWidgets('Weather app smoke test', (WidgetTester tester) async {
@@ -25,4 +33,97 @@ void main() {
     // Verify that the app loads
     expect(find.byType(MaterialApp), findsOneWidget);
   });
+
+  testWidgets('selected search address reloads weather on the existing home page', (
+    WidgetTester tester,
+  ) async {
+    final repository = _RecordingWeatherRepository();
+    const first = WeatherRouteArgs(
+      latitude: 35.1859,
+      longitude: 129.0797,
+      address: '부산광역시 연제구 연산제5동',
+    );
+    const second = WeatherRouteArgs(
+      latitude: 37.5509,
+      longitude: 127.1478,
+      address: '서울특별시 강동구 암사제1동',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [weatherRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: WeatherPageNew(routeArgs: first)),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(first.address), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [weatherRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: WeatherPageNew(routeArgs: second)),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(second.address), findsOneWidget);
+    expect(repository.addresses, [first.address, second.address]);
+  });
+}
+
+class _RecordingWeatherRepository implements WeatherRepository {
+  final addresses = <String>[];
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentLocationWeather() async =>
+      const Left(NetworkFailure());
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentWeather(String location) async =>
+      const Left(NetworkFailure());
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
+    double lat,
+    double lon, {
+    String? address,
+  }) async {
+    final resolvedAddress = address ?? '';
+    addresses.add(resolvedAddress);
+    return Right(
+      Weather(
+        location: resolvedAddress,
+        latitude: lat,
+        longitude: lon,
+        temperature: 23,
+        condition: 'sunny',
+        description: '맑음',
+        humidity: 50,
+        windSpeed: 1.2,
+        windDirection: 180,
+        pressure: 1012,
+        visibility: 10,
+        uvIndex: 4,
+        precipitation: 0,
+        precipitationType: 'none',
+        skyCondition: 'clear',
+        sunrise: null,
+        sunset: null,
+        icon: 'sunny',
+        lastUpdated: DateTime(2026, 8, 14),
+        dataSource: 'test',
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
+    String location,
+  ) async => const Right([]);
+
+  @override
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
+    double lat,
+    double lon,
+  ) async => const Right([]);
 }

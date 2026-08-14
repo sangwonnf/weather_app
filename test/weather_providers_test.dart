@@ -29,6 +29,20 @@ void main() {
     expect(container.read(weatherForecastNotifierProvider).value, isEmpty);
   });
 
+  test('current weather notifier preserves the selected search address', () async {
+    final repository = _AddressRecordingWeatherRepository();
+    final container = ProviderContainer(
+      overrides: [weatherRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(currentWeatherProvider.notifier)
+        .loadWeatherByCoordinates(35.18, 129.07, address: '부산광역시 연제구 연산제5동');
+
+    expect(repository.address, '부산광역시 연제구 연산제5동');
+  });
+
   test('current weather notifier ignores a stale request completion', () async {
     final repository = _SequencedWeatherRepository();
     final container = ProviderContainer(
@@ -111,8 +125,9 @@ class _FakeWeatherRepository implements WeatherRepository {
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
-    double lon,
-  ) async => Right(weather);
+    double lon, {
+    String? address,
+  }) async => Right(weather);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
@@ -136,9 +151,26 @@ class _SequencedWeatherRepository extends _FakeWeatherRepository {
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
-    double lon,
-  ) {
+    double lon, {
+    String? address,
+  }) {
     if (lat == 1 && lon == 2) return firstRequest.future;
     return Future.value(Right(secondWeather));
+  }
+}
+
+class _AddressRecordingWeatherRepository extends _FakeWeatherRepository {
+  String? address;
+
+  _AddressRecordingWeatherRepository() : super(_weather());
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
+    double lat,
+    double lon, {
+    String? address,
+  }) async {
+    this.address = address;
+    return Right(weather);
   }
 }

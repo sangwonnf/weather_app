@@ -10,12 +10,17 @@ import '../../../../shared/location/location.dart';
 /// SDK objects and decoded maps stop at this boundary. Callers receive only
 /// app-owned location values.
 class LocationService {
+  static const _searchResultLimit = 20;
+  static const _searchCandidateLimit = _searchResultLimit * 2;
+
   final http.Client _client;
   final bool _ownsClient;
+  final String _apiKey;
 
-  LocationService({http.Client? client})
+  LocationService({http.Client? client, String? apiKey})
     : _client = client ?? http.Client(),
-      _ownsClient = client == null;
+      _ownsClient = client == null,
+      _apiKey = apiKey ?? const String.fromEnvironment('VWORLD_API_KEY');
 
   void dispose() {
     if (_ownsClient) _client.close();
@@ -75,8 +80,7 @@ class LocationService {
     required double latitude,
     required double longitude,
   }) async {
-    final apiKey = String.fromEnvironment('VWORLD_API_KEY');
-    if (apiKey.isEmpty) return null;
+    if (_apiKey.isEmpty) return null;
 
     try {
       final uri = Uri.https('api.vworld.kr', '/req/address', {
@@ -89,7 +93,7 @@ class LocationService {
         'type': 'both',
         'zipcode': 'true',
         'simple': 'false',
-        'key': apiKey,
+        'key': _apiKey,
       });
       final response = await _client.get(uri).timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) return null;
@@ -108,17 +112,22 @@ class LocationService {
       final structure = firstResult['structure'];
       if (structure is! Map<String, dynamic>) return null;
 
-      final parts =
+      final eupmyeondong =
           [
-                structure['level1'],
-                structure['level2'],
-                structure['level3'],
                 structure['level4A'],
-                structure['level4LC'],
+                structure['level4L'],
+                structure['level3'],
               ]
               .map((value) => value?.toString().trim() ?? '')
-              .where((value) => value.isNotEmpty)
-              .toList();
+              .firstWhere(
+                (value) => _isEupmyeondong(value),
+                orElse: () => '',
+              );
+      final parts = [
+        structure['level1']?.toString().trim() ?? '',
+        structure['level2']?.toString().trim() ?? '',
+        eupmyeondong,
+      ].where((value) => value.isNotEmpty).toList();
       return parts.join(' ');
     } catch (_) {
       return null;
@@ -127,8 +136,7 @@ class LocationService {
 
   Future<List<LocationSearchResult>> searchAddresses(String query) async {
     final trimmedQuery = query.trim();
-    final apiKey = String.fromEnvironment('VWORLD_API_KEY');
-    if (trimmedQuery.isEmpty || apiKey.isEmpty) return const [];
+    if (trimmedQuery.isEmpty || _apiKey.isEmpty) return const [];
 
     try {
       Future<List<LocationSearchResult>> search({
@@ -143,9 +151,9 @@ class LocationService {
           'format': 'json',
           'type': type,
           'query': trimmedQuery,
-          'size': '5',
+          'size': '$_searchResultLimit',
           'page': '1',
-          'key': apiKey,
+          'key': _apiKey,
         };
         if (category != null) parameters['category'] = category;
 
@@ -184,7 +192,7 @@ class LocationService {
       }
 
       final resolved = await Future.wait(
-        candidates.values.take(15).map((candidate) async {
+        candidates.values.take(_searchCandidateLimit).map((candidate) async {
           final address = await getAddressFromCoordinates(
             latitude: candidate.latitude,
             longitude: candidate.longitude,
@@ -201,7 +209,7 @@ class LocationService {
       for (final result in resolved.whereType<LocationSearchResult>()) {
         uniqueAddresses.putIfAbsent(result.address, () => result);
       }
-      return uniqueAddresses.values.take(5).toList();
+      return uniqueAddresses.values.take(_searchResultLimit).toList();
     } catch (_) {
       return const [];
     }

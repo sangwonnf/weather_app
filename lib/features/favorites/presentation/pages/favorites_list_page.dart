@@ -61,6 +61,7 @@ class FavoritesListPage extends ConsumerWidget {
                       extra: WeatherRouteArgs(
                         latitude: items[index].latitude,
                         longitude: items[index].longitude,
+                        address: items[index].name,
                       ),
                     ),
                     onRemove: () => ref

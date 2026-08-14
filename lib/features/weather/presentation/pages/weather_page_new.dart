@@ -42,16 +42,40 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
   @override
   void initState() {
     super.initState();
+    _scheduleWeatherLoad();
+  }
+
+  @override
+  void didUpdateWidget(covariant WeatherPageNew oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.routeArgs;
+    final next = widget.routeArgs;
+    if (previous?.latitude != next?.latitude ||
+        previous?.longitude != next?.longitude ||
+        previous?.address != next?.address) {
+      _scheduleWeatherLoad();
+    }
+  }
+
+  void _scheduleWeatherLoad() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final args = widget.routeArgs;
-      if (args != null) {
-        ref
-            .read(currentWeatherProvider.notifier)
-            .loadWeatherByCoordinates(args.latitude, args.longitude);
-      } else {
-        ref.read(currentWeatherProvider.notifier).loadCurrentLocationWeather();
-      }
+      if (mounted) _loadWeatherForRoute();
     });
+  }
+
+  void _loadWeatherForRoute() {
+    final args = widget.routeArgs;
+    if (args != null) {
+      ref
+          .read(currentWeatherProvider.notifier)
+          .loadWeatherByCoordinates(
+            args.latitude,
+            args.longitude,
+            address: args.address,
+          );
+      return;
+    }
+    ref.read(currentWeatherProvider.notifier).loadCurrentLocationWeather();
   }
 
   @override
