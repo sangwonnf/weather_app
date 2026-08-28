@@ -69,6 +69,34 @@ void main() {
     expect(find.text(second.address), findsOneWidget);
     expect(repository.addresses, [first.address, second.address]);
   });
+
+  testWidgets('hero shows high/low above feels-like temperature', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          weatherRepositoryProvider.overrideWithValue(
+            _RecordingWeatherRepository(),
+          ),
+        ],
+        child: const MaterialApp(
+          home: WeatherPageNew(
+            routeArgs: WeatherRouteArgs(
+              latitude: 37.5665,
+              longitude: 126.9780,
+              address: '서울특별시',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final highLow = tester.getTopLeft(find.text('오늘 최고 28° / 최저 21°'));
+    final feelsLike = tester.getTopLeft(find.text('체감온도 25°'));
+    expect(feelsLike.dy, greaterThan(highLow.dy));
+  });
 }
 
 class _RecordingWeatherRepository implements WeatherRepository {
@@ -98,6 +126,9 @@ class _RecordingWeatherRepository implements WeatherRepository {
         temperature: 23,
         condition: 'sunny',
         description: '맑음',
+        maxTemperature: 28,
+        minTemperature: 21,
+        feelsLike: 25,
         humidity: 50,
         windSpeed: 1.2,
         windDirection: 180,

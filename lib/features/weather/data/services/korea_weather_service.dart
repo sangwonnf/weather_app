@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../domain/entities/hourly_weather.dart';
 import '../../domain/entities/weather_forecast.dart';
+import '../asos_stations.dart';
 import '../models/korea_weather_data.dart';
 
 ///   API
@@ -16,6 +17,8 @@ class KoreaWeatherService {
   static const String _apiKey = String.fromEnvironment('KOREA_WEATHER_API_KEY');
   static const String _baseUrl =
       'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0';
+  static const String _asosUrl =
+      'https://apis.data.go.kr/1360000/AsosHourlyInfoService/getWthrDataList';
 
   ///    (// )
   ///
@@ -113,6 +116,88 @@ class KoreaWeatherService {
 
     final items = jsonData['response']['body']['items']['item'] as List;
     return KoreaObservationData.fromDecoded(_parseCurrentObservation(items));
+  }
+
+  /// Nearest ASOS hourly observation for sea-level pressure and visibility.
+  static Future<KoreaSurfaceObservation> getSurfaceObservation({
+    required double latitude,
+    required double longitude,
+    DateTime? now,
+  }) async {
+    if (_apiKey.isEmpty) {
+      throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
+    }
+
+    final station = nearestAsosStation(latitude, longitude);
+    final current = now ?? DateTime.now();
+    for (final window in _asosWindows(current)) {
+      final observation = await _fetchAsosObservation(
+        stationId: station.id,
+        start: window.$1,
+        end: window.$2,
+      );
+      if (observation != null) return observation;
+    }
+    throw Exception('KMA ASOS observation is unavailable');
+  }
+
+  static List<(DateTime, DateTime)> _asosWindows(DateTime now) {
+    final yesterday = DateTime(now.year, now.month, now.day).subtract(
+      const Duration(days: 1),
+    );
+    return [
+      (now.subtract(const Duration(hours: 6)), now),
+      (yesterday, yesterday.add(const Duration(hours: 23))),
+    ];
+  }
+
+  static Future<KoreaSurfaceObservation?> _fetchAsosObservation({
+    required String stationId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final uri = Uri.parse(_asosUrl).replace(
+      queryParameters: {
+        'serviceKey': _apiKey,
+        'pageNo': '1',
+        'numOfRows': '24',
+        'dataType': 'JSON',
+        'dataCd': 'ASOS',
+        'dateCd': 'HR',
+        'startDt': _yyyyMmDd(start),
+        'startHh': start.hour.toString().padLeft(2, '0'),
+        'endDt': _yyyyMmDd(end),
+        'endHh': end.hour.toString().padLeft(2, '0'),
+        'stnIds': stationId,
+      },
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) return null;
+
+    final jsonData = json.decode(response.body);
+    if (jsonData is! Map<String, dynamic>) return null;
+    final header = jsonData['response']?['header'] as Map<String, dynamic>?;
+    if (header?['resultCode']?.toString() != '00') return null;
+
+    final rawItems = jsonData['response']?['body']?['items']?['item'];
+    final items = _asItemList(rawItems);
+    for (final item in items.reversed) {
+      final observation = KoreaSurfaceObservation.fromItem(item);
+      if (observation.hasData) return observation;
+    }
+    return null;
+  }
+
+  static List<Map<String, dynamic>> _asItemList(dynamic rawItems) {
+    if (rawItems is List) {
+      return rawItems.whereType<Map<String, dynamic>>().toList();
+    }
+    if (rawItems is Map<String, dynamic>) return [rawItems];
+    return const [];
+  }
+
+  static String _yyyyMmDd(DateTime value) {
+    return '${value.year}${value.month.toString().padLeft(2, '0')}${value.day.toString().padLeft(2, '0')}';
   }
 
   static Map<String, dynamic> _parseCurrentObservation(List items) {
@@ -391,7 +476,7 @@ class KoreaWeatherService {
             .toList()
           ..sort((a, b) => a.key.compareTo(b.key));
 
-    return slots.take(8).map((entry) {
+    return slots.take(24).map((entry) {
       final values = entry.value;
       final precipitationType = _parseRainType(
         values['PTY']?.toString(),

@@ -350,8 +350,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           ),
           const SizedBox(height: AppSizes.spaceXS),
           Text(
-            '${AppStrings.feelsLike} $feelsLike  ·  ${AppStrings.todayHigh} '
-            '$maxTemperature / ${AppStrings.todayLow} $minTemperature',
+            '${AppStrings.todayHigh} $maxTemperature / ${AppStrings.todayLow} $minTemperature',
+            style: AppTextStyles.bodySmall.copyWith(
+              color: overlaySecondary,
+              shadows: fg.heroShadows,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${AppStrings.feelsLike} $feelsLike',
             style: AppTextStyles.bodySmall.copyWith(
               color: overlaySecondary,
               shadows: fg.heroShadows,

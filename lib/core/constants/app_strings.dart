@@ -14,7 +14,7 @@ class AppStrings {
   static const String currentWeather = '현재 날씨';
   static const String weatherForecast = '주간 예보';
   static const String hourlyForecast = '시간별 예보';
-  static const String threeHourInterval = '3시간 간격';
+  static const String oneHourInterval = '1시간 간격';
   static const String weatherDetails = '상세 정보';
   static const String precipitationProbability = '강수 확률';
   static const String weatherLoadFailed = '날씨를 불러오지 못했어요';

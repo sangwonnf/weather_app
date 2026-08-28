@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "claude_app",
+            "name": "weather_app",
             "request": "launch",
             "type": "dart",
             "toolArgs": [
@@ -13,7 +13,7 @@
             ]
         },
         {
-            "name": "claude_app (profile mode)",
+            "name": "weather_app (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
@@ -22,7 +22,7 @@
             ]
         },
         {
-            "name": "claude_app (release mode)",
+            "name": "weather_app (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release",

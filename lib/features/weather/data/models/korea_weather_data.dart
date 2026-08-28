@@ -96,6 +96,48 @@ class KoreaWeatherData {
       dailyForecast: dailyForecast,
     );
   }
+
+  KoreaWeatherData mergeSurface(KoreaSurfaceObservation observation) {
+    return KoreaWeatherData(
+      temperature: temperature,
+      maxTemperature: maxTemperature,
+      minTemperature: minTemperature,
+      humidity: humidity,
+      windSpeed: windSpeed,
+      windDirection: windDirection,
+      pressure: observation.pressure ?? pressure,
+      visibility: observation.visibility ?? visibility,
+      uvIndex: uvIndex,
+      feelsLike: feelsLike,
+      precipitation: precipitation,
+      precipitationProbability: precipitationProbability,
+      precipitationType: precipitationType,
+      skyCondition: skyCondition,
+      sunrise: sunrise,
+      sunset: sunset,
+      hourlyForecast: hourlyForecast,
+      dailyForecast: dailyForecast,
+    );
+  }
+}
+
+class KoreaSurfaceObservation {
+  final double? pressure;
+  final double? visibility;
+
+  const KoreaSurfaceObservation({this.pressure, this.visibility});
+
+  factory KoreaSurfaceObservation.fromItem(Map<String, dynamic> item) {
+    final seaLevel = double.tryParse(item['ps']?.toString() ?? '');
+    final station = double.tryParse(item['pa']?.toString() ?? '');
+    final vs = double.tryParse(item['vs']?.toString() ?? '');
+    return KoreaSurfaceObservation(
+      pressure: seaLevel ?? station,
+      visibility: vs == null || vs <= 0 ? null : (vs >= 100 ? vs / 100 : vs),
+    );
+  }
+
+  bool get hasData => pressure != null || visibility != null;
 }
 
 class KoreaObservationData {

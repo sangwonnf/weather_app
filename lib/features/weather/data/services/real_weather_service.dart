@@ -1,4 +1,6 @@
+import '../../domain/derived_weather_metrics.dart';
 import '../../domain/entities/weather.dart';
+import '../../domain/solar_times.dart';
 import '../models/korea_weather_data.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
@@ -56,6 +58,16 @@ class RealWeatherService {
         // Forecast data remains usable when the optional observation call fails.
       }
 
+      try {
+        final surface = await KoreaWeatherService.getSurfaceObservation(
+          latitude: latitude,
+          longitude: longitude,
+        );
+        weatherData = weatherData.mergeSurface(surface);
+      } catch (_) {
+        // Pressure/visibility stay derived or empty when ASOS is unavailable.
+      }
+
       return _createWeatherEntity(
         latitude: latitude,
         longitude: longitude,
@@ -84,6 +96,12 @@ class RealWeatherService {
       skyCondition,
       precipitationType,
     );
+    final now = DateTime.now();
+    final solar = SolarTimes.forDate(
+      date: now,
+      latitude: latitude,
+      longitude: longitude,
+    );
 
     return Weather(
       location: address,
@@ -98,15 +116,30 @@ class RealWeatherService {
       windSpeed: weatherData.windSpeed,
       windDirection: weatherData.windDirection,
       pressure: weatherData.pressure,
-      visibility: weatherData.visibility,
-      uvIndex: weatherData.uvIndex,
+      visibility:
+          weatherData.visibility ??
+          DerivedWeatherMetrics.visibilityKm(
+            humidity: weatherData.humidity,
+            precipitation: weatherData.precipitation,
+            skyCondition: skyCondition,
+            precipitationType: precipitationType,
+          ),
+      uvIndex:
+          weatherData.uvIndex ??
+          DerivedWeatherMetrics.uvIndex(
+            time: now,
+            latitude: latitude,
+            longitude: longitude,
+            skyCondition: skyCondition,
+            precipitationType: precipitationType,
+          ),
       feelsLike: weatherData.feelsLike,
       precipitation: weatherData.precipitation,
       precipitationProbability: weatherData.precipitationProbability,
       precipitationType: precipitationType,
       skyCondition: skyCondition,
-      sunrise: weatherData.sunrise,
-      sunset: weatherData.sunset,
+      sunrise: weatherData.sunrise ?? solar?.sunrise,
+      sunset: weatherData.sunset ?? solar?.sunset,
       icon: condition.condition,
       lastUpdated: DateTime.now(),
       dataSource: 'korea_weather_api',

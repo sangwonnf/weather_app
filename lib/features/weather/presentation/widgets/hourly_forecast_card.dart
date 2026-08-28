@@ -36,7 +36,7 @@ class HourlyForecastCard extends StatelessWidget {
                 ),
               ),
               Text(
-                AppStrings.threeHourInterval,
+                AppStrings.oneHourInterval,
                 style: AppTextStyles.labelSmall.copyWith(
                   color: fg.textTertiary,
                 ),
