@@ -5,12 +5,14 @@ class HourlyWeather extends Equatable {
   final double temperature;
   final String condition;
   final int? precipitationProbability;
+  final String? precipitationAmount;
 
   const HourlyWeather({
     required this.time,
     required this.temperature,
     required this.condition,
     required this.precipitationProbability,
+    this.precipitationAmount,
   });
 
   @override
@@ -19,5 +21,6 @@ class HourlyWeather extends Equatable {
     temperature,
     condition,
     precipitationProbability,
+    precipitationAmount,
   ];
 }

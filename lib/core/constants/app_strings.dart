@@ -13,6 +13,7 @@ class AppStrings {
   // Weather
   static const String currentWeather = '현재 날씨';
   static const String weatherForecast = '주간 예보';
+  static const String weatherIconPreview = '날씨 아이콘 미리보기';
   static const String hourlyForecast = '시간별 예보';
   static const String oneHourInterval = '1시간 간격';
   static const String weatherDetails = '상세 정보';

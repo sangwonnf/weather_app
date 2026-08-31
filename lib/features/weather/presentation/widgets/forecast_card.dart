@@ -68,11 +68,27 @@ class ForecastCard extends StatelessWidget {
           WeatherIcon(condition: item.condition, size: 26),
           const SizedBox(width: AppSizes.spaceM),
           Expanded(
-            child: Text(
-              localizedWeatherCondition(item.condition),
-              style: AppTextStyles.bodyMedium.copyWith(color: fg.textSecondary),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  localizedWeatherCondition(item.condition),
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: fg.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (item.precipitationAmount != null)
+                  Text(
+                    item.precipitationAmount!,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: fg.textTertiary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: AppSizes.spaceS),

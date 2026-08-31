@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/utils/logger_utils.dart';
 import '../../../../shared/location/location.dart';
 
 /// Adapter for device location and VWorld geocoding/search APIs.
@@ -27,30 +28,99 @@ class LocationService {
   }
 
   Future<bool> requestLocationPermission() async {
-    if (!await Geolocator.isLocationServiceEnabled()) return false;
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      LoggerUtils.info(
+        '위치 서비스 상태 확인',
+        tag: 'LOCATION',
+        data: {'serviceEnabled': serviceEnabled},
+      );
+      if (!serviceEnabled) {
+        LoggerUtils.warning(
+          '위치 서비스가 꺼져 있습니다',
+          tag: 'LOCATION',
+        );
+        return false;
+      }
 
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+      var permission = await Geolocator.checkPermission();
+      LoggerUtils.info(
+        '위치 권한 상태 확인',
+        tag: 'LOCATION',
+        data: {'permission': permission.toString()},
+      );
+      if (permission == LocationPermission.denied) {
+        LoggerUtils.info('위치 권한 요청 시작', tag: 'LOCATION');
+        permission = await Geolocator.requestPermission();
+        LoggerUtils.info(
+          '위치 권한 요청 결과',
+          tag: 'LOCATION',
+          data: {'permission': permission.toString()},
+        );
+      }
+
+      final allowed =
+          permission != LocationPermission.denied &&
+          permission != LocationPermission.deniedForever;
+      if (!allowed) {
+        LoggerUtils.warning(
+          '위치 권한이 허용되지 않았습니다',
+          tag: 'LOCATION',
+          data: {'permission': permission.toString()},
+        );
+      }
+      return allowed;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        '위치 권한 확인 중 예외 발생',
+        tag: 'LOCATION',
+        data: {'errorType': error.runtimeType.toString()},
+        stackTrace: stackTrace,
+      );
+      return false;
     }
-
-    return permission != LocationPermission.denied &&
-        permission != LocationPermission.deniedForever;
   }
 
   Future<ResolvedLocation?> getCurrentLocationInfo() async {
+    LoggerUtils.info('현재 위치 조회 시작', tag: 'LOCATION');
     try {
-      if (!await requestLocationPermission()) return null;
+      if (!await requestLocationPermission()) {
+        LoggerUtils.warning(
+          '현재 위치 조회 중단: 권한 또는 위치 서비스 문제',
+          tag: 'LOCATION',
+        );
+        return null;
+      }
 
       final position = await _getCurrentPosition();
-      if (position == null) return null;
+      if (position == null) {
+        LoggerUtils.warning(
+          '현재 위치 조회 실패: 현재 위치와 마지막 위치가 모두 없습니다',
+          tag: 'LOCATION',
+        );
+        return null;
+      }
+
+      LoggerUtils.info(
+        '기기 위치 수신 완료',
+        tag: 'LOCATION',
+        data: {
+          'accuracyMeters': position.accuracy,
+          'ageSeconds': DateTime.now().difference(position.timestamp).inSeconds,
+        },
+      );
 
       final address = await getAddressFromCoordinates(
         latitude: position.latitude,
         longitude: position.longitude,
       );
+      LoggerUtils.info(
+        '현재 위치 역지오코딩 완료',
+        tag: 'LOCATION',
+        data: {'addressResolved': address?.isNotEmpty == true},
+      );
 
-      return ResolvedLocation(
+      final resolvedLocation = ResolvedLocation(
         coordinates: LocationCoordinates(
           latitude: position.latitude,
           longitude: position.longitude,
@@ -59,20 +129,61 @@ class LocationService {
         accuracy: position.accuracy,
         timestamp: position.timestamp,
       );
-    } catch (_) {
+      LoggerUtils.info(
+        '현재 위치 조회 성공',
+        tag: 'LOCATION',
+        data: {'addressResolved': resolvedLocation.address.isNotEmpty},
+      );
+      return resolvedLocation;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        '현재 위치 조회 중 예외 발생',
+        tag: 'LOCATION',
+        data: {'errorType': error.runtimeType.toString()},
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }
 
   Future<Position?> _getCurrentPosition() async {
+    LoggerUtils.info(
+      '현재 위치 센서 조회 시작',
+      tag: 'LOCATION',
+      data: {'timeLimitSeconds': 15},
+    );
     try {
-      return await Geolocator.getCurrentPosition(
+      final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.best,
         timeLimit: const Duration(seconds: 15),
         forceAndroidLocationManager: false,
       );
-    } catch (_) {
-      return Geolocator.getLastKnownPosition();
+      LoggerUtils.info('현재 위치 센서 조회 성공', tag: 'LOCATION');
+      return position;
+    } catch (error, stackTrace) {
+      LoggerUtils.warning(
+        '현재 위치 센서 조회 실패: 마지막 위치로 대체 시도',
+        tag: 'LOCATION',
+        data: {'errorType': error.runtimeType.toString()},
+        stackTrace: stackTrace,
+      );
+      try {
+        final lastKnownPosition = await Geolocator.getLastKnownPosition();
+        LoggerUtils.info(
+          '마지막 위치 조회 결과',
+          tag: 'LOCATION',
+          data: {'available': lastKnownPosition != null},
+        );
+        return lastKnownPosition;
+      } catch (fallbackError, fallbackStackTrace) {
+        LoggerUtils.error(
+          '마지막 위치 조회 중 예외 발생',
+          tag: 'LOCATION',
+          data: {'errorType': fallbackError.runtimeType.toString()},
+          stackTrace: fallbackStackTrace,
+        );
+        return null;
+      }
     }
   }
 
@@ -80,8 +191,20 @@ class LocationService {
     required double latitude,
     required double longitude,
   }) async {
-    if (_apiKey.isEmpty) return null;
+    if (_apiKey.isEmpty) {
+      LoggerUtils.warning(
+        'VWorld 역지오코딩 생략: API 키가 설정되지 않았습니다',
+        tag: 'VWORLD',
+      );
+      return null;
+    }
 
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      'VWorld 역지오코딩 요청 시작',
+      tag: 'VWORLD',
+      data: {'apiKeyConfigured': true},
+    );
     try {
       final uri = Uri.https('api.vworld.kr', '/req/address', {
         'service': 'address',
@@ -96,16 +219,53 @@ class LocationService {
         'key': _apiKey,
       });
       final response = await _client.get(uri).timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return null;
+      LoggerUtils.info(
+        'VWorld 역지오코딩 응답 수신',
+        tag: 'VWORLD',
+        data: {
+          'statusCode': response.statusCode,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'responseBytes': response.bodyBytes.length,
+        },
+      );
+      if (response.statusCode != 200) {
+        LoggerUtils.warning(
+          'VWorld 역지오코딩 실패: HTTP 상태 코드 오류',
+          tag: 'VWORLD',
+          data: {'statusCode': response.statusCode},
+        );
+        return null;
+      }
 
       final decoded = json.decode(response.body);
       if (decoded is! Map<String, dynamic>) return null;
       final responseData = decoded['response'];
-      if (responseData is! Map<String, dynamic> || responseData['status'] != 'OK') {
+      if (responseData is! Map<String, dynamic>) {
+        LoggerUtils.warning(
+          'VWorld 역지오코딩 실패: response 형식 오류',
+          tag: 'VWORLD',
+        );
+        return null;
+      }
+      final status = responseData['status']?.toString();
+      final rawResults = responseData['result'];
+      LoggerUtils.info(
+        'VWorld 역지오코딩 응답 구조 확인',
+        tag: 'VWORLD',
+        data: {
+          'status': status,
+          'resultCount': rawResults is List ? rawResults.length : 0,
+        },
+      );
+      if (status != 'OK') {
+        LoggerUtils.warning(
+          'VWorld 역지오코딩 실패: API가 요청을 거부했습니다',
+          tag: 'VWORLD',
+          data: {'status': status},
+        );
         return null;
       }
 
-      final rawResults = responseData['result'];
       if (rawResults is! List || rawResults.isEmpty) return null;
       final firstResult = rawResults.first;
       if (firstResult is! Map<String, dynamic>) return null;
@@ -128,8 +288,26 @@ class LocationService {
         structure['level2']?.toString().trim() ?? '',
         eupmyeondong,
       ].where((value) => value.isNotEmpty).toList();
-      return parts.join(' ');
-    } catch (_) {
+      final address = parts.join(' ');
+      LoggerUtils.info(
+        'VWorld 역지오코딩 처리 완료',
+        tag: 'VWORLD',
+        data: {
+          'addressResolved': address.isNotEmpty,
+          'durationMs': stopwatch.elapsedMilliseconds,
+        },
+      );
+      return address;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        'VWorld 역지오코딩 중 예외 발생',
+        tag: 'VWORLD',
+        data: {
+          'errorType': error.runtimeType.toString(),
+          'durationMs': stopwatch.elapsedMilliseconds,
+        },
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }

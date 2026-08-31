@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:http/http.dart' as http;
 
+import '../../../../core/utils/logger_utils.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../asos_stations.dart';
@@ -33,8 +34,25 @@ class KoreaWeatherService {
     required String baseDate,
     required String baseTime,
   }) async {
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      'KMA 단기예보 요청 시작',
+      tag: 'KMA',
+      data: {
+        'endpoint': 'getVilageFcst',
+        'apiKeyConfigured': _apiKey.isNotEmpty,
+        'nx': nx,
+        'ny': ny,
+        'baseDate': baseDate,
+        'baseTime': baseTime,
+      },
+    );
     try {
       if (_apiKey.isEmpty) {
+        LoggerUtils.error(
+          'KMA 단기예보 요청 중단: API 키가 설정되지 않았습니다',
+          tag: 'KMA',
+        );
         throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
       }
 
@@ -53,29 +71,78 @@ class KoreaWeatherService {
       );
 
       final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      LoggerUtils.info(
+        'KMA 단기예보 HTTP 응답 수신',
+        tag: 'KMA',
+        data: {
+          'statusCode': response.statusCode,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'responseBytes': response.bodyBytes.length,
+        },
+      );
 
-      if (response.statusCode == 200) {
-        final responseBody = response.body;
-        try {
-          final jsonData = json.decode(responseBody);
-
-          //  OpenAPI
-          if (jsonData['response']['header']['resultCode'] == '00') {
-            final items = jsonData['response']['body']['items']['item'] as List;
-            return _parseWeatherData(items);
-          } else {
-            final resultMsg =
-                jsonData['response']['header']['resultMsg'] ?? 'Unknown error';
-            throw Exception(' API : $resultMsg');
-          }
-        } catch (_) {
-          throw const FormatException('KMA response could not be parsed.');
-        }
-      } else {
+      if (response.statusCode != 200) {
+        LoggerUtils.warning(
+          'KMA 단기예보 실패: HTTP 상태 코드 오류',
+          tag: 'KMA',
+          data: {'statusCode': response.statusCode},
+        );
         throw Exception('KMA forecast request failed.');
       }
-    } catch (e) {
-      if (e is FormatException) rethrow;
+
+      final jsonData = json.decode(response.body);
+      final header = jsonData['response']['header'];
+      final resultCode = header['resultCode']?.toString();
+      final resultMessage = header['resultMsg']?.toString();
+      LoggerUtils.info(
+        'KMA 단기예보 응답 헤더 확인',
+        tag: 'KMA',
+        data: {
+          'resultCode': resultCode,
+          'resultMessage': _safeLogText(resultMessage),
+        },
+      );
+      if (resultCode != '00') {
+        LoggerUtils.warning(
+          'KMA 단기예보 실패: API가 요청을 거부했습니다',
+          tag: 'KMA',
+          data: {'resultCode': resultCode},
+        );
+        throw Exception('KMA forecast API rejected the request.');
+      }
+
+      final items = jsonData['response']['body']['items']['item'] as List;
+      LoggerUtils.info(
+        'KMA 단기예보 데이터 파싱 시작',
+        tag: 'KMA',
+        data: {'itemCount': items.length},
+      );
+      final weatherData = _parseWeatherData(items);
+      LoggerUtils.info(
+        'KMA 단기예보 데이터 파싱 완료',
+        tag: 'KMA',
+        data: {
+          'temperatureAvailable': weatherData.temperature != null,
+          'hourlyCount': weatherData.hourlyForecast.length,
+          'dailyCount': weatherData.dailyForecast.length,
+        },
+      );
+      return weatherData;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        'KMA 단기예보 요청 실패',
+        tag: 'KMA',
+        data: {
+          'apiKeyConfigured': _apiKey.isNotEmpty,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'errorType': error.runtimeType.toString(),
+          'errorMessage': _safeLogText(error),
+        },
+        stackTrace: stackTrace,
+      );
+      if (error is FormatException) {
+        rethrow;
+      }
       throw Exception('KMA forecast request failed.');
     }
   }
@@ -87,35 +154,90 @@ class KoreaWeatherService {
     required String baseDate,
     required String baseTime,
   }) async {
-    if (_apiKey.isEmpty) {
-      throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
-    }
-
-    final uri = Uri.parse('$_baseUrl/getUltraSrtNcst').replace(
-      queryParameters: {
-        'serviceKey': _apiKey,
-        'pageNo': '1',
-        'numOfRows': '1000',
-        'dataType': 'JSON',
-        'base_date': baseDate,
-        'base_time': baseTime,
-        'nx': nx.toString(),
-        'ny': ny.toString(),
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      'KMA 초단기실황 요청 시작',
+      tag: 'KMA',
+      data: {
+        'endpoint': 'getUltraSrtNcst',
+        'apiKeyConfigured': _apiKey.isNotEmpty,
+        'nx': nx,
+        'ny': ny,
+        'baseDate': baseDate,
+        'baseTime': baseTime,
       },
     );
-    final response = await http.get(uri).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
-      throw Exception('KMA observation request failed.');
-    }
+    try {
+      if (_apiKey.isEmpty) {
+        LoggerUtils.error(
+          'KMA 초단기실황 요청 중단: API 키가 설정되지 않았습니다',
+          tag: 'KMA',
+        );
+        throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
+      }
 
-    final jsonData = json.decode(response.body) as Map<String, dynamic>;
-    final header = jsonData['response']['header'] as Map<String, dynamic>;
-    if (header['resultCode'] != '00') {
-      throw Exception('KMA observation request was rejected.');
-    }
+      final uri = Uri.parse('$_baseUrl/getUltraSrtNcst').replace(
+        queryParameters: {
+          'serviceKey': _apiKey,
+          'pageNo': '1',
+          'numOfRows': '1000',
+          'dataType': 'JSON',
+          'base_date': baseDate,
+          'base_time': baseTime,
+          'nx': nx.toString(),
+          'ny': ny.toString(),
+        },
+      );
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      LoggerUtils.info(
+        'KMA 초단기실황 HTTP 응답 수신',
+        tag: 'KMA',
+        data: {
+          'statusCode': response.statusCode,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'responseBytes': response.bodyBytes.length,
+        },
+      );
+      if (response.statusCode != 200) {
+        throw Exception('KMA observation request failed.');
+      }
 
-    final items = jsonData['response']['body']['items']['item'] as List;
-    return KoreaObservationData.fromDecoded(_parseCurrentObservation(items));
+      final jsonData = json.decode(response.body) as Map<String, dynamic>;
+      final header = jsonData['response']['header'] as Map<String, dynamic>;
+      final resultCode = header['resultCode']?.toString();
+      LoggerUtils.info(
+        'KMA 초단기실황 응답 헤더 확인',
+        tag: 'KMA',
+        data: {
+          'resultCode': resultCode,
+          'resultMessage': _safeLogText(header['resultMsg']),
+        },
+      );
+      if (resultCode != '00') {
+        throw Exception('KMA observation request was rejected.');
+      }
+
+      final items = jsonData['response']['body']['items']['item'] as List;
+      LoggerUtils.info(
+        'KMA 초단기실황 데이터 파싱 완료',
+        tag: 'KMA',
+        data: {'itemCount': items.length},
+      );
+      return KoreaObservationData.fromDecoded(_parseCurrentObservation(items));
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        'KMA 초단기실황 요청 실패',
+        tag: 'KMA',
+        data: {
+          'apiKeyConfigured': _apiKey.isNotEmpty,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'errorType': error.runtimeType.toString(),
+          'errorMessage': _safeLogText(error),
+        },
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   /// Nearest ASOS hourly observation for sea-level pressure and visibility.
@@ -124,21 +246,69 @@ class KoreaWeatherService {
     required double longitude,
     DateTime? now,
   }) async {
-    if (_apiKey.isEmpty) {
-      throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
-    }
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      'KMA ASOS 관측 요청 시작',
+      tag: 'KMA',
+      data: {
+        'endpoint': 'getWthrDataList',
+        'apiKeyConfigured': _apiKey.isNotEmpty,
+      },
+    );
+    try {
+      if (_apiKey.isEmpty) {
+        LoggerUtils.error(
+          'KMA ASOS 관측 요청 중단: API 키가 설정되지 않았습니다',
+          tag: 'KMA',
+        );
+        throw Exception('KOREA_WEATHER_API_KEY dart-define is not configured');
+      }
 
-    final station = nearestAsosStation(latitude, longitude);
-    final current = now ?? DateTime.now();
-    for (final window in _asosWindows(current)) {
-      final observation = await _fetchAsosObservation(
-        stationId: station.id,
-        start: window.$1,
-        end: window.$2,
+      final station = nearestAsosStation(latitude, longitude);
+      final current = now ?? DateTime.now();
+      for (final window in _asosWindows(current)) {
+        final observation = await _fetchAsosObservation(
+          stationId: station.id,
+          start: window.$1,
+          end: window.$2,
+        );
+        if (observation != null) {
+          LoggerUtils.info(
+            'KMA ASOS 관측 데이터 확인',
+            tag: 'KMA',
+            data: {
+              'stationId': station.id,
+              'pressureAvailable': observation.pressure != null,
+              'visibilityAvailable': observation.visibility != null,
+              'durationMs': stopwatch.elapsedMilliseconds,
+            },
+          );
+          return observation;
+        }
+      }
+      LoggerUtils.warning(
+        'KMA ASOS 관측 실패: 사용 가능한 데이터가 없습니다',
+        tag: 'KMA',
+        data: {
+          'stationId': station.id,
+          'durationMs': stopwatch.elapsedMilliseconds,
+        },
       );
-      if (observation != null) return observation;
+      throw Exception('KMA ASOS observation is unavailable');
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        'KMA ASOS 관측 요청 실패',
+        tag: 'KMA',
+        data: {
+          'apiKeyConfigured': _apiKey.isNotEmpty,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'errorType': error.runtimeType.toString(),
+          'errorMessage': _safeLogText(error),
+        },
+        stackTrace: stackTrace,
+      );
+      rethrow;
     }
-    throw Exception('KMA ASOS observation is unavailable');
   }
 
   static List<(DateTime, DateTime)> _asosWindows(DateTime now) {
@@ -156,36 +326,111 @@ class KoreaWeatherService {
     required DateTime start,
     required DateTime end,
   }) async {
-    final uri = Uri.parse(_asosUrl).replace(
-      queryParameters: {
-        'serviceKey': _apiKey,
-        'pageNo': '1',
-        'numOfRows': '24',
-        'dataType': 'JSON',
-        'dataCd': 'ASOS',
-        'dateCd': 'HR',
-        'startDt': _yyyyMmDd(start),
-        'startHh': start.hour.toString().padLeft(2, '0'),
-        'endDt': _yyyyMmDd(end),
-        'endHh': end.hour.toString().padLeft(2, '0'),
-        'stnIds': stationId,
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      'KMA ASOS 세부 요청 시작',
+      tag: 'KMA',
+      data: {
+        'stationId': stationId,
+        'start': _yyyyMmDd(start),
+        'startHour': start.hour,
+        'end': _yyyyMmDd(end),
+        'endHour': end.hour,
       },
     );
-    final response = await http.get(uri).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) return null;
+    try {
+      final uri = Uri.parse(_asosUrl).replace(
+        queryParameters: {
+          'serviceKey': _apiKey,
+          'pageNo': '1',
+          'numOfRows': '24',
+          'dataType': 'JSON',
+          'dataCd': 'ASOS',
+          'dateCd': 'HR',
+          'startDt': _yyyyMmDd(start),
+          'startHh': start.hour.toString().padLeft(2, '0'),
+          'endDt': _yyyyMmDd(end),
+          'endHh': end.hour.toString().padLeft(2, '0'),
+          'stnIds': stationId,
+        },
+      );
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      LoggerUtils.info(
+        'KMA ASOS HTTP 응답 수신',
+        tag: 'KMA',
+        data: {
+          'stationId': stationId,
+          'statusCode': response.statusCode,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'responseBytes': response.bodyBytes.length,
+        },
+      );
+      if (response.statusCode != 200) {
+        LoggerUtils.warning(
+          'KMA ASOS 세부 요청 실패: HTTP 상태 코드 오류',
+          tag: 'KMA',
+          data: {'stationId': stationId, 'statusCode': response.statusCode},
+        );
+        return null;
+      }
 
-    final jsonData = json.decode(response.body);
-    if (jsonData is! Map<String, dynamic>) return null;
-    final header = jsonData['response']?['header'] as Map<String, dynamic>?;
-    if (header?['resultCode']?.toString() != '00') return null;
+      final jsonData = json.decode(response.body);
+      if (jsonData is! Map<String, dynamic>) return null;
+      final header = jsonData['response']?['header'] as Map<String, dynamic>?;
+      final resultCode = header?['resultCode']?.toString();
+      LoggerUtils.info(
+        'KMA ASOS 응답 헤더 확인',
+        tag: 'KMA',
+        data: {
+          'stationId': stationId,
+          'resultCode': resultCode,
+          'resultMessage': _safeLogText(header?['resultMsg']),
+        },
+      );
+      if (resultCode != '00') return null;
 
-    final rawItems = jsonData['response']?['body']?['items']?['item'];
-    final items = _asItemList(rawItems);
-    for (final item in items.reversed) {
-      final observation = KoreaSurfaceObservation.fromItem(item);
-      if (observation.hasData) return observation;
+      final rawItems = jsonData['response']?['body']?['items']?['item'];
+      final items = _asItemList(rawItems);
+      LoggerUtils.info(
+        'KMA ASOS 데이터 파싱 시작',
+        tag: 'KMA',
+        data: {'stationId': stationId, 'itemCount': items.length},
+      );
+      for (final item in items.reversed) {
+        final observation = KoreaSurfaceObservation.fromItem(item);
+        if (observation.hasData) {
+          LoggerUtils.info(
+            'KMA ASOS 데이터 파싱 완료',
+            tag: 'KMA',
+            data: {
+              'stationId': stationId,
+              'pressureAvailable': observation.pressure != null,
+              'visibilityAvailable': observation.visibility != null,
+            },
+          );
+          return observation;
+        }
+      }
+      LoggerUtils.warning(
+        'KMA ASOS 데이터 파싱 결과 사용 가능한 값이 없습니다',
+        tag: 'KMA',
+        data: {'stationId': stationId},
+      );
+      return null;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        'KMA ASOS 세부 요청 중 예외 발생',
+        tag: 'KMA',
+        data: {
+          'stationId': stationId,
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'errorType': error.runtimeType.toString(),
+          'errorMessage': _safeLogText(error),
+        },
+        stackTrace: stackTrace,
+      );
+      rethrow;
     }
-    return null;
   }
 
   static List<Map<String, dynamic>> _asItemList(dynamic rawItems) {
@@ -198,6 +443,19 @@ class KoreaWeatherService {
 
   static String _yyyyMmDd(DateTime value) {
     return '${value.year}${value.month.toString().padLeft(2, '0')}${value.day.toString().padLeft(2, '0')}';
+  }
+
+  static String _safeLogText(Object? value) {
+    if (value == null) return '';
+
+    final sanitized = value.toString().replaceAll(
+      RegExp(
+        r'(serviceKey|key|token|authorization|password)=([^&\s]+)',
+        caseSensitive: false,
+      ),
+      r'$1=<redacted>',
+    );
+    return sanitized.length > 200 ? '${sanitized.substring(0, 200)}...' : sanitized;
   }
 
   static Map<String, dynamic> _parseCurrentObservation(List items) {
@@ -482,14 +740,16 @@ class KoreaWeatherService {
         values['PTY']?.toString(),
       );
       final skyCondition = _parseSkyCondition(values['SKY']?.toString());
+      final condition = _conditionFor(skyCondition, precipitationType);
 
       return HourlyWeather(
         time: entry.key,
         temperature: double.tryParse(values['TMP'].toString())!,
-        condition: _conditionFor(skyCondition, precipitationType),
+        condition: condition,
         precipitationProbability: int.tryParse(
           values['POP']?.toString() ?? '',
         ),
+        precipitationAmount: _precipitationAmount(values, condition),
       );
     }).toList();
   }
@@ -532,6 +792,7 @@ class KoreaWeatherService {
             description: _descriptionFor(condition),
             humidity: _firstInt(values, 'REH'),
             windSpeed: _firstNumber(values, 'WSD'),
+            precipitationAmount: _dailyPrecipitationAmount(values, condition),
             icon: condition,
           );
         })
@@ -556,6 +817,83 @@ class KoreaWeatherService {
       if (parsed != null) return parsed;
     }
     return null;
+  }
+
+  static String? _precipitationAmount(
+    Map<String, dynamic> values,
+    String condition,
+  ) {
+    if (condition != 'rainy' && condition != 'snowy') return null;
+
+    final primaryCategory = condition == 'snowy' ? 'SNO' : 'PCP';
+    final secondaryCategory = condition == 'snowy' ? 'PCP' : 'SNO';
+    return _normalizePrecipitationAmount(
+          values[primaryCategory],
+          primaryCategory,
+        ) ??
+        _normalizePrecipitationAmount(
+          values[secondaryCategory],
+          secondaryCategory,
+        );
+  }
+
+  static String? _dailyPrecipitationAmount(
+    List<Map<String, dynamic>> values,
+    String condition,
+  ) {
+    String? largest;
+    for (final value in values) {
+      final candidate = _precipitationAmount(value, condition);
+      if (candidate == null) continue;
+
+      if (largest == null ||
+          (_precipitationMagnitude(candidate) ?? 0) >
+              (_precipitationMagnitude(largest) ?? 0)) {
+        largest = candidate;
+      }
+    }
+    return largest;
+  }
+
+  static String? _normalizePrecipitationAmount(
+    Object? rawValue,
+    String category,
+  ) {
+    final value = rawValue?.toString().trim();
+    if (value == null ||
+        value.isEmpty ||
+        value == '-' ||
+        value.contains('없음') ||
+        RegExp(r'^0+(?:\.0+)?\s*(?:mm|cm)?$').hasMatch(value)) {
+      return null;
+    }
+
+    // 5  API  /  (mm / cm)  .
+    if (category == 'PCP') {
+      switch (value) {
+        case '1':
+          return '3mm ';
+        case '2':
+          return '3~15mm';
+        case '3':
+          return '15mm ';
+      }
+    } else if (category == 'SNO') {
+      switch (value) {
+        case '1':
+          return '1cm ';
+        case '2':
+          return '1cm ';
+      }
+    }
+
+    if (value.contains('mm') || value.contains('cm')) return value;
+    return '$value${category == 'SNO' ? 'cm' : 'mm'}';
+  }
+
+  static double? _precipitationMagnitude(String value) {
+    final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(value);
+    return double.tryParse(match?.group(0) ?? '');
   }
 
   static String _dailyCondition(List<Map<String, dynamic>> values) {
@@ -600,6 +938,8 @@ class KoreaWeatherService {
         return 'rainy';
       case 'snow':
       case 'rain_snow':
+      case 'drizzle_snow':
+      case 'heavy_snow':
         return 'snowy';
     }
 

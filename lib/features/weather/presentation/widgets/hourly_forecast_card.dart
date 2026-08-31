@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../background/scene_foreground.dart';
 import 'glass_card.dart';
+import 'weather_icon.dart';
 
 class HourlyForecastCard extends StatelessWidget {
   final List<HourlyWeather> forecast;
@@ -84,8 +85,6 @@ class _HourlyItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = _iconColor(item.condition);
-
     return SizedBox(
       width: 58,
       child: Column(
@@ -100,51 +99,39 @@ class _HourlyItem extends StatelessWidget {
               fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 10),
-          Icon(_iconFor(item.condition), size: 24, color: iconColor),
           const SizedBox(height: 8),
+          WeatherIcon(condition: item.condition, size: 24),
+          const SizedBox(height: 5),
           Text(
             '${item.temperature.round()}°',
             style: AppTextStyles.titleSmall.copyWith(color: fg.textPrimary),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 1),
           Text(
             item.precipitationProbability == null
                 ? '-'
                 : '${item.precipitationProbability}%',
             style: AppTextStyles.labelSmall.copyWith(color: fg.textTertiary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 1),
+          Visibility(
+            visible: item.precipitationAmount != null,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(
+              item.precipitationAmount ?? '-',
+              style: AppTextStyles.labelSmall.copyWith(
+                color: fg.textTertiary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
     );
-  }
-
-  IconData _iconFor(String condition) {
-    switch (condition) {
-      case 'rainy':
-        return CupertinoIcons.cloud_rain_fill;
-      case 'snowy':
-        return CupertinoIcons.cloud_snow_fill;
-      case 'cloudy':
-        return CupertinoIcons.cloud_fill;
-      case 'partly_cloudy':
-        return CupertinoIcons.cloud_sun_fill;
-      default:
-        return CupertinoIcons.sun_max_fill;
-    }
-  }
-
-  Color _iconColor(String condition) {
-    switch (condition) {
-      case 'rainy':
-        return AppColors.rainy;
-      case 'snowy':
-        return AppColors.snowy;
-      case 'cloudy':
-      case 'partly_cloudy':
-        return AppColors.cloudy;
-      default:
-        return AppColors.sunny;
-    }
   }
 }

@@ -8,6 +8,7 @@ class WeatherForecast extends Equatable {
   final String description;
   final int? humidity;
   final double? windSpeed;
+  final String? precipitationAmount;
   final String icon;
 
   const WeatherForecast({
@@ -18,6 +19,7 @@ class WeatherForecast extends Equatable {
     required this.description,
     required this.humidity,
     required this.windSpeed,
+    this.precipitationAmount,
     required this.icon,
   });
 
@@ -30,6 +32,7 @@ class WeatherForecast extends Equatable {
     description,
     humidity,
     windSpeed,
+    precipitationAmount,
     icon,
   ];
 
@@ -41,6 +44,7 @@ class WeatherForecast extends Equatable {
     String? description,
     int? humidity,
     double? windSpeed,
+    String? precipitationAmount,
     String? icon,
   }) {
     return WeatherForecast(
@@ -51,6 +55,7 @@ class WeatherForecast extends Equatable {
       description: description ?? this.description,
       humidity: humidity ?? this.humidity,
       windSpeed: windSpeed ?? this.windSpeed,
+      precipitationAmount: precipitationAmount ?? this.precipitationAmount,
       icon: icon ?? this.icon,
     );
   }

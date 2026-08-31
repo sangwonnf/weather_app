@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
@@ -26,31 +27,40 @@ class WeatherIcon extends StatelessWidget {
 
   IconData _getIconData(String condition) {
     switch (condition.toLowerCase()) {
+      // 맑음/쾌청한 날씨: 해 아이콘
       case 'sunny':
       case 'clear':
-        return Icons.wb_sunny_rounded;
+        return CupertinoIcons.sun_max_fill;
+      // 구름이 조금 낀 날씨: 해+구름 아이콘
       case 'partly_cloudy':
       case 'partly_cloudy_day':
-        return Icons.wb_cloudy_rounded;
+        return CupertinoIcons.cloud_sun_fill;
+      // 흐린 날씨: 구름 아이콘
       case 'cloudy':
       case 'overcast':
-        return Icons.cloud_rounded;
+        return CupertinoIcons.cloud_fill;
+      // 비가 오는 날씨: 비구름 아이콘
       case 'rainy':
       case 'rain':
       case 'showers':
-        return Icons.water_drop_rounded;
+        return CupertinoIcons.cloud_rain_fill;
+      // 천둥·번개를 동반한 날씨: 천둥 아이콘
       case 'thunderstorm':
       case 'storm':
         return Icons.thunderstorm_rounded;
+      // 눈이 오는 날씨: 눈구름 아이콘
       case 'snowy':
       case 'snow':
-        return Icons.ac_unit_rounded;
+        return CupertinoIcons.cloud_snow_fill;
+      // 안개 낀 날씨: 안개 아이콘
       case 'foggy':
       case 'fog':
       case 'mist':
         return Icons.foggy;
+      // 바람이 강한 날씨: 바람 아이콘
       case 'windy':
         return Icons.air_rounded;
+      // 알 수 없는 상태: 맑음 아이콘으로 대체
       default:
         return Icons.wb_sunny_rounded;
     }
@@ -69,7 +79,7 @@ class WeatherIcon extends StatelessWidget {
       case 'rainy':
       case 'rain':
       case 'showers':
-        return AppColors.rainy;
+        return AppColors.snowy;
       case 'thunderstorm':
       case 'storm':
         return AppColors.grey700;

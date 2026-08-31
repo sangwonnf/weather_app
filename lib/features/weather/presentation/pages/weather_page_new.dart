@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,9 +7,11 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/logger_utils.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../api/weather_route.dart';
 import '../../domain/entities/weather.dart';
+import '../../domain/entities/weather_forecast.dart';
 import '../background/scene_foreground.dart';
 import '../background/weather_background.dart';
 import '../background/weather_effect_overlay.dart';
@@ -18,6 +21,7 @@ import '../widgets/forecast_card.dart';
 import '../widgets/hourly_forecast_card.dart';
 import '../widgets/weather_details_card.dart';
 import '../widgets/weather_condition_label.dart';
+import '../widgets/weather_icon.dart';
 
 /// 날씨 메인 페이지 — 날씨/시간대별 일러스트 배경 위 토스 스타일 글래스 UI
 ///
@@ -42,6 +46,11 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
   @override
   void initState() {
     super.initState();
+    LoggerUtils.info(
+      '날씨 화면 initState: 현재 날씨 조회 예약',
+      tag: 'WEATHER_PAGE',
+      data: {'hasRouteArgs': widget.routeArgs != null},
+    );
     _scheduleWeatherLoad();
   }
 
@@ -53,18 +62,39 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     if (previous?.latitude != next?.latitude ||
         previous?.longitude != next?.longitude ||
         previous?.address != next?.address) {
+      LoggerUtils.info(
+        '날씨 화면 routeArgs 변경: 날씨 조회 예약',
+        tag: 'WEATHER_PAGE',
+        data: {
+          'hadPreviousRouteArgs': previous != null,
+          'hasNextRouteArgs': next != null,
+        },
+      );
       _scheduleWeatherLoad();
     }
   }
 
   void _scheduleWeatherLoad() {
+    LoggerUtils.info('날씨 조회 post-frame 콜백 예약', tag: 'WEATHER_PAGE');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _loadWeatherForRoute();
+      if (!mounted) {
+        LoggerUtils.warning(
+          '날씨 조회 post-frame 콜백 취소: 화면이 dispose되었습니다',
+          tag: 'WEATHER_PAGE',
+        );
+        return;
+      }
+      _loadWeatherForRoute();
     });
   }
 
   void _loadWeatherForRoute() {
     final args = widget.routeArgs;
+    LoggerUtils.info(
+      '날씨 조회 트리거 실행',
+      tag: 'WEATHER_PAGE',
+      data: {'source': args == null ? 'current_location' : 'route_coordinates'},
+    );
     if (args != null) {
       ref
           .read(currentWeatherProvider.notifier)
@@ -85,6 +115,8 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
       if (latestWeather != null) _lastWeather = latestWeather;
     });
     final weatherState = ref.watch(currentWeatherProvider);
+    final forecastState = ref.watch(weatherForecastNotifierProvider);
+    final forecast = forecastState.valueOrNull ?? const <WeatherForecast>[];
     final weather = weatherState.valueOrNull ?? _lastWeather;
 
     if (weather == null) {
@@ -117,7 +149,10 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           Positioned.fill(
             child: WeatherEffectOverlay(scene: scene, band: band),
           ),
-          SafeArea(bottom: false, child: _buildContent(weather, fg)),
+          SafeArea(
+            bottom: false,
+            child: _buildContent(weather, fg, forecast),
+          ),
         ],
       ),
     );
@@ -188,10 +223,11 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     }
   }
 
-  Widget _buildContent(Weather weather, SceneForeground fg) {
-    final forecastState = ref.watch(weatherForecastNotifierProvider);
-    final forecast = forecastState.valueOrNull ?? [];
-
+  Widget _buildContent(
+    Weather weather,
+    SceneForeground fg,
+    List<WeatherForecast> forecast,
+  ) {
     return RefreshIndicator(
       color: AppColors.primary,
       backgroundColor: AppColors.surface,
@@ -274,6 +310,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
             onTap: () => context.push(AppRoutePath.favorites),
           ),
           const SizedBox(width: AppSizes.spaceS),
+          if (kDebugMode) ...[
+            _circleIconButton(
+              icon: Icons.visibility_outlined,
+              tooltip: AppStrings.weatherIconPreview,
+              fg: fg,
+              onTap: _showWeatherIconPreview,
+            ),
+            const SizedBox(width: AppSizes.spaceS),
+          ],
           _circleIconButton(
             icon: Icons.search_rounded,
             tooltip: AppStrings.openLocationSearch,
@@ -308,6 +353,14 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           ),
         ),
       ),
+    );
+  }
+
+  // 임시 디버그 기능: 상단 눈 아이콘을 누르면 전체 날씨 아이콘을 확인합니다.
+  void _showWeatherIconPreview() {
+    showDialog<void>(
+      context: context,
+      builder: (_) => const _WeatherIconPreviewDialog(),
     );
   }
 
@@ -403,6 +456,49 @@ class _LoadingView extends StatelessWidget {
         color: AppColors.primary,
         strokeWidth: 2.5,
       ),
+    );
+  }
+}
+
+class _WeatherIconPreviewDialog extends StatelessWidget {
+  const _WeatherIconPreviewDialog();
+
+  static const _conditions = [
+    'sunny',
+    'partly_cloudy',
+    'cloudy',
+    'rainy',
+    'thunderstorm',
+    'snowy',
+    'foggy',
+    'windy',
+    'unknown',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(AppStrings.weatherIconPreview),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final condition in _conditions)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: WeatherIcon(condition: condition, size: 30),
+                title: Text(localizedWeatherCondition(condition)),
+                subtitle: Text(condition),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(AppStrings.ok),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import '../../domain/derived_weather_metrics.dart';
 import '../../domain/entities/weather.dart';
 import '../../domain/solar_times.dart';
+import '../../../../core/utils/logger_utils.dart';
 import '../models/korea_weather_data.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
@@ -12,14 +13,33 @@ class RealWeatherService {
   const RealWeatherService({required this.locationService});
 
   Future<Weather?> getCurrentLocationWeather() async {
+    LoggerUtils.info('현재 위치 날씨 파이프라인 시작', tag: 'WEATHER');
     final location = await locationService.getCurrentLocationInfo();
-    if (location == null) return null;
+    if (location == null) {
+      LoggerUtils.warning(
+        '현재 위치 날씨 중단: 위치 정보를 얻지 못했습니다',
+        tag: 'WEATHER',
+      );
+      return null;
+    }
 
-    return getWeatherForCoordinates(
+    LoggerUtils.info(
+      '위치 정보 확인 완료: KMA 날씨 요청 시작',
+      tag: 'WEATHER',
+      data: {'addressResolved': location.address.isNotEmpty},
+    );
+
+    final weather = await getWeatherForCoordinates(
       latitude: location.latitude,
       longitude: location.longitude,
       address: location.address,
     );
+    LoggerUtils.info(
+      weather == null ? '현재 위치 날씨 실패' : '현재 위치 날씨 성공',
+      tag: 'WEATHER',
+      data: {'weatherAvailable': weather != null},
+    );
+    return weather;
   }
 
   Future<Weather?> getWeatherForCoordinates({
@@ -27,6 +47,12 @@ class RealWeatherService {
     required double longitude,
     String? address,
   }) async {
+    final stopwatch = Stopwatch()..start();
+    LoggerUtils.info(
+      '좌표 날씨 파이프라인 시작',
+      tag: 'WEATHER',
+      data: {'addressProvided': address?.isNotEmpty == true},
+    );
     try {
       final resolvedAddress =
           address ??
@@ -35,6 +61,11 @@ class RealWeatherService {
             longitude: longitude,
           ) ??
           '';
+      LoggerUtils.info(
+        '날씨 주소 확인 완료',
+        tag: 'WEATHER',
+        data: {'addressResolved': resolvedAddress.isNotEmpty},
+      );
 
       final grid = KoreaWeatherService.convertToGrid(latitude, longitude);
       final baseTime = KoreaWeatherService.getCurrentBaseTime();
@@ -43,6 +74,15 @@ class RealWeatherService {
         ny: grid['ny']!,
         baseDate: baseTime['baseDate']!,
         baseTime: baseTime['baseTime']!,
+      );
+      LoggerUtils.info(
+        'KMA 단기예보 처리 완료',
+        tag: 'WEATHER',
+        data: {
+          'temperatureAvailable': weatherData.temperature != null,
+          'hourlyCount': weatherData.hourlyForecast.length,
+          'dailyCount': weatherData.dailyForecast.length,
+        },
       );
 
       try {
@@ -54,8 +94,22 @@ class RealWeatherService {
           baseTime: observationBaseTime['baseTime']!,
         );
         weatherData = weatherData.mergeObservation(observation);
-      } catch (_) {
+        LoggerUtils.info(
+          'KMA 초단기실황 병합 완료',
+          tag: 'WEATHER',
+          data: {
+            'temperatureAvailable': observation.temperature != null,
+            'humidityAvailable': observation.humidity != null,
+          },
+        );
+      } catch (error, stackTrace) {
         // Forecast data remains usable when the optional observation call fails.
+        LoggerUtils.warning(
+          'KMA 초단기실황 실패: 단기예보 데이터로 계속합니다',
+          tag: 'WEATHER',
+          data: {'errorType': error.runtimeType.toString()},
+          stackTrace: stackTrace,
+        );
       }
 
       try {
@@ -64,17 +118,49 @@ class RealWeatherService {
           longitude: longitude,
         );
         weatherData = weatherData.mergeSurface(surface);
-      } catch (_) {
+        LoggerUtils.info(
+          'KMA ASOS 관측 병합 완료',
+          tag: 'WEATHER',
+          data: {
+            'pressureAvailable': surface.pressure != null,
+            'visibilityAvailable': surface.visibility != null,
+          },
+        );
+      } catch (error, stackTrace) {
         // Pressure/visibility stay derived or empty when ASOS is unavailable.
+        LoggerUtils.warning(
+          'KMA ASOS 관측 실패: 보조 데이터 없이 계속합니다',
+          tag: 'WEATHER',
+          data: {'errorType': error.runtimeType.toString()},
+          stackTrace: stackTrace,
+        );
       }
 
-      return _createWeatherEntity(
+      final weather = _createWeatherEntity(
         latitude: latitude,
         longitude: longitude,
         address: resolvedAddress,
         weatherData: weatherData,
       );
-    } catch (_) {
+      LoggerUtils.info(
+        '좌표 날씨 파이프라인 성공',
+        tag: 'WEATHER',
+        data: {
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'temperatureAvailable': true,
+        },
+      );
+      return weather;
+    } catch (error, stackTrace) {
+      LoggerUtils.error(
+        '좌표 날씨 파이프라인 실패',
+        tag: 'WEATHER',
+        data: {
+          'durationMs': stopwatch.elapsedMilliseconds,
+          'errorType': error.runtimeType.toString(),
+        },
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }

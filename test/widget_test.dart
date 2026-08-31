@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // This is a basic Flutter widget test.
 //
 // To perform an interaction with a widget in your test, use the WidgetTester
@@ -6,17 +8,25 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:weather_app/app/bootstrap/app_provider_overrides.dart';
+import 'package:weather_app/core/constants/app_colors.dart';
+import 'package:weather_app/core/constants/app_strings.dart';
 import 'package:weather_app/features/weather/api/weather_route.dart';
 import 'package:weather_app/features/weather/application/providers/weather_providers.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_forecast.dart';
 import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
 import 'package:weather_app/features/weather/presentation/pages/weather_page_new.dart';
+import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
+import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
+import 'package:weather_app/features/weather/presentation/widgets/forecast_card.dart';
+import 'package:weather_app/features/weather/presentation/widgets/hourly_forecast_card.dart';
+import 'package:weather_app/features/weather/domain/entities/hourly_weather.dart';
 import 'package:weather_app/main.dart';
 import 'package:weather_app/shared/errors/failures.dart';
 
@@ -97,6 +107,127 @@ void main() {
     final feelsLike = tester.getTopLeft(find.text('체감온도 25°'));
     expect(feelsLike.dy, greaterThan(highLow.dy));
   });
+
+  testWidgets('shows daily forecast after the separate request completes', (
+    tester,
+  ) async {
+    final repository = _DelayedForecastWeatherRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [weatherRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(
+          home: WeatherPageNew(
+            routeArgs: WeatherRouteArgs(
+              latitude: 37.5665,
+              longitude: 126.9780,
+              address: '서울특별시',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    repository.completeForecast();
+    await tester.pump();
+
+    expect(find.text('주간 예보'), findsOneWidget);
+  });
+
+  testWidgets('uses the cloud rain icon for rainy daily forecasts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ForecastCard(
+          forecast: [
+            WeatherForecast(
+              date: DateTime(2026, 8, 31),
+              maxTemperature: 30,
+              minTemperature: 22,
+              condition: 'rainy',
+              description: '비',
+              humidity: 80,
+              windSpeed: 1.2,
+              precipitationAmount: '5.0~9.9mm',
+              icon: 'rainy',
+            ),
+          ],
+          fg: SceneForeground.of(TimeOfDayBand.day),
+        ),
+      ),
+    );
+
+    final icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.icon, CupertinoIcons.cloud_rain_fill);
+    expect(icon.color, AppColors.snowy);
+    expect(find.text('5.0~9.9mm'), findsOneWidget);
+  });
+
+  testWidgets('shows precipitation amount in hourly forecasts', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HourlyForecastCard(
+          forecast: [
+            HourlyWeather(
+              time: DateTime(2026, 8, 31, 12),
+              temperature: 27,
+              condition: 'rainy',
+              precipitationProbability: 80,
+              precipitationAmount: '5.0mm',
+            ),
+            HourlyWeather(
+              time: DateTime(2026, 8, 31, 13),
+              temperature: 26,
+              condition: 'cloudy',
+              precipitationProbability: 40,
+            ),
+          ],
+          fg: SceneForeground.of(TimeOfDayBand.day),
+        ),
+      ),
+    );
+
+    final probability = tester.getTopLeft(find.text('80%'));
+    final temperature = tester.getTopLeft(find.text('27°'));
+    final amount = tester.getTopLeft(find.text('5.0mm'));
+    final probabilityWithoutAmount = tester.getTopLeft(find.text('40%'));
+
+    expect(probability.dy, greaterThan(temperature.dy));
+    expect(amount.dy, greaterThan(probability.dy));
+    expect(probabilityWithoutAmount.dy, closeTo(probability.dy, 0.1));
+  });
+
+  testWidgets('opens the temporary weather icon preview', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          weatherRepositoryProvider.overrideWithValue(
+            _RecordingWeatherRepository(),
+          ),
+        ],
+        child: const MaterialApp(
+          home: WeatherPageNew(
+            routeArgs: WeatherRouteArgs(
+              latitude: 37.5665,
+              longitude: 126.9780,
+              address: '서울특별시',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump();
+
+    expect(find.text(AppStrings.weatherIconPreview), findsOneWidget);
+    expect(find.text(AppStrings.rainy), findsOneWidget);
+    expect(find.text(AppStrings.snowy), findsOneWidget);
+  });
 }
 
 class _RecordingWeatherRepository implements WeatherRepository {
@@ -157,4 +288,31 @@ class _RecordingWeatherRepository implements WeatherRepository {
     double lat,
     double lon,
   ) async => const Right([]);
+}
+
+class _DelayedForecastWeatherRepository extends _RecordingWeatherRepository {
+  final _forecastCompleter = Completer<Either<Failure, List<WeatherForecast>>>();
+
+  @override
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
+    double lat,
+    double lon,
+  ) => _forecastCompleter.future;
+
+  void completeForecast() {
+    _forecastCompleter.complete(
+      Right([
+        WeatherForecast(
+          date: DateTime(2026, 8, 31),
+          maxTemperature: 30,
+          minTemperature: 22,
+          condition: 'sunny',
+          description: '맑음',
+          humidity: 50,
+          windSpeed: 1.2,
+          icon: 'sunny',
+        ),
+      ]),
+    );
+  }
 }
