@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -95,7 +94,7 @@ class _HourlyItem extends StatelessWidget {
                 ? AppStrings.currentTime
                 : '${item.time.hour.toString().padLeft(2, '0')}${AppStrings.hourSuffix}',
             style: AppTextStyles.labelSmall.copyWith(
-              color: isCurrent ? AppColors.primary : fg.textSecondary,
+              color: fg.textSecondary,
               fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
             ),
           ),

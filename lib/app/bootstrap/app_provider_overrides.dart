@@ -9,6 +9,7 @@ import '../../features/favorites/data/datasources/favorites_local_data_source.da
 import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
 import '../../features/weather/application/providers/weather_providers.dart';
 import '../../features/weather/data/repositories/weather_repository_impl.dart';
+import '../../features/weather/data/services/korea_radar_service.dart';
 import '../../features/weather/data/services/location_service.dart';
 import '../../features/weather/data/services/real_weather_service.dart';
 import '../../shared/location/location.dart';
@@ -28,6 +29,7 @@ final appProviderOverrides = <Override>[
       weatherService: RealWeatherService(locationService: locationService),
     );
   }),
+  weatherRadarPortProvider.overrideWith((ref) => KoreaRadarService()),
   favoritesRepositoryProvider.overrideWith((ref) async {
     ref.onDispose(() {
       unawaited(FavoritesDatabase.close());

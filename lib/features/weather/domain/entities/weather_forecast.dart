@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'hourly_weather.dart';
+
 class WeatherForecast extends Equatable {
   final DateTime date;
   final double maxTemperature;
@@ -10,6 +12,7 @@ class WeatherForecast extends Equatable {
   final double? windSpeed;
   final String? precipitationAmount;
   final String icon;
+  final List<HourlyWeather> hourlyForecast;
 
   const WeatherForecast({
     required this.date,
@@ -21,6 +24,7 @@ class WeatherForecast extends Equatable {
     required this.windSpeed,
     this.precipitationAmount,
     required this.icon,
+    this.hourlyForecast = const [],
   });
 
   @override
@@ -34,6 +38,7 @@ class WeatherForecast extends Equatable {
     windSpeed,
     precipitationAmount,
     icon,
+    hourlyForecast,
   ];
 
   WeatherForecast copyWith({
@@ -46,6 +51,7 @@ class WeatherForecast extends Equatable {
     double? windSpeed,
     String? precipitationAmount,
     String? icon,
+    List<HourlyWeather>? hourlyForecast,
   }) {
     return WeatherForecast(
       date: date ?? this.date,
@@ -57,6 +63,7 @@ class WeatherForecast extends Equatable {
       windSpeed: windSpeed ?? this.windSpeed,
       precipitationAmount: precipitationAmount ?? this.precipitationAmount,
       icon: icon ?? this.icon,
+      hourlyForecast: hourlyForecast ?? this.hourlyForecast,
     );
   }
 }

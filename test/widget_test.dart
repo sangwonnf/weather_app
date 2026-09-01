@@ -200,6 +200,75 @@ void main() {
     expect(probabilityWithoutAmount.dy, closeTo(probability.dy, 0.1));
   });
 
+  testWidgets('uses the neighboring text color for the current hourly label', (
+    tester,
+  ) async {
+    final fg = SceneForeground.of(TimeOfDayBand.day);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HourlyForecastCard(
+          forecast: [
+            HourlyWeather(
+              time: DateTime.now(),
+              temperature: 27,
+              condition: 'sunny',
+              precipitationProbability: 0,
+            ),
+            HourlyWeather(
+              time: DateTime.now().add(const Duration(hours: 1)),
+              temperature: 28,
+              condition: 'sunny',
+              precipitationProbability: 0,
+            ),
+          ],
+          fg: fg,
+        ),
+      ),
+    );
+
+    final currentLabel = tester.widget<Text>(find.text(AppStrings.currentTime));
+    expect(currentLabel.style?.color, fg.textSecondary);
+  });
+
+  testWidgets('expands a daily forecast into its hourly forecast', (tester) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ForecastCard(
+          forecast: [
+            WeatherForecast(
+              date: today,
+              maxTemperature: 30,
+              minTemperature: 22,
+              condition: 'sunny',
+              description: '맑음',
+              humidity: 50,
+              windSpeed: 1.2,
+              icon: 'sunny',
+              hourlyForecast: [
+                HourlyWeather(
+                  time: today.add(const Duration(hours: 13)),
+                  temperature: 28,
+                  condition: 'sunny',
+                  precipitationProbability: 10,
+                ),
+              ],
+            ),
+          ],
+          fg: SceneForeground.of(TimeOfDayBand.day),
+        ),
+      ),
+    );
+
+    expect(find.text('13시'), findsNothing);
+    await tester.tap(find.text(AppStrings.today));
+    await tester.pump();
+
+    expect(find.text('13시'), findsOneWidget);
+    expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+  });
+
   testWidgets('opens the temporary weather icon preview', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

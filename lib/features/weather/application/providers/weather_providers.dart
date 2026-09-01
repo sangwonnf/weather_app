@@ -5,12 +5,25 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../../domain/repositories/weather_repository.dart';
+import '../ports/weather_radar_port.dart';
+import '../../domain/entities/weather_radar_frame.dart';
 
 part 'weather_providers.g.dart';
 
 /// Composition token. The app bootstrap supplies the concrete repository.
 final weatherRepositoryProvider = Provider<WeatherRepository>((ref) {
   throw StateError('WeatherRepository has not been configured.');
+});
+
+final weatherRadarPortProvider = Provider<WeatherRadarPort>((ref) {
+  throw StateError('WeatherRadarPort has not been configured.');
+});
+
+final weatherRadarFramesProvider = FutureProvider.autoDispose<List<WeatherRadarFrame>>((
+  ref,
+) async {
+  final result = await ref.read(weatherRadarPortProvider).getForecastFrames();
+  return result.fold((failure) => throw failure, (frames) => frames);
 });
 
 @Riverpod()

@@ -710,62 +710,29 @@ class KoreaWeatherService {
     Map<String, Map<String, dynamic>> timeData,
     DateTime now,
   ) {
-    final slots =
-        timeData.entries
-            .map((entry) {
-              final parts = entry.key.split('_');
-              final date = parts[0];
-              final time = parts[1];
-              return MapEntry(
-                DateTime(
-                  int.parse(date.substring(0, 4)),
-                  int.parse(date.substring(4, 6)),
-                  int.parse(date.substring(6, 8)),
-                  int.parse(time.substring(0, 2)),
-                ),
-                entry.value,
-              );
-            })
-            .where(
-              (entry) =>
-                  !entry.key.isBefore(now.subtract(const Duration(hours: 1))) &&
-                  entry.value['TMP'] != null,
-            )
-            .toList()
-          ..sort((a, b) => a.key.compareTo(b.key));
-
-    return slots.take(24).map((entry) {
-      final values = entry.value;
-      final precipitationType = _parseRainType(
-        values['PTY']?.toString(),
-      );
-      final skyCondition = _parseSkyCondition(values['SKY']?.toString());
-      final condition = _conditionFor(skyCondition, precipitationType);
-
-      return HourlyWeather(
-        time: entry.key,
-        temperature: double.tryParse(values['TMP'].toString())!,
-        condition: condition,
-        precipitationProbability: int.tryParse(
-          values['POP']?.toString() ?? '',
-        ),
-        precipitationAmount: _precipitationAmount(values, condition),
-      );
-    }).toList();
+    return _forecastSlots(timeData)
+        .where(
+          (entry) => !entry.key.isBefore(now.subtract(const Duration(hours: 1))),
+        )
+        .take(24)
+        .map((entry) => _hourlyWeatherFor(entry.key, entry.value))
+        .whereType<HourlyWeather>()
+        .toList();
   }
 
   static List<WeatherForecast> _buildDailyForecast(
     Map<String, Map<String, dynamic>> timeData,
   ) {
-    final byDate = <String, List<Map<String, dynamic>>>{};
-    for (final entry in timeData.entries) {
-      final date = entry.key.split('_').first;
-      byDate.putIfAbsent(date, () => []).add(entry.value);
+    final byDate = <DateTime, List<MapEntry<DateTime, Map<String, dynamic>>>>{};
+    for (final entry in _forecastSlots(timeData)) {
+      final date = DateTime(entry.key.year, entry.key.month, entry.key.day);
+      byDate.putIfAbsent(date, () => []).add(entry);
     }
 
     return byDate.entries
         .map((entry) {
-          final values = entry.value;
+          final slots = [...entry.value]..sort((a, b) => a.key.compareTo(b.key));
+          final values = slots.map((slot) => slot.value).toList();
           final temperatures = values
               .map((value) => double.tryParse(value['TMP']?.toString() ?? ''))
               .whereType<double>()
@@ -779,13 +746,8 @@ class KoreaWeatherService {
           if (maxTemperature == null || minTemperature == null) return null;
 
           final condition = _dailyCondition(values);
-          final date = DateTime(
-            int.parse(entry.key.substring(0, 4)),
-            int.parse(entry.key.substring(4, 6)),
-            int.parse(entry.key.substring(6, 8)),
-          );
           return WeatherForecast(
-            date: date,
+            date: entry.key,
             maxTemperature: maxTemperature,
             minTemperature: minTemperature,
             condition: condition,
@@ -794,10 +756,57 @@ class KoreaWeatherService {
             windSpeed: _firstNumber(values, 'WSD'),
             precipitationAmount: _dailyPrecipitationAmount(values, condition),
             icon: condition,
+            hourlyForecast: slots
+                .map((slot) => _hourlyWeatherFor(slot.key, slot.value))
+                .whereType<HourlyWeather>()
+                .toList(),
           );
         })
         .whereType<WeatherForecast>()
         .toList();
+  }
+
+  static List<MapEntry<DateTime, Map<String, dynamic>>> _forecastSlots(
+    Map<String, Map<String, dynamic>> timeData,
+  ) {
+    return timeData.entries
+        .map((entry) => MapEntry(_parseForecastDateTime(entry.key), entry.value))
+        .where((entry) => entry.value['TMP'] != null)
+        .toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+  }
+
+  static DateTime _parseForecastDateTime(String timeKey) {
+    final parts = timeKey.split('_');
+    final date = parts[0];
+    final time = parts[1];
+    return DateTime(
+      int.parse(date.substring(0, 4)),
+      int.parse(date.substring(4, 6)),
+      int.parse(date.substring(6, 8)),
+      int.parse(time.substring(0, 2)),
+    );
+  }
+
+  static HourlyWeather? _hourlyWeatherFor(
+    DateTime time,
+    Map<String, dynamic> values,
+  ) {
+    final temperature = double.tryParse(values['TMP']?.toString() ?? '');
+    if (temperature == null) return null;
+
+    final precipitationType = _parseRainType(values['PTY']?.toString());
+    final skyCondition = _parseSkyCondition(values['SKY']?.toString());
+    final condition = _conditionFor(skyCondition, precipitationType);
+    return HourlyWeather(
+      time: time,
+      temperature: temperature,
+      condition: condition,
+      precipitationProbability: int.tryParse(
+        values['POP']?.toString() ?? '',
+      ),
+      precipitationAmount: _precipitationAmount(values, condition),
+    );
   }
 
   static double? _firstNumber(

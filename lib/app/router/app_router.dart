@@ -7,6 +7,7 @@ import '../../core/constants/app_strings.dart';
 import '../../features/favorites/presentation/pages/favorites_list_page.dart';
 import '../../features/favorites/presentation/pages/favorites_page_riverpod.dart';
 import '../../features/weather/api/weather_route.dart';
+import '../../features/weather/presentation/pages/weather_radar_page.dart';
 import '../../features/weather/presentation/pages/weather_page_new.dart';
 import '../../shared/navigation/app_routes.dart';
 
@@ -14,6 +15,7 @@ abstract final class AppRoutes {
   static const home = AppRoutePath.home;
   static const locationSearch = AppRoutePath.locationSearch;
   static const favorites = AppRoutePath.favorites;
+  static const radar = AppRoutePath.radar;
 }
 
 abstract final class AppRouter {
@@ -39,6 +41,11 @@ abstract final class AppRouter {
         path: AppRoutes.favorites,
         name: 'favorites',
         builder: (context, state) => const FavoritesListPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.radar,
+        name: 'radar',
+        builder: (context, state) => const WeatherRadarPage(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

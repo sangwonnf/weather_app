@@ -20,6 +20,7 @@ import '../../application/providers/weather_providers.dart';
 import '../widgets/forecast_card.dart';
 import '../widgets/hourly_forecast_card.dart';
 import '../widgets/weather_details_card.dart';
+import '../widgets/weather_radar_card.dart';
 import '../widgets/weather_condition_label.dart';
 import '../widgets/weather_icon.dart';
 
@@ -218,6 +219,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
     setState(() => _isRefreshing = true);
     try {
       await ref.read(currentWeatherProvider.notifier).refreshWeather();
+      ref.invalidate(weatherRadarFramesProvider);
     } finally {
       if (mounted) setState(() => _isRefreshing = false);
     }
@@ -260,6 +262,14 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew> {
           const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
           SliverToBoxAdapter(
             child: WeatherDetailsCard(weather: weather, fg: fg),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+          SliverToBoxAdapter(
+            child: WeatherRadarCard(
+              fg: fg,
+              isThumbnail: true,
+              onOpenDetails: () => context.push(AppRoutePath.radar),
+            ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceXXL)),
         ],
