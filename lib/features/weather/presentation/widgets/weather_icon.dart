@@ -60,9 +60,10 @@ class WeatherIcon extends StatelessWidget {
       // 바람이 강한 날씨: 바람 아이콘
       case 'windy':
         return Icons.air_rounded;
-      // 알 수 없는 상태: 맑음 아이콘으로 대체
+      // 알 수 없는 상태: 날씨 의미 없는 짝대기
+      case 'unknown':
       default:
-        return Icons.wb_sunny_rounded;
+        return CupertinoIcons.minus;
     }
   }
 
@@ -92,8 +93,9 @@ class WeatherIcon extends StatelessWidget {
         return AppColors.grey500;
       case 'windy':
         return AppColors.grey600;
+      case 'unknown':
       default:
-        return AppColors.sunny;
+        return AppColors.grey500;
     }
   }
 }
