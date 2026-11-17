@@ -31,13 +31,28 @@ class WeatherRadarCard extends ConsumerStatefulWidget {
   ConsumerState<WeatherRadarCard> createState() => _WeatherRadarCardState();
 }
 
-class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard> {
+class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
+    with WidgetsBindingObserver {
   Timer? _playTimer;
   var _selectedIndex = -1;
   var _isPlaying = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && _isPlaying) {
+      setState(_stopPlayback);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _stopPlayback();
     super.dispose();
   }
@@ -113,7 +128,9 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard> {
   }
 
   Widget _buildError(Object error) {
-    final message = error is Failure && error.code == FailureCode.validation
+    final isApiKeyMissing =
+        error is Failure && error.code == FailureCode.validation;
+    final message = isApiKeyMissing
         ? AppStrings.radarApiKeyRequired
         : AppStrings.radarLoadFailed;
     if (widget.isFullScreen) {
@@ -122,10 +139,23 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard> {
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.screenPaddingH,
           ),
-          child: Text(
-            message,
-            style: AppTextStyles.bodyMedium,
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                message,
+                style: AppTextStyles.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              if (!isApiKeyMissing) ...[
+                const SizedBox(height: AppSizes.spaceM),
+                TextButton.icon(
+                  onPressed: () => ref.invalidate(weatherRadarFramesProvider),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text(AppStrings.retry),
+                ),
+              ],
+            ],
           ),
         ),
       );
@@ -139,12 +169,39 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard> {
         SizedBox(
           height: 120,
           child: Center(
-            child: Text(
-              message,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: widget.fg.textSecondary,
-              ),
-              textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  message,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: widget.fg.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                if (!isApiKeyMissing) ...[
+                  const SizedBox(height: AppSizes.spaceXS),
+                  TextButton.icon(
+                    onPressed: () => ref.invalidate(weatherRadarFramesProvider),
+                    style: TextButton.styleFrom(
+                      foregroundColor: widget.fg.textPrimary,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      size: 16,
+                      color: widget.fg.textPrimary,
+                    ),
+                    label: Text(
+                      AppStrings.retry,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: widget.fg.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

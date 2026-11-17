@@ -9,6 +9,9 @@ import '../../features/favorites/data/datasources/favorites_local_data_source.da
 import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
 import '../../features/weather/application/providers/weather_providers.dart';
 import '../../features/weather/data/repositories/weather_repository_impl.dart';
+import '../../features/weather/data/services/air_korea_service.dart';
+import '../../features/weather/data/services/kma_uv_index_service.dart';
+import '../../features/weather/data/services/kma_warning_service.dart';
 import '../../features/weather/data/services/korea_radar_service.dart';
 import '../../features/weather/data/services/location_service.dart';
 import '../../features/weather/data/services/real_weather_service.dart';
@@ -21,12 +24,41 @@ final locationServiceProvider = Provider<LocationService>((ref) {
   return service;
 });
 
+final airQualityServiceProvider = Provider<AirKoreaService>((ref) {
+  final service = AirKoreaService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final kmaWarningServiceProvider = Provider<KmaWarningService>((ref) {
+  final service = KmaWarningService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final kmaUvIndexServiceProvider = Provider<KmaUvIndexService>((ref) {
+  final service = KmaUvIndexService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
 final appProviderOverrides = <Override>[
+  airQualityPortProvider.overrideWith((ref) {
+    return ref.watch(airQualityServiceProvider);
+  }),
   weatherRepositoryProvider.overrideWith((ref) {
     final locationService = ref.watch(locationServiceProvider);
+    final airQualityPort = ref.watch(airQualityPortProvider);
+    final warningService = ref.watch(kmaWarningServiceProvider);
+    final uvIndexService = ref.watch(kmaUvIndexServiceProvider);
     return WeatherRepositoryImpl(
       locationService: locationService,
-      weatherService: RealWeatherService(locationService: locationService),
+      weatherService: RealWeatherService(
+        locationService: locationService,
+        airQualityPort: airQualityPort,
+        warningService: warningService,
+        uvIndexService: uvIndexService,
+      ),
     );
   }),
   weatherRadarPortProvider.overrideWith((ref) => KoreaRadarService()),

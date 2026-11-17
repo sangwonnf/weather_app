@@ -83,6 +83,25 @@ void main() {
     repository.firstRequest.complete(Right(repository.firstWeather));
     await request;
   });
+
+  test('refreshWeather preserves current weather location address', () async {
+    final repository = _AddressRecordingWeatherRepository();
+    final container = ProviderContainer(
+      overrides: [weatherRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(currentWeatherProvider.notifier);
+    await notifier.loadWeatherByCoordinates(
+      37.5,
+      127.0,
+      address: '서울특별시 중구 명동',
+    );
+    repository.address = null;
+
+    await notifier.refreshWeather();
+    expect(repository.address, '서울특별시');
+  });
 }
 
 Weather _weather({double latitude = 37.5, double longitude = 127.0}) {

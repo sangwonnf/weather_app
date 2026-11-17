@@ -7,7 +7,7 @@ import 'package:weather_app/features/weather/data/services/korea_radar_service.d
 import 'package:weather_app/shared/errors/failures.dart';
 
 void main() {
-  test('loads current through 30-minute radar forecast frames', () async {
+  test('applies -5m delay offset and loads 7 forecast frames (ef=0..60)', () async {
     final requests = <Uri>[];
     final service = KoreaRadarService(
       apiKey: 'test-key',
@@ -17,22 +17,82 @@ void main() {
       },
     );
 
+    // 12:02 minus 5m = 11:57 -> floored to 10m = 11:50 (avoids newly published 12:00 404)
     final result = await service.getForecastFrames(
-      now: DateTime(2026, 9, 1, 12, 7),
+      now: DateTime(2026, 9, 1, 12, 2),
     );
     final frames = result.fold((_) => const [], (value) => value);
 
-    expect(frames, hasLength(4));
-    expect(frames.first.time, DateTime(2026, 9, 1, 12));
-    expect(frames.last.time, DateTime(2026, 9, 1, 12, 30));
+    expect(frames, hasLength(7));
+    expect(frames.first.time, DateTime(2026, 9, 1, 11, 50));
+    expect(frames.last.time, DateTime(2026, 9, 1, 12, 50));
+    expect(requests.map((uri) => uri.queryParameters['tm']).toSet(), {'202609011150'});
     expect(requests.map((uri) => uri.queryParameters['ef']), [
       '0',
       '10',
       '20',
       '30',
+      '40',
+      '50',
+      '60',
     ]);
+    expect(requests.first.queryParameters['map'], 'HR');
     expect(requests.first.queryParameters['qpf'], 'M');
     expect(requests.first.queryParameters['itv'], '10');
+  });
+
+  test(
+    'reuses global tm-keyed shared cache within 10m TTL and refreshes after 10m',
+    () async {
+      var networkRequests = 0;
+      var currentNow = DateTime(2026, 9, 1, 14, 7); // -5m -> 14:02 -> tm 14:00
+      final service = KoreaRadarService(
+        apiKey: 'test-key',
+        nowProvider: () => currentNow,
+        fetch: (uri) async {
+          networkRequests++;
+          return http.Response.bytes(_pngBytes, 200);
+        },
+      );
+
+      final first = await service.getForecastFrames();
+      expect(first.isRight(), isTrue);
+      expect(networkRequests, 7);
+
+      // 5 minutes later (still same tm=14:00 and <10m TTL) -> cache hit (0 new calls)
+      currentNow = DateTime(2026, 9, 1, 14, 12); // -5m -> 14:07 -> tm 14:00
+      final second = await service.getForecastFrames();
+      expect(second.isRight(), isTrue);
+      expect(networkRequests, 7);
+
+      // 11 minutes later -> new tm bucket (14:10) -> fetches fresh frames
+      currentNow = DateTime(2026, 9, 1, 14, 18); // -5m -> 14:13 -> tm 14:10
+      final third = await service.getForecastFrames();
+      expect(third.isRight(), isTrue);
+      expect(networkRequests, 14);
+    },
+  );
+
+  test('returns valid frames when partial ef requests fail', () async {
+    final service = KoreaRadarService(
+      apiKey: 'test-key',
+      fetch: (uri) async {
+        final ef = uri.queryParameters['ef'];
+        if (ef == '50' || ef == '60') {
+          return http.Response('Not Found', 404);
+        }
+        return http.Response.bytes(_pngBytes, 200);
+      },
+    );
+
+    final result = await service.getForecastFrames(
+      now: DateTime(2026, 9, 1, 12, 18),
+    );
+    final frames = result.fold((_) => const [], (value) => value);
+
+    expect(frames, hasLength(5));
+    expect(frames.first.time, DateTime(2026, 9, 1, 12, 10));
+    expect(frames.last.time, DateTime(2026, 9, 1, 12, 50));
   });
 
   test('returns a validation failure when the radar key is missing', () async {

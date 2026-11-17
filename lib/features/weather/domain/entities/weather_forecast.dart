@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'hourly_weather.dart';
+import 'weather_condition_type.dart';
 
 class WeatherForecast extends Equatable {
   final DateTime date;
@@ -13,6 +14,10 @@ class WeatherForecast extends Equatable {
   final String? precipitationAmount;
   final String icon;
   final List<HourlyWeather> hourlyForecast;
+  final String? precipitationType;
+  final int? precipitationTypeCode;
+  final String? windSpeedLabel;
+  final WeatherConditionType? normalizedCondition;
 
   const WeatherForecast({
     required this.date,
@@ -25,7 +30,19 @@ class WeatherForecast extends Equatable {
     this.precipitationAmount,
     required this.icon,
     this.hourlyForecast = const [],
+    this.precipitationType,
+    this.precipitationTypeCode,
+    this.windSpeedLabel,
+    this.normalizedCondition,
   });
+
+  WeatherConditionType get resolvedCondition =>
+      normalizedCondition ??
+      WeatherConditionType.resolve(
+        condition: condition,
+        precipitationType: precipitationType,
+        precipitationTypeCode: precipitationTypeCode,
+      );
 
   @override
   List<Object?> get props => [
@@ -39,6 +56,10 @@ class WeatherForecast extends Equatable {
     precipitationAmount,
     icon,
     hourlyForecast,
+    precipitationType,
+    precipitationTypeCode,
+    windSpeedLabel,
+    normalizedCondition,
   ];
 
   WeatherForecast copyWith({
@@ -52,6 +73,10 @@ class WeatherForecast extends Equatable {
     String? precipitationAmount,
     String? icon,
     List<HourlyWeather>? hourlyForecast,
+    String? precipitationType,
+    int? precipitationTypeCode,
+    String? windSpeedLabel,
+    WeatherConditionType? normalizedCondition,
   }) {
     return WeatherForecast(
       date: date ?? this.date,
@@ -64,6 +89,10 @@ class WeatherForecast extends Equatable {
       precipitationAmount: precipitationAmount ?? this.precipitationAmount,
       icon: icon ?? this.icon,
       hourlyForecast: hourlyForecast ?? this.hourlyForecast,
+      precipitationType: precipitationType ?? this.precipitationType,
+      precipitationTypeCode: precipitationTypeCode ?? this.precipitationTypeCode,
+      windSpeedLabel: windSpeedLabel ?? this.windSpeedLabel,
+      normalizedCondition: normalizedCondition ?? this.normalizedCondition,
     );
   }
 }

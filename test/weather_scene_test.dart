@@ -1,0 +1,553 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/features/weather/domain/entities/air_quality.dart';
+import 'package:weather_app/features/weather/domain/entities/observation_provenance.dart';
+import 'package:weather_app/features/weather/domain/entities/weather.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_condition_type.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_warning.dart';
+import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
+import 'package:weather_app/features/weather/presentation/background/scene_palette.dart';
+import 'package:weather_app/features/weather/presentation/background/weather_effect_overlay.dart';
+import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
+
+Weather _makeWeather({
+  String condition = 'sunny',
+  String skyCondition = 'clear',
+  String precipitationType = 'none',
+  int? skyCode,
+  int? precipitationTypeCode,
+  double? precipitation = 0,
+  double? snowDepthCm,
+  double? lightningStrength,
+  double? visibility = 10.0,
+  ObservationProvenance visibilityProvenance = ObservationProvenance.unavailable,
+  List<WeatherWarning> weatherWarnings = const [],
+  DateTime? sunrise,
+  DateTime? sunset,
+}) {
+  return Weather(
+    location: '테스트시',
+    latitude: 37.5665,
+    longitude: 126.9780,
+    temperature: 20,
+    condition: condition,
+    description: '',
+    humidity: 55,
+    windSpeed: 2.5,
+    windDirection: 180,
+    pressure: 1013,
+    visibility: visibility,
+    uvIndex: 3,
+    precipitation: precipitation,
+    precipitationType: precipitationType,
+    skyCondition: skyCondition,
+    sunrise: sunrise ?? DateTime(2026, 6, 15, 5, 10),
+    sunset: sunset ?? DateTime(2026, 6, 15, 19, 55),
+    icon: condition,
+    lastUpdated: DateTime(2026, 6, 15, 12, 0),
+    dataSource: 'korea_weather_api',
+    skyCode: skyCode,
+    precipitationTypeCode: precipitationTypeCode,
+    snowDepthCm: snowDepthCm,
+    lightningStrength: lightningStrength,
+    visibilityProvenance: visibilityProvenance,
+    weatherWarnings: weatherWarnings,
+  );
+}
+
+double _contrastRatio(Color fg, Color bg) {
+  final l1 = fg.computeLuminance();
+  final l2 = bg.computeLuminance();
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void main() {
+  group('resolveScene precedence & 13 states', () {
+    test('missing SKY and PTY resolves to unknownFallback', () {
+      final weather = _makeWeather(
+        condition: 'unknown',
+        skyCondition: 'unknown',
+        precipitationType: 'unknown',
+        skyCode: null,
+        precipitationTypeCode: null,
+      );
+      expect(resolveScene(weather), WeatherScene.unknownFallback);
+    });
+
+    test('thunderstorm triggers on LGT > 0 with precip or overcast SKY=4', () {
+      final stormRain = _makeWeather(
+        condition: 'rainy',
+        skyCondition: 'cloudy',
+        precipitationType: 'rain',
+        skyCode: 4,
+        precipitationTypeCode: 1,
+        precipitation: 10,
+        lightningStrength: 1.5,
+      );
+      final dryStormOvercast = _makeWeather(
+        condition: 'cloudy',
+        skyCondition: 'cloudy',
+        precipitationType: 'none',
+        skyCode: 4,
+        precipitationTypeCode: 0,
+        precipitation: 0,
+        lightningStrength: 2.0,
+      );
+      expect(resolveScene(stormRain), WeatherScene.thunderstorm);
+      expect(resolveScene(dryStormOvercast), WeatherScene.thunderstorm);
+      expect(
+        resolvePrecipitationKind(dryStormOvercast, WeatherScene.thunderstorm),
+        PrecipitationKind.none,
+      );
+      expect(
+        resolvePrecipitationKind(stormRain, WeatherScene.thunderstorm),
+        PrecipitationKind.rain,
+      );
+    });
+
+    test('blocks dry-clear false thunderstorm trigger when LGT > 0 and SKY=1 PTY=0', () {
+      final dryClearNoise = _makeWeather(
+        condition: 'sunny',
+        skyCondition: 'clear',
+        precipitationType: 'none',
+        skyCode: 1,
+        precipitationTypeCode: 0,
+        precipitation: 0,
+        lightningStrength: 0.8,
+      );
+      expect(resolveScene(dryClearNoise), WeatherScene.clear);
+    });
+
+    test('resolves precipitation intensity & precedence cleanly', () {
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 5,
+            precipitationType: 'drizzle',
+            precipitation: 0.5,
+          ),
+        ),
+        WeatherScene.drizzle,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 1,
+            precipitationType: 'rain',
+            precipitation: 6.0,
+          ),
+        ),
+        WeatherScene.rain,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 4,
+            precipitationType: 'showers',
+            precipitation: 18.0,
+          ),
+        ),
+        WeatherScene.rainHeavy,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 2,
+            precipitationType: 'sleet',
+            precipitation: 4.0,
+          ),
+        ),
+        WeatherScene.sleet,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 7,
+            precipitationType: 'snow_flurry',
+            precipitation: 0.1,
+          ),
+        ),
+        WeatherScene.snowLight,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 3,
+            precipitationType: 'snow',
+            snowDepthCm: 2.0,
+          ),
+        ),
+        WeatherScene.snow,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 4,
+            skyCondition: 'cloudy',
+            precipitationTypeCode: 3,
+            precipitationType: 'snow',
+            snowDepthCm: 6.0,
+            weatherWarnings: const [
+              WeatherWarning(title: '대설주의보', kind: WeatherWarningKind.heavySnow),
+            ],
+          ),
+        ),
+        WeatherScene.snowHeavy,
+      );
+    });
+
+    test(
+      'fog activates ONLY with PTY=0 + realtimeObserved + visibility < 5.0 (CR-05)',
+      () {
+        final observedFog = _makeWeather(
+          skyCode: 4,
+          skyCondition: 'cloudy',
+          precipitationTypeCode: 0,
+          precipitationType: 'none',
+          visibility: 0.8,
+          visibilityProvenance: ObservationProvenance.realtimeObserved,
+        );
+        final heuristicFogRejected = _makeWeather(
+          skyCode: 4,
+          skyCondition: 'cloudy',
+          precipitationTypeCode: 0,
+          precipitationType: 'none',
+          visibility: 0.8,
+          visibilityProvenance: ObservationProvenance.heuristicEstimated,
+        );
+        final rainOverridesFog = _makeWeather(
+          skyCode: 4,
+          skyCondition: 'cloudy',
+          precipitationTypeCode: 1,
+          precipitationType: 'rain',
+          precipitation: 5.0,
+          visibility: 0.8,
+          visibilityProvenance: ObservationProvenance.realtimeObserved,
+        );
+
+        expect(resolveScene(observedFog), WeatherScene.fog);
+        expect(resolveScene(heuristicFogRejected), WeatherScene.overcast);
+        expect(resolveScene(rainOverridesFog), WeatherScene.rain);
+      },
+    );
+
+    test('fog hysteresis requires <1.0km entry and <1.2km exit', () {
+      expect(
+        isFogActiveWithHysteresis(1.1, currentlyActive: false),
+        isFalse,
+      );
+      expect(
+        isFogActiveWithHysteresis(0.95, currentlyActive: false),
+        isTrue,
+      );
+      expect(
+        isFogActiveWithHysteresis(1.1, currentlyActive: true),
+        isTrue,
+      );
+      expect(
+        isFogActiveWithHysteresis(1.2, currentlyActive: true),
+        isFalse,
+      );
+      expect(
+        isFogActiveWithHysteresis(
+          0.5,
+          currentlyActive: false,
+          provenance: ObservationProvenance.heuristicEstimated,
+        ),
+        isFalse,
+      );
+    });
+
+    test('sky fallback resolves clear, partlyCloudy, overcast', () {
+      expect(
+        resolveScene(
+          _makeWeather(skyCode: 1, skyCondition: 'clear', precipitationTypeCode: 0),
+        ),
+        WeatherScene.clear,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(
+            skyCode: 3,
+            skyCondition: 'partly_cloudy',
+            precipitationTypeCode: 0,
+          ),
+        ),
+        WeatherScene.partlyCloudy,
+      );
+      expect(
+        resolveScene(
+          _makeWeather(skyCode: 4, skyCondition: 'cloudy', precipitationTypeCode: 0),
+        ),
+        WeatherScene.overcast,
+      );
+    });
+  });
+
+  group('resolveTimeOfDay half-open intervals [start, end) & nextBoundary', () {
+    final sr = DateTime(2026, 6, 15, 5, 10);
+    final ss = DateTime(2026, 6, 15, 19, 55);
+    final weather = _makeWeather(sunrise: sr, sunset: ss);
+
+    test('covers exact half-open boundaries with zero gaps', () {
+      expect(
+        resolveTimeOfDay(
+          weather,
+          now: sr.subtract(const Duration(minutes: 45, seconds: 1)),
+        ),
+        TimeOfDayBand.night,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: sr.subtract(const Duration(minutes: 45))),
+        TimeOfDayBand.sunset,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: sr.add(const Duration(minutes: 44, seconds: 59))),
+        TimeOfDayBand.sunset,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: sr.add(const Duration(minutes: 45))),
+        TimeOfDayBand.day,
+      );
+      expect(
+        resolveTimeOfDay(
+          weather,
+          now: ss.subtract(const Duration(minutes: 45, seconds: 1)),
+        ),
+        TimeOfDayBand.day,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: ss.subtract(const Duration(minutes: 45))),
+        TimeOfDayBand.sunset,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: ss.add(const Duration(minutes: 44, seconds: 59))),
+        TimeOfDayBand.sunset,
+      );
+      expect(
+        resolveTimeOfDay(weather, now: ss.add(const Duration(minutes: 45))),
+        TimeOfDayBand.night,
+      );
+    });
+
+    test('nextTimeOfDayBoundary picks next boundary strictly after now', () {
+      expect(
+        nextTimeOfDayBoundary(weather, now: DateTime(2026, 6, 15, 4, 0)),
+        sr.subtract(const Duration(minutes: 45)),
+      );
+      expect(
+        nextTimeOfDayBoundary(weather, now: DateTime(2026, 6, 15, 12, 0)),
+        ss.subtract(const Duration(minutes: 45)),
+      );
+      final afterSunset = nextTimeOfDayBoundary(
+        weather,
+        now: ss.add(const Duration(minutes: 50)),
+      );
+      expect(afterSunset, isNotNull);
+      expect(afterSunset!.day, 16);
+    });
+  });
+
+  group('CR-01..09 visual & atmosphere invariants', () {
+    test('CR-01 & CR-03 celestialOpacity gates celestial visibility', () {
+      expect(WeatherScene.clear.celestialOpacity(), 1.0);
+      expect(WeatherScene.partlyCloudy.celestialOpacity(), 0.85);
+      expect(WeatherScene.fog.celestialOpacity(visibilityKm: 2.5), 0.40);
+      expect(WeatherScene.fog.celestialOpacity(visibilityKm: 0.7), 0.0);
+      expect(WeatherScene.overcast.celestialOpacity(), 0.0);
+      expect(WeatherScene.rain.celestialOpacity(), 0.0);
+      expect(WeatherScene.snow.celestialOpacity(), 0.0);
+      expect(WeatherScene.thunderstorm.celestialOpacity(), 0.0);
+      expect(WeatherScene.unknownFallback.celestialOpacity(), 0.0);
+    });
+
+    test('CR-02, CR-04, CR-05 resolveAtmosphereSpec obeys dust & fog rules', () {
+      // CR-02: Rain + veryBad dust -> dustAlpha == 0.0
+      final rainWithVeryBad = resolveAtmosphereSpec(
+        scene: WeatherScene.rain,
+        band: TimeOfDayBand.day,
+        airQualityGrade: AirQualityGrade.veryBad,
+        precipitationKind: PrecipitationKind.rain,
+      );
+      expect(rainWithVeryBad.dustAlpha, 0.0);
+
+      // Clear + veryBad dust capped <= 0.24
+      final clearVeryBad = resolveAtmosphereSpec(
+        scene: WeatherScene.clear,
+        band: TimeOfDayBand.day,
+        airQualityGrade: AirQualityGrade.veryBad,
+        precipitationKind: PrecipitationKind.none,
+      );
+      expect(clearVeryBad.dustAlpha, closeTo(0.22, 0.001));
+      expect(clearVeryBad.dustAlpha, lessThanOrEqualTo(0.24));
+
+      // CR-04: Fog + veryBad dust combined <= 0.45
+      final fogVeryBad = resolveAtmosphereSpec(
+        scene: WeatherScene.fog,
+        band: TimeOfDayBand.day,
+        airQualityGrade: AirQualityGrade.veryBad,
+        precipitationKind: PrecipitationKind.none,
+        visibilityProvenance: ObservationProvenance.realtimeObserved,
+        visibilityKm: 0.5,
+      );
+      expect(fogVeryBad.combinedOpacity, lessThanOrEqualTo(0.45 + 1e-9));
+
+      // CR-05: heuristicEstimated never renders fog veil
+      final heuristicFog = resolveAtmosphereSpec(
+        scene: WeatherScene.fog,
+        band: TimeOfDayBand.day,
+        airQualityGrade: AirQualityGrade.good,
+        precipitationKind: PrecipitationKind.none,
+        visibilityProvenance: ObservationProvenance.heuristicEstimated,
+        visibilityKm: 0.5,
+      );
+      expect(heuristicFog.fogAlpha, 0.0);
+    });
+
+    test('CR-06 heavy precip & thunderstorm at sunset reduce saturation >= 40%', () {
+      final clearSunsetBottom = HSVColor.fromColor(
+        paletteFor(WeatherScene.clear, TimeOfDayBand.sunset).skyGradient.last,
+      );
+      final rainHeavySunset = HSVColor.fromColor(
+        paletteFor(WeatherScene.rainHeavy, TimeOfDayBand.sunset).skyGradient.last,
+      );
+      final stormSunset = HSVColor.fromColor(
+        paletteFor(WeatherScene.thunderstorm, TimeOfDayBand.sunset).skyGradient.last,
+      );
+      final snowHeavySunset = HSVColor.fromColor(
+        paletteFor(WeatherScene.snowHeavy, TimeOfDayBand.sunset).skyGradient.last,
+      );
+
+      expect(
+        rainHeavySunset.saturation,
+        lessThanOrEqualTo(clearSunsetBottom.saturation * 0.6),
+      );
+      expect(
+        stormSunset.saturation,
+        lessThanOrEqualTo(clearSunsetBottom.saturation * 0.6),
+      );
+      expect(
+        snowHeavySunset.saturation,
+        lessThanOrEqualTo(clearSunsetBottom.saturation * 0.6),
+      );
+    });
+
+    test('CR-07 clamps rain slant <= 12dp, snow drift <= 0.09, cloud speed <= 2.4x', () {
+      final extremeWind = computeWindFactor(50.0);
+      expect(extremeWind, 1.0);
+      expect(computeCloudSpeedMultiplier(extremeWind), closeTo(2.4, 0.001));
+
+      final heavyRain = resolvePrecipitationVisualConfig(
+        PrecipitationKind.rainHeavy,
+        TimeOfDayBand.day,
+        extremeWind,
+      );
+      expect(heavyRain.rainSlantDx.abs(), lessThanOrEqualTo(12.0));
+      expect(heavyRain.rainCount, 120);
+
+      final heavySnow = resolvePrecipitationVisualConfig(
+        PrecipitationKind.snowHeavy,
+        TimeOfDayBand.day,
+        extremeWind,
+      );
+      expect(heavySnow.snowDrift, lessThanOrEqualTo(0.09));
+      expect(heavySnow.snowCount, 100);
+    });
+
+    test(
+      'CR-09 SceneForeground heroPrimary passes >= 4.5:1 WCAG contrast on all 39 pairs',
+      () {
+        for (final scene in WeatherScene.values) {
+          for (final band in TimeOfDayBand.values) {
+            final palette = paletteFor(scene, band);
+            final fg = SceneForeground.of(scene, band);
+            final rawTop = palette.skyGradient.first;
+            final effectiveBg = palette.topScrimAlpha > 0
+                ? Color.alphaBlend(
+                    Colors.black.withValues(alpha: palette.topScrimAlpha),
+                    rawTop,
+                  )
+                : rawTop;
+            final ratio = _contrastRatio(fg.heroPrimary, effectiveBg);
+            expect(
+              ratio,
+              greaterThanOrEqualTo(4.5),
+              reason: '$scene / $band contrast was $ratio',
+            );
+          }
+        }
+        final brightDay = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day);
+        expect(brightDay.heroPrimary, const Color(0xFF191F28));
+        expect(brightDay.heroShadows, isEmpty);
+
+        final nightClear = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.night);
+        expect(nightClear.isDark, isTrue);
+        expect(nightClear.heroPrimary, Colors.white);
+        expect(nightClear.tileFill, Colors.white.withValues(alpha: 0.08));
+      },
+    );
+
+    test('Layer 5 lightning double flash stays <= 0.28 and pauses during gap', () {
+      expect(lightningFlashOpacityAt(0.01), lessThanOrEqualTo(0.28));
+      expect(lightningFlashOpacityAt(0.01), greaterThan(0.0));
+      expect(lightningFlashOpacityAt(0.08), 0.0);
+      expect(lightningFlashOpacityAt(0.14), greaterThan(0.0));
+      expect(lightningFlashOpacityAt(0.14), lessThanOrEqualTo(0.28));
+      expect(lightningFlashOpacityAt(0.25), 0.0);
+    });
+
+    test('local 5-stage lunar phase maps lunar ages deterministically', () {
+      expect(moonPhaseForAge(0.5).stage, MoonPhaseStage.newMoon);
+      expect(moonPhaseForAge(4.0).stage, MoonPhaseStage.crescent);
+      expect(moonPhaseForAge(4.0).isWaxing, isTrue);
+      expect(moonPhaseForAge(7.4).stage, MoonPhaseStage.quarter);
+      expect(moonPhaseForAge(11.0).stage, MoonPhaseStage.gibbous);
+      expect(moonPhaseForAge(14.8).stage, MoonPhaseStage.fullMoon);
+      expect(moonPhaseForAge(25.5).stage, MoonPhaseStage.crescent);
+      expect(moonPhaseForAge(25.5).isWaxing, isFalse);
+
+      final age = lunarAgeDays(DateTime.utc(2026, 6, 15, 22, 0));
+      expect(age, inInclusiveRange(0.0, 29.53058867));
+    });
+
+    test('Weather.resolvedCondition promotes rain and snow under heavy warnings', () {
+      final rainWithWarning = _makeWeather(
+        skyCondition: 'cloudy',
+        precipitationType: 'rain',
+        precipitationTypeCode: 1,
+        precipitation: 4.0,
+        weatherWarnings: const [
+          WeatherWarning(title: '호우경보', kind: WeatherWarningKind.heavyRain),
+        ],
+      );
+      expect(rainWithWarning.resolvedCondition, WeatherConditionType.rainHeavy);
+
+      final snowWithWarning = _makeWeather(
+        skyCondition: 'cloudy',
+        precipitationType: 'snow',
+        precipitationTypeCode: 3,
+        snowDepthCm: 1.5,
+        weatherWarnings: const [
+          WeatherWarning(title: '대설주의보', kind: WeatherWarningKind.heavySnow),
+        ],
+      );
+      expect(snowWithWarning.resolvedCondition, WeatherConditionType.snowHeavy);
+    });
+  });
+}

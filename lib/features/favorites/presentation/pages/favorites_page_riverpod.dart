@@ -104,17 +104,36 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     );
   }
 
-  Future<void> _saveFavorite(LocationSearchResult result) async {
+  Future<void> _toggleFavorite(LocationSearchResult result) async {
     final address = result.address;
     final latitude = result.latitude;
     final longitude = result.longitude;
     final favorites = ref.read(favoritesListProvider).valueOrNull ?? const [];
-    final alreadySaved = favorites.any(
-      (favorite) =>
-          (favorite.latitude - latitude).abs() < 0.001 &&
-          (favorite.longitude - longitude).abs() < 0.001,
-    );
-    if (alreadySaved) return;
+    final existing = favorites
+        .where(
+          (favorite) =>
+              (favorite.latitude - latitude).abs() < 0.001 &&
+              (favorite.longitude - longitude).abs() < 0.001,
+        )
+        .firstOrNull;
+
+    if (existing != null) {
+      final removed = await ref
+          .read(favoritesListProvider.notifier)
+          .removeFavorite(existing.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            removed
+                ? '$address${AppStrings.favoriteRemovedSuffix}'
+                : AppStrings.deleteFailed,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     final saved = await ref
         .read(favoritesListProvider.notifier)
@@ -291,8 +310,8 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 ),
               ),
               IconButton(
-                tooltip: isFavorite ? AppStrings.favoriteSaved : AppStrings.saveFavorite,
-                onPressed: isFavorite ? null : () => _saveFavorite(result),
+                tooltip: isFavorite ? AppStrings.deleteFavorite : AppStrings.saveFavorite,
+                onPressed: () => _toggleFavorite(result),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
                   width: 40,

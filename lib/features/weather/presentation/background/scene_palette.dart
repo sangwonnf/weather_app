@@ -2,26 +2,26 @@ import 'package:flutter/material.dart';
 
 import 'weather_scene.dart';
 
-/// 한 장면(scene × 시간대)의 모든 색을 담는 값 객체.
-///
-/// 하늘 그라데이션·실루엣 틴트·해/달 색은 모두 여기서 결정됩니다.
-/// 토스 토큰을 오염시키지 않도록 배경 전용 색은 이 파일에 로컬 상수로 둡니다.
+/// Color palette for a `(WeatherScene, TimeOfDayBand)` pair.
 @immutable
 class ScenePalette {
-  /// 하늘 그라데이션 [상단, 하단].
+  /// Sky vertical gradient `[top, bottom]`.
   final List<Color> skyGradient;
 
-  /// 실루엣 SVG에 적용할 틴트 (ColorFilter.mode(_, srcIn)).
+  /// Tint applied to the landscape SVG silhouette (`BlendMode.srcIn`).
   final Color silhouetteTint;
 
-  /// 해/달 본체 색.
+  /// Sun or moon body color.
   final Color celestialColor;
 
-  /// 해/달 주변 헤일로 색.
+  /// Sun or moon halo glow color.
   final Color celestialGlow;
 
-  /// true=해(낮/저녁), false=달(밤).
+  /// `true` for sun (day/sunset), `false` for moon (night).
   final bool showSun;
+
+  /// Top protective scrim alpha for daytime rain/drizzle/sleet (`CR-09`).
+  final double topScrimAlpha;
 
   const ScenePalette({
     required this.skyGradient,
@@ -29,10 +29,11 @@ class ScenePalette {
     required this.celestialColor,
     required this.celestialGlow,
     required this.showSun,
+    this.topScrimAlpha = 0.0,
   });
 }
 
-/// (장면, 시간대) → 팔레트 조회 (순수 함수).
+/// Pure lookup for `(WeatherScene, TimeOfDayBand)` -> [ScenePalette].
 ScenePalette paletteFor(WeatherScene scene, TimeOfDayBand band) {
   return ScenePalette(
     skyGradient: _skyGradient(scene, band),
@@ -40,10 +41,32 @@ ScenePalette paletteFor(WeatherScene scene, TimeOfDayBand band) {
     celestialColor: _celestialColor(band),
     celestialGlow: _celestialGlow(band),
     showSun: band != TimeOfDayBand.night,
+    topScrimAlpha: _topScrimAlpha(scene, band),
   );
 }
 
-// ───────────────────────── 하늘 그라데이션 ─────────────────────────
+double _topScrimAlpha(WeatherScene scene, TimeOfDayBand band) {
+  if (band != TimeOfDayBand.day) return 0.0;
+  switch (scene) {
+    case WeatherScene.drizzle:
+    case WeatherScene.rain:
+    case WeatherScene.rainHeavy:
+    case WeatherScene.sleet:
+      return 0.22;
+    case WeatherScene.clear:
+    case WeatherScene.partlyCloudy:
+    case WeatherScene.overcast:
+    case WeatherScene.snowLight:
+    case WeatherScene.snow:
+    case WeatherScene.snowHeavy:
+    case WeatherScene.thunderstorm:
+    case WeatherScene.fog:
+    case WeatherScene.unknownFallback:
+      return 0.0;
+  }
+}
+
+// ───────────────────────── Sky Gradients ─────────────────────────
 
 List<Color> _skyGradient(WeatherScene scene, TimeOfDayBand band) {
   switch (scene) {
@@ -52,7 +75,7 @@ List<Color> _skyGradient(WeatherScene scene, TimeOfDayBand band) {
         case TimeOfDayBand.day:
           return const [Color(0xFF6BB6FF), Color(0xFFBBDDFB)];
         case TimeOfDayBand.sunset:
-          return const [Color(0xFF7C5CFC), Color(0xFFF6A75B)];
+          return const [Color(0xFF6B4CE6), Color(0xFFF6A75B)];
         case TimeOfDayBand.night:
           return const [Color(0xFF1B2A4A), Color(0xFF3A4A78)];
       }
@@ -61,11 +84,12 @@ List<Color> _skyGradient(WeatherScene scene, TimeOfDayBand band) {
         case TimeOfDayBand.day:
           return const [Color(0xFF7BA8E8), Color(0xFFC5DAF2)];
         case TimeOfDayBand.sunset:
-          return const [Color(0xFF7C5CFC), Color(0xFFE89A6B)];
+          return const [Color(0xFF6B4CE6), Color(0xFFE89A6B)];
         case TimeOfDayBand.night:
           return const [Color(0xFF1E2C49), Color(0xFF3C4A72)];
       }
-    case WeatherScene.cloudy:
+    case WeatherScene.overcast:
+    case WeatherScene.unknownFallback:
       switch (band) {
         case TimeOfDayBand.day:
           return const [Color(0xFF9CB0C9), Color(0xFFC9D3DE)];
@@ -73,6 +97,15 @@ List<Color> _skyGradient(WeatherScene scene, TimeOfDayBand band) {
           return const [Color(0xFF6E5FA8), Color(0xFFC99A78)];
         case TimeOfDayBand.night:
           return const [Color(0xFF222A3C), Color(0xFF3B4356)];
+      }
+    case WeatherScene.drizzle:
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFF8391A6), Color(0xFFB2BDCB)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF655C8C), Color(0xFFA9939B)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF1A2030), Color(0xFF333A4C)];
       }
     case WeatherScene.rain:
       switch (band) {
@@ -83,23 +116,75 @@ List<Color> _skyGradient(WeatherScene scene, TimeOfDayBand band) {
         case TimeOfDayBand.night:
           return const [Color(0xFF1A2030), Color(0xFF333A4C)];
       }
+    case WeatherScene.rainHeavy:
+      // CR-06: Sunset uses desaturated purple-gray palette (40%+ lower orange saturation)
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFF5D6B82), Color(0xFF8D99AD)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF47425B), Color(0xFF6D6878)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF121724), Color(0xFF282F40)];
+      }
+    case WeatherScene.sleet:
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFF7A89A0), Color(0xFFADB9CA)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF605982), Color(0xFFA394A3)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF1C2336), Color(0xFF363E54)];
+      }
+    case WeatherScene.snowLight:
     case WeatherScene.snow:
       switch (band) {
         case TimeOfDayBand.day:
           return const [Color(0xFFA9C3E0), Color(0xFFD8E4F1)];
         case TimeOfDayBand.sunset:
-          return const [Color(0xFF8A7FC0), Color(0xFFD9B59A)];
+          return const [Color(0xFF6A5FA3), Color(0xFFD9B59A)];
         case TimeOfDayBand.night:
           return const [Color(0xFF222B45), Color(0xFF404A6B)];
+      }
+    case WeatherScene.snowHeavy:
+      // CR-06: Sunset uses desaturated purple-gray palette (40%+ lower orange saturation)
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFF9FB8D6), Color(0xFFCFDCEB)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF6E688F), Color(0xFFABA19C)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF1D253B), Color(0xFF38415E)];
+      }
+    case WeatherScene.thunderstorm:
+      // CR-06: Sunset uses desaturated purple-gray palette
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFF4B5568), Color(0xFF7B8599)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF3E355C), Color(0xFF6B5D7A)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF101522), Color(0xFF22293D)];
+      }
+    case WeatherScene.fog:
+      switch (band) {
+        case TimeOfDayBand.day:
+          return const [Color(0xFFB4C0CE), Color(0xFFDCE3EB)];
+        case TimeOfDayBand.sunset:
+          return const [Color(0xFF685C7A), Color(0xFFD4B59E)];
+        case TimeOfDayBand.night:
+          return const [Color(0xFF283044), Color(0xFF444E66)];
       }
   }
 }
 
-// ───────────────────────── 실루엣 틴트 ─────────────────────────
+// ───────────────────────── Silhouette Tint ─────────────────────────
 
 Color _silhouetteTint(WeatherScene scene, TimeOfDayBand band) {
   switch (scene) {
+    case WeatherScene.drizzle:
     case WeatherScene.rain:
+    case WeatherScene.rainHeavy:
+    case WeatherScene.thunderstorm:
       switch (band) {
         case TimeOfDayBand.day:
           return const Color(0xFF46505F);
@@ -108,7 +193,10 @@ Color _silhouetteTint(WeatherScene scene, TimeOfDayBand band) {
         case TimeOfDayBand.night:
           return const Color(0xFF0E121C);
       }
+    case WeatherScene.sleet:
+    case WeatherScene.snowLight:
     case WeatherScene.snow:
+    case WeatherScene.snowHeavy:
       switch (band) {
         case TimeOfDayBand.day:
           return const Color(0xFF5A6B86);
@@ -119,7 +207,9 @@ Color _silhouetteTint(WeatherScene scene, TimeOfDayBand band) {
       }
     case WeatherScene.clear:
     case WeatherScene.partlyCloudy:
-    case WeatherScene.cloudy:
+    case WeatherScene.overcast:
+    case WeatherScene.fog:
+    case WeatherScene.unknownFallback:
       switch (band) {
         case TimeOfDayBand.day:
           return const Color(0xFF4E5968);
@@ -131,7 +221,7 @@ Color _silhouetteTint(WeatherScene scene, TimeOfDayBand band) {
   }
 }
 
-// ───────────────────────── 해/달 ─────────────────────────
+// ───────────────────────── Celestial ─────────────────────────
 
 Color _celestialColor(TimeOfDayBand band) {
   switch (band) {

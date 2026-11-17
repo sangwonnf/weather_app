@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../../domain/derived_weather_metrics.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 
@@ -9,6 +12,7 @@ class KoreaWeatherData {
   final int? humidity;
   final double? windSpeed;
   final int? windDirection;
+  final String? windSpeedLabel;
   final double? pressure;
   final double? visibility;
   final int? uvIndex;
@@ -16,11 +20,17 @@ class KoreaWeatherData {
   final double? precipitation;
   final int? precipitationProbability;
   final String? precipitationType;
+  final int? precipitationTypeCode;
   final String? skyCondition;
+  final int? skyCode;
+  final double? snowDepthCm;
+  final double? lightningStrength;
   final DateTime? sunrise;
   final DateTime? sunset;
   final List<HourlyWeather> hourlyForecast;
   final List<WeatherForecast> dailyForecast;
+  final bool isStale;
+  final String? staleReason;
 
   const KoreaWeatherData({
     this.temperature,
@@ -29,6 +39,7 @@ class KoreaWeatherData {
     this.humidity,
     this.windSpeed,
     this.windDirection,
+    this.windSpeedLabel,
     this.pressure,
     this.visibility,
     this.uvIndex,
@@ -36,11 +47,17 @@ class KoreaWeatherData {
     this.precipitation,
     this.precipitationProbability,
     this.precipitationType,
+    this.precipitationTypeCode,
     this.skyCondition,
+    this.skyCode,
+    this.snowDepthCm,
+    this.lightningStrength,
     this.sunrise,
     this.sunset,
     this.hourlyForecast = const [],
     this.dailyForecast = const [],
+    this.isStale = false,
+    this.staleReason,
   });
 
   factory KoreaWeatherData.fromDecoded(Map<String, dynamic> data) {
@@ -51,6 +68,7 @@ class KoreaWeatherData {
       humidity: (data['humidity'] as num?)?.toInt(),
       windSpeed: (data['windSpeed'] as num?)?.toDouble(),
       windDirection: (data['windDirection'] as num?)?.toInt(),
+      windSpeedLabel: data['windSpeedLabel'] as String?,
       pressure: (data['pressure'] as num?)?.toDouble(),
       visibility: (data['visibility'] as num?)?.toDouble(),
       uvIndex: (data['uvIndex'] as num?)?.toInt(),
@@ -58,7 +76,11 @@ class KoreaWeatherData {
       precipitation: (data['precipitation'] as num?)?.toDouble(),
       precipitationProbability: (data['pop'] as num?)?.toInt(),
       precipitationType: data['precipitationType'] as String?,
+      precipitationTypeCode: (data['precipitationTypeCode'] as num?)?.toInt(),
       skyCondition: data['skyCondition'] as String?,
+      skyCode: (data['skyCode'] as num?)?.toInt(),
+      snowDepthCm: (data['snowDepthCm'] as num?)?.toDouble(),
+      lightningStrength: (data['lightningStrength'] as num?)?.toDouble(),
       sunrise: data['sunrise'] as DateTime?,
       sunset: data['sunset'] as DateTime?,
       hourlyForecast:
@@ -71,29 +93,126 @@ class KoreaWeatherData {
               ?.whereType<WeatherForecast>()
               .toList() ??
           const [],
+      isStale: data['isStale'] as bool? ?? false,
+      staleReason: data['staleReason'] as String?,
     );
   }
 
-  KoreaWeatherData mergeObservation(KoreaObservationData observation) {
+  /// Merges `getUltraSrtFcst` (SKY/LGT 1st priority; T1H/REH/WSD/VEC/RN1/PTY 2nd priority).
+  KoreaWeatherData mergeUltraShortForecast(
+    KoreaUltraShortForecastData forecast, {
+    DateTime? now,
+  }) {
+    final currentNow = now ?? DateTime.now();
+    final mergedTemp = forecast.temperature ?? temperature;
+    final mergedHumidity = forecast.humidity ?? humidity;
+    final mergedWindSpeed = forecast.windSpeed ?? windSpeed;
+    final mergedHourly = _mergeHourlySlots(forecast.hourlyForecast, hourlyForecast);
+    final mergedBounds = _resolveTodayTemperatureBounds(
+      now: currentNow,
+      currentTemp: mergedTemp,
+      existingMax: maxTemperature,
+      existingMin: minTemperature,
+      hourly: mergedHourly,
+    );
+    final mergedFeelsLike = mergedTemp == null
+        ? feelsLike
+        : DerivedWeatherMetrics.feelsLike(
+            temperatureC: mergedTemp,
+            month: currentNow.month,
+            humidity: mergedHumidity,
+            windSpeedMs: mergedWindSpeed,
+          );
+
     return KoreaWeatherData(
-      temperature: observation.temperature ?? temperature,
-      maxTemperature: maxTemperature,
-      minTemperature: minTemperature,
-      humidity: observation.humidity ?? humidity,
-      windSpeed: observation.windSpeed ?? windSpeed,
-      windDirection: observation.windDirection ?? windDirection,
+      temperature: mergedTemp,
+      maxTemperature: mergedBounds.max,
+      minTemperature: mergedBounds.min,
+      humidity: mergedHumidity,
+      windSpeed: mergedWindSpeed,
+      windDirection: forecast.windDirection ?? windDirection,
+      windSpeedLabel: windSpeedLabel,
       pressure: pressure,
       visibility: visibility,
       uvIndex: uvIndex,
-      feelsLike: feelsLike,
-      precipitation: observation.precipitation ?? precipitation,
+      feelsLike: mergedFeelsLike,
+      precipitation: forecast.precipitation ?? precipitation,
+      precipitationProbability: precipitationProbability,
+      precipitationType: forecast.precipitationType ?? precipitationType,
+      precipitationTypeCode: forecast.precipitationTypeCode ?? precipitationTypeCode,
+      skyCondition: forecast.skyCondition ?? skyCondition,
+      skyCode: forecast.skyCode ?? skyCode,
+      snowDepthCm: snowDepthCm,
+      lightningStrength: forecast.lightningStrength ?? lightningStrength,
+      sunrise: sunrise,
+      sunset: sunset,
+      hourlyForecast: mergedHourly,
+      dailyForecast: dailyForecast,
+      isStale: isStale,
+      staleReason: staleReason,
+    );
+  }
+
+  /// Merges `getUltraSrtNcst` (1st priority realtime observation) and
+  /// always recalculates KMA seasonal feels-like temperature (BUG-12).
+  KoreaWeatherData mergeObservation(
+    KoreaObservationData observation, {
+    DateTime? now,
+  }) {
+    final currentNow = now ?? DateTime.now();
+    final mergedTemp = observation.temperature ?? temperature;
+    final mergedHumidity = observation.humidity ?? humidity;
+    final mergedWindSpeed = observation.windSpeed ?? windSpeed;
+    final mergedBounds = _resolveTodayTemperatureBounds(
+      now: currentNow,
+      currentTemp: mergedTemp,
+      existingMax: maxTemperature,
+      existingMin: minTemperature,
+      hourly: hourlyForecast,
+    );
+    final mergedFeelsLike = mergedTemp == null
+        ? feelsLike
+        : DerivedWeatherMetrics.feelsLike(
+            temperatureC: mergedTemp,
+            month: currentNow.month,
+            humidity: mergedHumidity,
+            windSpeedMs: mergedWindSpeed,
+          );
+
+    final isExplicitNoPrecip =
+        observation.precipitationTypeCode == 0 ||
+        observation.precipitationType == 'none';
+    final mergedPrecipitation = isExplicitNoPrecip
+        ? (observation.precipitation ?? 0.0)
+        : (observation.precipitation ?? precipitation);
+    final mergedSnowDepthCm = isExplicitNoPrecip ? null : snowDepthCm;
+
+    return KoreaWeatherData(
+      temperature: mergedTemp,
+      maxTemperature: mergedBounds.max,
+      minTemperature: mergedBounds.min,
+      humidity: mergedHumidity,
+      windSpeed: mergedWindSpeed,
+      windDirection: observation.windDirection ?? windDirection,
+      windSpeedLabel: windSpeedLabel,
+      pressure: pressure,
+      visibility: visibility,
+      uvIndex: uvIndex,
+      feelsLike: mergedFeelsLike,
+      precipitation: mergedPrecipitation,
       precipitationProbability: precipitationProbability,
       precipitationType: observation.precipitationType ?? precipitationType,
+      precipitationTypeCode: observation.precipitationTypeCode ?? precipitationTypeCode,
       skyCondition: skyCondition,
+      skyCode: skyCode,
+      snowDepthCm: mergedSnowDepthCm,
+      lightningStrength: lightningStrength,
       sunrise: sunrise,
       sunset: sunset,
       hourlyForecast: hourlyForecast,
       dailyForecast: dailyForecast,
+      isStale: isStale,
+      staleReason: staleReason,
     );
   }
 
@@ -105,6 +224,7 @@ class KoreaWeatherData {
       humidity: humidity,
       windSpeed: windSpeed,
       windDirection: windDirection,
+      windSpeedLabel: windSpeedLabel,
       pressure: observation.pressure ?? pressure,
       visibility: observation.visibility ?? visibility,
       uvIndex: uvIndex,
@@ -112,12 +232,162 @@ class KoreaWeatherData {
       precipitation: precipitation,
       precipitationProbability: precipitationProbability,
       precipitationType: precipitationType,
+      precipitationTypeCode: precipitationTypeCode,
       skyCondition: skyCondition,
+      skyCode: skyCode,
+      snowDepthCm: snowDepthCm,
+      lightningStrength: lightningStrength,
       sunrise: sunrise,
       sunset: sunset,
       hourlyForecast: hourlyForecast,
       dailyForecast: dailyForecast,
+      isStale: isStale,
+      staleReason: staleReason,
     );
+  }
+
+  KoreaWeatherData copyWith({
+    double? maxTemperature,
+    double? minTemperature,
+    bool? isStale,
+    String? staleReason,
+  }) {
+    return KoreaWeatherData(
+      temperature: temperature,
+      maxTemperature: maxTemperature ?? this.maxTemperature,
+      minTemperature: minTemperature ?? this.minTemperature,
+      humidity: humidity,
+      windSpeed: windSpeed,
+      windDirection: windDirection,
+      windSpeedLabel: windSpeedLabel,
+      pressure: pressure,
+      visibility: visibility,
+      uvIndex: uvIndex,
+      feelsLike: feelsLike,
+      precipitation: precipitation,
+      precipitationProbability: precipitationProbability,
+      precipitationType: precipitationType,
+      precipitationTypeCode: precipitationTypeCode,
+      skyCondition: skyCondition,
+      skyCode: skyCode,
+      snowDepthCm: snowDepthCm,
+      lightningStrength: lightningStrength,
+      sunrise: sunrise,
+      sunset: sunset,
+      hourlyForecast: hourlyForecast,
+      dailyForecast: dailyForecast,
+      isStale: isStale ?? this.isStale,
+      staleReason: staleReason ?? this.staleReason,
+    );
+  }
+
+  static ({double? max, double? min}) _resolveTodayTemperatureBounds({
+    required DateTime now,
+    required double? currentTemp,
+    required double? existingMax,
+    required double? existingMin,
+    required List<HourlyWeather> hourly,
+  }) {
+    final todayHourlyTemps = hourly
+        .where(
+          (slot) =>
+              slot.time.year == now.year &&
+              slot.time.month == now.month &&
+              slot.time.day == now.day,
+        )
+        .map((slot) => slot.temperature)
+        .toList();
+
+    final maxCandidates = <double>[
+      if (existingMax != null) existingMax,
+      if (currentTemp != null) currentTemp,
+      ...todayHourlyTemps,
+    ];
+    final minCandidates = <double>[
+      if (existingMin != null) existingMin,
+      if (currentTemp != null) currentTemp,
+      ...todayHourlyTemps,
+    ];
+
+    return (
+      max: maxCandidates.isEmpty ? null : maxCandidates.reduce(math.max),
+      min: minCandidates.isEmpty ? null : minCandidates.reduce(math.min),
+    );
+  }
+
+  static List<HourlyWeather> _mergeHourlySlots(
+    List<HourlyWeather> primary,
+    List<HourlyWeather> fallback,
+  ) {
+    if (primary.isEmpty) return fallback;
+    if (fallback.isEmpty) return primary;
+
+    final byHour = <DateTime, HourlyWeather>{};
+    for (final slot in fallback) {
+      final key = DateTime(
+        slot.time.year,
+        slot.time.month,
+        slot.time.day,
+        slot.time.hour,
+      );
+      byHour[key] = slot;
+    }
+    for (final slot in primary) {
+      final key = DateTime(
+        slot.time.year,
+        slot.time.month,
+        slot.time.day,
+        slot.time.hour,
+      );
+      final existing = byHour[key];
+      if (existing == null) {
+        byHour[key] = slot;
+        continue;
+      }
+
+      final resolvedSkyCondition = slot.skyCondition ?? existing.skyCondition;
+      final resolvedPrecipitationType =
+          slot.precipitationType ?? existing.precipitationType;
+      final resolvedPrecipitationMm =
+          slot.precipitationMm ?? existing.precipitationMm;
+      final resolvedCondition =
+          slot.condition != 'unknown' && slot.condition.isNotEmpty
+          ? slot.condition
+          : existing.condition;
+      final resolvedPop =
+          existing.precipitationProbability ??
+          slot.precipitationProbability ??
+          DerivedWeatherMetrics.precipitationProbability(
+            precipitation: resolvedPrecipitationMm,
+            precipitationType: resolvedPrecipitationType ?? 'unknown',
+            skyCondition: resolvedSkyCondition ?? 'unknown',
+          );
+
+      byHour[key] = HourlyWeather(
+        time: slot.time,
+        temperature: slot.temperature,
+        condition: resolvedCondition,
+        precipitationProbability: resolvedPop,
+        precipitationAmount:
+            slot.precipitationAmount ?? existing.precipitationAmount,
+        windSpeed: slot.windSpeed ?? existing.windSpeed,
+        windDirection: slot.windDirection ?? existing.windDirection,
+        windSpeedLabel: slot.windSpeedLabel ?? existing.windSpeedLabel,
+        precipitationType: resolvedPrecipitationType,
+        precipitationTypeCode:
+            slot.precipitationTypeCode ?? existing.precipitationTypeCode,
+        skyCondition: resolvedSkyCondition,
+        skyCode: slot.skyCode ?? existing.skyCode,
+        precipitationMm: resolvedPrecipitationMm,
+        snowDepthCm: slot.snowDepthCm ?? existing.snowDepthCm,
+        lightningStrength: slot.lightningStrength ?? existing.lightningStrength,
+        normalizedCondition:
+            slot.normalizedCondition ?? existing.normalizedCondition,
+      );
+    }
+
+    final merged = byHour.values.toList()..sort((a, b) => a.time.compareTo(b.time));
+    return merged.take(24).toList();
   }
 }
 
@@ -127,13 +397,14 @@ class KoreaSurfaceObservation {
 
   const KoreaSurfaceObservation({this.pressure, this.visibility});
 
+  /// ASOS `vs` is reported in 10m units (e.g., 50 -> 0.5 km, 2300 -> 23.0 km).
   factory KoreaSurfaceObservation.fromItem(Map<String, dynamic> item) {
     final seaLevel = double.tryParse(item['ps']?.toString() ?? '');
     final station = double.tryParse(item['pa']?.toString() ?? '');
     final vs = double.tryParse(item['vs']?.toString() ?? '');
     return KoreaSurfaceObservation(
       pressure: seaLevel ?? station,
-      visibility: vs == null || vs <= 0 ? null : (vs >= 100 ? vs / 100 : vs),
+      visibility: vs == null || vs <= 0 ? null : vs / 100,
     );
   }
 
@@ -147,6 +418,7 @@ class KoreaObservationData {
   final int? windDirection;
   final double? precipitation;
   final String? precipitationType;
+  final int? precipitationTypeCode;
 
   const KoreaObservationData({
     this.temperature,
@@ -155,6 +427,7 @@ class KoreaObservationData {
     this.windDirection,
     this.precipitation,
     this.precipitationType,
+    this.precipitationTypeCode,
   });
 
   factory KoreaObservationData.fromDecoded(Map<String, dynamic> data) {
@@ -165,6 +438,37 @@ class KoreaObservationData {
       windDirection: (data['windDirection'] as num?)?.toInt(),
       precipitation: (data['precipitation'] as num?)?.toDouble(),
       precipitationType: data['precipitationType'] as String?,
+      precipitationTypeCode: (data['precipitationTypeCode'] as num?)?.toInt(),
     );
   }
+}
+
+class KoreaUltraShortForecastData {
+  final double? temperature;
+  final int? humidity;
+  final double? windSpeed;
+  final int? windDirection;
+  final double? precipitation;
+  final String? precipitationText;
+  final String? precipitationType;
+  final int? precipitationTypeCode;
+  final String? skyCondition;
+  final int? skyCode;
+  final double? lightningStrength;
+  final List<HourlyWeather> hourlyForecast;
+
+  const KoreaUltraShortForecastData({
+    this.temperature,
+    this.humidity,
+    this.windSpeed,
+    this.windDirection,
+    this.precipitation,
+    this.precipitationText,
+    this.precipitationType,
+    this.precipitationTypeCode,
+    this.skyCondition,
+    this.skyCode,
+    this.lightningStrength,
+    this.hourlyForecast = const [],
+  });
 }

@@ -63,6 +63,12 @@ class _ForecastCardState extends State<ForecastCard> {
   Widget _buildForecastItem(WeatherForecast item, bool isToday) {
     final canExpand = item.hourlyForecast.isNotEmpty;
     final isExpanded = _isSameDate(_expandedDate, item.date);
+    final maxPop = _maxPrecipitationProbability(item.hourlyForecast);
+    final subtitleText = _buildDailySubtitle(
+      maxPop: maxPop,
+      precipitationAmount: item.precipitationAmount,
+    );
+    final todayColor = widget.fg.isDark ? AppColors.rainy : AppColors.primary;
 
     return Column(
       children: [
@@ -88,7 +94,7 @@ class _ForecastCardState extends State<ForecastCard> {
                       child: Text(
                         _formatDate(item.date),
                         style: AppTextStyles.titleSmall.copyWith(
-                          color: isToday ? AppColors.primary : widget.fg.textPrimary,
+                          color: isToday ? todayColor : widget.fg.textPrimary,
                         ),
                       ),
                     ),
@@ -107,9 +113,9 @@ class _ForecastCardState extends State<ForecastCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (item.precipitationAmount != null)
+                          if (subtitleText != null)
                             Text(
-                              item.precipitationAmount!,
+                              subtitleText,
                               style: AppTextStyles.labelSmall.copyWith(
                                 color: widget.fg.textTertiary,
                               ),
@@ -155,10 +161,11 @@ class _ForecastCardState extends State<ForecastCard> {
   }
 
   Widget _buildHourlyForecast(List<HourlyWeather> forecast) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.paddingM),
       child: SizedBox(
-        height: 100,
+        height: 108 * textScale,
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceXS),
           scrollDirection: Axis.horizontal,
@@ -167,7 +174,7 @@ class _ForecastCardState extends State<ForecastCard> {
           itemBuilder: (context, index) {
             final item = forecast[index];
             return SizedBox(
-              width: 48,
+              width: 56,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -224,5 +231,34 @@ class _ForecastCardState extends State<ForecastCard> {
       default:
         return AppStrings.weekdayShortNames[date.weekday - 1];
     }
+  }
+
+  int? _maxPrecipitationProbability(List<HourlyWeather> slots) {
+    int? maxPop;
+    for (final slot in slots) {
+      final pop = slot.precipitationProbability;
+      if (pop == null) continue;
+      if (maxPop == null || pop > maxPop) {
+        maxPop = pop;
+      }
+    }
+    return maxPop;
+  }
+
+  String? _buildDailySubtitle({
+    required int? maxPop,
+    required String? precipitationAmount,
+  }) {
+    final hasHighPop = maxPop != null && maxPop >= 30;
+    if (hasHighPop && precipitationAmount != null) {
+      return '${AppStrings.precipitationProbability} $maxPop% · $precipitationAmount';
+    }
+    if (precipitationAmount != null) {
+      return precipitationAmount;
+    }
+    if (hasHighPop) {
+      return '${AppStrings.precipitationProbability} $maxPop%';
+    }
+    return null;
   }
 }

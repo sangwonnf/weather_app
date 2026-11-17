@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
@@ -12,14 +13,25 @@ typedef RadarImageFetcher = Future<http.Response> Function(Uri uri);
 class KoreaRadarService implements WeatherRadarPort {
   static const _defaultApiKey = String.fromEnvironment('KMA_RADAR_API_KEY');
   static const _endpoint = 'https://apihub.kma.go.kr/api/typ03/cgi/rdr/nph-qpf_ana_img';
-  static const _forecastMinutes = [0, 10, 20, 30];
+  static const _generationDelay = Duration(minutes: 5);
+  static const _cacheTtl = Duration(minutes: 10);
+  static const _forecastMinutes = [0, 10, 20, 30, 40, 50, 60];
 
   final String _apiKey;
   final RadarImageFetcher _fetch;
+  final DateTime Function() _now;
 
-  KoreaRadarService({String? apiKey, RadarImageFetcher? fetch})
-    : _apiKey = apiKey ?? _defaultApiKey,
-      _fetch = fetch ?? ((uri) => http.get(uri));
+  // Global time-keyed shared cache (`tm` key, nationwide `map=HR`, never location-keyed).
+  final Map<String, ({DateTime fetchedAt, List<WeatherRadarFrame> frames})> _tmCache = {};
+  final Map<String, Future<Either<Failure, List<WeatherRadarFrame>>>> _inFlight = {};
+
+  KoreaRadarService({
+    String? apiKey,
+    RadarImageFetcher? fetch,
+    DateTime Function()? nowProvider,
+  }) : _apiKey = apiKey ?? _defaultApiKey,
+       _fetch = fetch ?? ((uri) => http.get(uri)),
+       _now = nowProvider ?? DateTime.now;
 
   @override
   Future<Either<Failure, List<WeatherRadarFrame>>> getForecastFrames({
@@ -31,26 +43,52 @@ class KoreaRadarService implements WeatherRadarPort {
       );
     }
 
-    final baseTime = _baseTime(now ?? DateTime.now());
-    final frames = (await Future.wait(
-      _forecastMinutes.map(
-        (minutes) => _fetchFrame(baseTime, minutes),
-      ),
-    )).whereType<WeatherRadarFrame>().toList();
+    final currentNow = now ?? _now();
+    final baseTime = computeBaseTime(currentNow);
+    final tmKey = _formatTime(baseTime);
 
-    if (frames.isEmpty) {
-      return const Left(NetworkFailure(message: 'KMA radar images are unavailable.'));
+    final cached = _tmCache[tmKey];
+    if (cached != null && currentNow.difference(cached.fetchedAt) < _cacheTtl) {
+      return Right(cached.frames);
     }
-    return Right(frames);
+
+    final existing = _inFlight[tmKey];
+    if (existing != null) return existing;
+
+    final future = () async {
+      try {
+        final frames = (await Future.wait(
+          _forecastMinutes.map(
+            (minutes) => _fetchFrame(baseTime, tmKey, minutes),
+          ),
+        )).whereType<WeatherRadarFrame>().toList();
+
+        if (frames.isEmpty) {
+          return const Left<Failure, List<WeatherRadarFrame>>(
+            NetworkFailure(message: 'KMA radar images are unavailable.'),
+          );
+        }
+
+        final immutableFrames = List<WeatherRadarFrame>.unmodifiable(frames);
+        _tmCache[tmKey] = (fetchedAt: currentNow, frames: immutableFrames);
+        return Right<Failure, List<WeatherRadarFrame>>(immutableFrames);
+      } finally {
+        _inFlight.remove(tmKey);
+      }
+    }();
+
+    _inFlight[tmKey] = future;
+    return future;
   }
 
   Future<WeatherRadarFrame?> _fetchFrame(
     DateTime baseTime,
+    String tmKey,
     int forecastMinutes,
   ) async {
     final uri = Uri.parse(_endpoint).replace(
       queryParameters: {
-        'tm': _formatTime(baseTime),
+        'tm': tmKey,
         'qpf': 'M',
         'eva': '1',
         'option': '1',
@@ -79,13 +117,16 @@ class KoreaRadarService implements WeatherRadarPort {
     }
   }
 
-  static DateTime _baseTime(DateTime now) {
+  /// Applies a `-5m` generation delay before flooring to the latest 10m interval
+  /// so newly published radar frames do not fail with HTTP 404.
+  static DateTime computeBaseTime(DateTime now) {
+    final adjusted = now.subtract(_generationDelay);
     return DateTime(
-      now.year,
-      now.month,
-      now.day,
-      now.hour,
-      now.minute - now.minute % 10,
+      adjusted.year,
+      adjusted.month,
+      adjusted.day,
+      adjusted.hour,
+      adjusted.minute - adjusted.minute % 10,
     );
   }
 

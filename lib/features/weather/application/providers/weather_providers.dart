@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../../domain/repositories/weather_repository.dart';
+import '../ports/air_quality_port.dart';
 import '../ports/weather_radar_port.dart';
 import '../../domain/entities/weather_radar_frame.dart';
 
@@ -17,6 +18,10 @@ final weatherRepositoryProvider = Provider<WeatherRepository>((ref) {
 
 final weatherRadarPortProvider = Provider<WeatherRadarPort>((ref) {
   throw StateError('WeatherRadarPort has not been configured.');
+});
+
+final airQualityPortProvider = Provider<AirQualityPort>((ref) {
+  throw StateError('AirQualityPort has not been configured.');
 });
 
 final weatherRadarFramesProvider = FutureProvider.autoDispose<List<WeatherRadarFrame>>((
@@ -114,7 +119,11 @@ class CurrentWeather extends _$CurrentWeather {
   Future<void> refreshWeather() async {
     final weather = state.valueOrNull;
     if (weather == null) return;
-    await loadWeatherByCoordinates(weather.latitude, weather.longitude);
+    await loadWeatherByCoordinates(
+      weather.latitude,
+      weather.longitude,
+      address: weather.location.isNotEmpty ? weather.location : null,
+    );
   }
 
   void clearWeather() {
@@ -288,4 +297,14 @@ enum PressureUnit {
 
   const PressureUnit(this.symbol);
   final String symbol;
+}
+
+@Riverpod()
+class PowerSaveGlass extends _$PowerSaveGlass {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+
+  void setEnabled(bool enabled) => state = enabled;
 }

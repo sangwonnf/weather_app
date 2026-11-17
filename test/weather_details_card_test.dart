@@ -36,7 +36,7 @@ void main() {
         home: SingleChildScrollView(
           child: WeatherDetailsCard(
             weather: weather,
-            fg: SceneForeground.of(TimeOfDayBand.day),
+            fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
           ),
         ),
       ),
@@ -76,7 +76,7 @@ void main() {
       MaterialApp(
         home: WeatherSummaryCard(
           weather: weather,
-          fg: SceneForeground.of(TimeOfDayBand.day),
+          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
         ),
       ),
     );
@@ -118,7 +118,7 @@ void main() {
         home: SingleChildScrollView(
           child: WeatherDetailsCard(
             weather: weather,
-            fg: SceneForeground.of(TimeOfDayBand.day),
+            fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
           ),
         ),
       ),

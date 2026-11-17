@@ -98,6 +98,13 @@ class AppColors {
   static const Color rainy = Color(0xFF3182F6);
   static const Color snowy = Color(0xFF6BB6FF);
 
+  // Air Quality Grades (좋음 / 보통 / 나쁨 / 매우나쁨 / 미수신)
+  static const Color airQualityGood = success;
+  static const Color airQualityModerate = primary;
+  static const Color airQualityBad = warning;
+  static const Color airQualityVeryBad = error;
+  static const Color airQualityUnavailable = grey500;
+
   // 일출/일몰 포인트
   static const Color sunrise = Color(0xFFFF9500);
   static const Color sunset = Color(0xFF7C5CFC);

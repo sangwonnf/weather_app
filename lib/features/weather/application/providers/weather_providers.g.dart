@@ -6,7 +6,7 @@ part of 'weather_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$currentWeatherHash() => r'0ee9b4693d2a99c90f035d0e816b5eb82b5a9684';
+String _$currentWeatherHash() => r'3602c8aa6dbe16dca70455e2096c23440a9d29c5';
 
 /// See also [CurrentWeather].
 @ProviderFor(CurrentWeather)
@@ -74,5 +74,21 @@ final weatherUnitPreferencesProvider =
 );
 
 typedef _$WeatherUnitPreferences = AutoDisposeNotifier<WeatherUnits>;
+String _$powerSaveGlassHash() => r'21e6a3b15b3ea591631ff574ed762317da9d62d8';
+
+/// See also [PowerSaveGlass].
+@ProviderFor(PowerSaveGlass)
+final powerSaveGlassProvider =
+    AutoDisposeNotifierProvider<PowerSaveGlass, bool>.internal(
+  PowerSaveGlass.new,
+  name: r'powerSaveGlassProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$powerSaveGlassHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$PowerSaveGlass = AutoDisposeNotifier<bool>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

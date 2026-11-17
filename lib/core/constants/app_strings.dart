@@ -13,9 +13,21 @@ class AppStrings {
   // Weather
   static const String currentWeather = '현재 날씨';
   static const String weatherForecast = '주간 예보';
-  static const String weatherIconPreview = '날씨 아이콘 미리보기';
+  static const String weatherIconPreview = '날씨 화면 미리보기';
+  static const String weatherPreviewSubtitle = '날씨·시간대·미세먼지 상태를 임시 선택해 화면을 확인합니다';
+  static const String weatherPreviewSectionScene = '날씨 상태 (13종)';
+  static const String weatherPreviewSectionTimeBand = '시간대 (3종)';
+  static const String weatherPreviewSectionAirQuality = '미세먼지 등급';
+  static const String weatherPreviewLiveDefault = '실시간';
+  static const String weatherPreviewReset = '실시간 복귀';
+  static const String weatherPreviewActiveBanner = '화면 미리보기 중 · 탭하여 실시간 복귀';
+  static const String timeBandDay = '낮';
+  static const String timeBandSunset = '석양';
+  static const String timeBandNight = '밤';
   static const String hourlyForecast = '시간별 예보';
   static const String oneHourInterval = '1시간 간격';
+  static const String oneToThreeHourInterval = '1~3시간 간격';
+  static const String threeHourInterval = '3시간 간격';
   static const String radar = '강수 레이더';
   static const String radarDetails = '자세히 보기';
   static const String radarInterval = '10분 간격';
@@ -30,25 +42,48 @@ class AppStrings {
   static const String radarMinuteIntervalSuffix = '분 간격';
   static const String weatherDetails = '상세 정보';
   static const String precipitationProbability = '강수 확률';
+  static const String precipitationAmount = '강수량';
   static const String weatherLoadFailed = '날씨를 불러오지 못했어요';
   static const String todayHigh = '오늘 최고';
   static const String todayLow = '최저';
   static const String temperature = '온도';
   static const String humidity = '습도';
   static const String windSpeed = '풍속';
+  static const String strongWindBadge = '강풍';
   static const String pressure = '기압';
   static const String visibility = '가시거리';
   static const String uvIndex = '자외선';
   static const String feelsLike = '체감온도';
+  static const String estimatedBadge = '추정';
   static const String sunrise = '일출';
   static const String sunset = '일몰';
+  static const String staleLastUpdatedPrefix = '마지막 업데이트 ';
+  static const String staleOfflineSuffix = ' · 지연/오프라인';
+
+  // Air Quality
+  static const String airQuality = '대기질';
+  static const String pm10Label = '미세먼지 (PM10)';
+  static const String pm25Label = '초미세먼지 (PM2.5)';
+  static const String airQualityGood = '좋음';
+  static const String airQualityModerate = '보통';
+  static const String airQualityBad = '나쁨';
+  static const String airQualityVeryBad = '매우나쁨';
+  static const String airQualityUnavailable = '미수신';
+  static const String airQualitySummaryUnavailable = '대기질 -';
+  static const String airQualityUnit = 'µg/m³';
+  static const String airQualityStationSuffix = ' 측정소';
 
   // Weather Conditions
   static const String sunny = '맑음';
   static const String cloudy = '흐림';
   static const String partlyCloudy = '구름 조금';
   static const String rainy = '비';
+  static const String showers = '소나기';
+  static const String rainHeavy = '강한 비';
   static const String snowy = '눈';
+  static const String snowLight = '약한 눈';
+  static const String snowFlurry = '눈날림';
+  static const String snowHeavy = '많은 눈';
   static const String sleet = '진눈깨비';
   static const String drizzle = '이슬비';
   static const String unknownWeather = '정보 없음';
@@ -87,7 +122,9 @@ class AppStrings {
   static const String openLocationSearch = '지역 검색 열기';
   static const String clearSearch = '검색어 지우기';
   static const String favoriteSavedSuffix = '을(를) 즐겨찾기에 저장했어요';
+  static const String favoriteRemovedSuffix = '을(를) 즐겨찾기에서 삭제했어요';
   static const String saveFailed = '저장하지 못했어요';
+  static const String deleteFailed = '삭제하지 못했어요';
   static const String favoritesLoadFailed = '즐겨찾기를 불러오지 못했어요';
   static const String tryAgainLater = '잠시 후 다시 시도해 주세요';
   static const String noSavedLocations = '저장한 지역이 없어요';

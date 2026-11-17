@@ -25,7 +25,7 @@ class WeatherRadarPage extends StatelessWidget {
         title: const Text(AppStrings.radar),
       ),
       body: WeatherRadarCard(
-        fg: SceneForeground.of(TimeOfDayBand.day),
+        fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
         isFullScreen: true,
       ),
     );

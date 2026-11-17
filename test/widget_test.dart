@@ -155,14 +155,14 @@ void main() {
               icon: 'rainy',
             ),
           ],
-          fg: SceneForeground.of(TimeOfDayBand.day),
+          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
         ),
       ),
     );
 
     final icon = tester.widget<Icon>(find.byType(Icon));
     expect(icon.icon, CupertinoIcons.cloud_rain_fill);
-    expect(icon.color, AppColors.snowy);
+    expect(icon.color, AppColors.rainy);
     expect(find.text('5.0~9.9mm'), findsOneWidget);
   });
 
@@ -185,7 +185,7 @@ void main() {
               precipitationProbability: 40,
             ),
           ],
-          fg: SceneForeground.of(TimeOfDayBand.day),
+          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
         ),
       ),
     );
@@ -203,7 +203,7 @@ void main() {
   testWidgets('uses the neighboring text color for the current hourly label', (
     tester,
   ) async {
-    final fg = SceneForeground.of(TimeOfDayBand.day);
+    final fg = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day);
     await tester.pumpWidget(
       MaterialApp(
         home: HourlyForecastCard(
@@ -256,7 +256,7 @@ void main() {
               ],
             ),
           ],
-          fg: SceneForeground.of(TimeOfDayBand.day),
+          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
         ),
       ),
     );

@@ -1,16 +1,85 @@
-import '../../domain/derived_weather_metrics.dart';
-import '../../domain/entities/weather.dart';
-import '../../domain/solar_times.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:http/http.dart' as http;
+
 import '../../../../core/utils/logger_utils.dart';
+import '../../../../shared/errors/exceptions.dart';
+import '../../application/ports/air_quality_port.dart';
+import '../../domain/derived_weather_metrics.dart';
+import '../../domain/entities/air_quality.dart';
+import '../../domain/entities/observation_provenance.dart';
+import '../../domain/entities/weather.dart';
+import '../../domain/entities/weather_condition_type.dart';
+import '../../domain/entities/weather_forecast.dart';
+import '../../domain/entities/weather_warning.dart';
+import '../../domain/solar_times.dart';
 import '../models/korea_weather_data.dart';
+import 'kma_uv_index_service.dart';
+import 'kma_warning_service.dart';
 import 'korea_weather_service.dart';
 import 'location_service.dart';
 
-/// Coordinates location resolution and the KMA data adapter.
-class RealWeatherService {
-  final LocationService locationService;
+class _EndpointFetchResult<T> {
+  final T? data;
+  final bool isLiveOrFresh;
+  final Object? error;
 
-  const RealWeatherService({required this.locationService});
+  const _EndpointFetchResult({
+    this.data,
+    this.isLiveOrFresh = false,
+    this.error,
+  });
+}
+
+/// Coordinates location resolution, non-SPOF KMA weather assembly
+/// (`getUltraSrtNcst` > `getUltraSrtFcst` > `getVilageFcst`), TTL/stale caching,
+/// rate-limit cooldowns, and non-blocking AirKorea air quality lookups.
+class RealWeatherService {
+  static const Duration _vilageFreshTtl = Duration(minutes: 60);
+  static const Duration _vilageStaleTtl = Duration(hours: 6);
+  static const Duration _ultraFcstFreshTtl = Duration(minutes: 30);
+  static const Duration _ultraFcstStaleTtl = Duration(hours: 3);
+  static const Duration _ncstFreshTtl = Duration(minutes: 10);
+  static const Duration _ncstStaleTtl = Duration(hours: 3);
+  static const Duration _weatherStaleTtl = Duration(hours: 3);
+  static const Duration _rateLimitCooldown = Duration(minutes: 20);
+  static const Duration _airQualityTimeout = Duration(seconds: 10);
+  static const Duration _auxiliaryTimeout = Duration(seconds: 8);
+
+  final LocationService locationService;
+  final AirQualityPort? airQualityPort;
+  final KmaWarningService? warningService;
+  final KmaUvIndexService? uvIndexService;
+  final http.Client? httpClient;
+  final String? kmaApiKey;
+  final DateTime Function() _now;
+
+  final Map<String, ({DateTime fetchedAt, KoreaWeatherData data})> _vilageCache = {};
+  final Map<String, ({DateTime fetchedAt, KoreaUltraShortForecastData data})>
+  _ultraFcstCache = {};
+  final Map<String, ({DateTime fetchedAt, KoreaObservationData data})> _ncstCache = {};
+  final Map<String, ({DateTime cachedAt, Weather weather})> _weatherCache = {};
+
+  final Map<String, Future<_EndpointFetchResult<KoreaWeatherData>>> _vilageInFlight = {};
+  final Map<String, Future<_EndpointFetchResult<KoreaUltraShortForecastData>>>
+  _ultraFcstInFlight = {};
+  final Map<String, Future<_EndpointFetchResult<KoreaObservationData>>> _ncstInFlight =
+      {};
+
+  DateTime? _vilageCooldownUntil;
+  DateTime? _ultraFcstCooldownUntil;
+  DateTime? _ncstCooldownUntil;
+
+  RealWeatherService({
+    required this.locationService,
+    this.airQualityPort,
+    this.warningService,
+    this.uvIndexService,
+    this.httpClient,
+    this.kmaApiKey,
+    DateTime Function()? nowProvider,
+  }) : _now = nowProvider ?? DateTime.now;
 
   Future<Weather?> getCurrentLocationWeather() async {
     LoggerUtils.info('현재 위치 날씨 파이프라인 시작', tag: 'WEATHER');
@@ -48,106 +117,150 @@ class RealWeatherService {
     String? address,
   }) async {
     final stopwatch = Stopwatch()..start();
+    final currentNow = _now();
     LoggerUtils.info(
       '좌표 날씨 파이프라인 시작',
       tag: 'WEATHER',
       data: {'addressProvided': address?.isNotEmpty == true},
     );
+
     try {
-      final resolvedAddress =
-          address ??
-          await locationService.getAddressFromCoordinates(
-            latitude: latitude,
-            longitude: longitude,
-          ) ??
-          '';
-      LoggerUtils.info(
-        '날씨 주소 확인 완료',
-        tag: 'WEATHER',
-        data: {'addressResolved': resolvedAddress.isNotEmpty},
+      final resolvedAddress = await _resolveAddress(
+        latitude: latitude,
+        longitude: longitude,
+        address: address,
       );
-
       final grid = KoreaWeatherService.convertToGrid(latitude, longitude);
-      final baseTime = KoreaWeatherService.getCurrentBaseTime();
-      var weatherData = await KoreaWeatherService.getWeatherForecast(
-        nx: grid['nx']!,
-        ny: grid['ny']!,
-        baseDate: baseTime['baseDate']!,
-        baseTime: baseTime['baseTime']!,
+      final nx = grid['nx']!;
+      final ny = grid['ny']!;
+      final gridKey = '${nx}_$ny';
+
+      // Run all KMA endpoints + AirKorea + P1 auxiliary services concurrently so
+      // a failure in any secondary service never blocks or SPOFs current weather.
+      final vilageFuture = _fetchVilageForecast(
+        nx: nx,
+        ny: ny,
+        gridKey: gridKey,
+        now: currentNow,
       );
-      LoggerUtils.info(
-        'KMA 단기예보 처리 완료',
-        tag: 'WEATHER',
-        data: {
-          'temperatureAvailable': weatherData.temperature != null,
-          'hourlyCount': weatherData.hourlyForecast.length,
-          'dailyCount': weatherData.dailyForecast.length,
-        },
+      final ultraFuture = _fetchUltraShortForecast(
+        nx: nx,
+        ny: ny,
+        gridKey: gridKey,
+        now: currentNow,
+      );
+      final ncstFuture = _fetchObservation(
+        nx: nx,
+        ny: ny,
+        gridKey: gridKey,
+        now: currentNow,
+      );
+      final airQualityFuture = _fetchAirQualitySafely(
+        latitude: latitude,
+        longitude: longitude,
+        address: resolvedAddress,
+      );
+      final warningsFuture = _fetchWarningsSafely(address: resolvedAddress);
+      final uvIndexFuture = _fetchUvIndexSafely(
+        latitude: latitude,
+        longitude: longitude,
+        address: resolvedAddress,
       );
 
-      try {
-        final observationBaseTime = KoreaWeatherService.getCurrentObservationBaseTime();
-        final observation = await KoreaWeatherService.getCurrentObservation(
-          nx: grid['nx']!,
-          ny: grid['ny']!,
-          baseDate: observationBaseTime['baseDate']!,
-          baseTime: observationBaseTime['baseTime']!,
+      final vilageRes = await vilageFuture;
+      final ultraRes = await ultraFuture;
+      final ncstRes = await ncstFuture;
+      final airQuality = await airQualityFuture;
+      final warnings = await warningsFuture;
+      final remoteUvIndex = await uvIndexFuture;
+
+      final hasAnyLiveOrFresh =
+          (vilageRes.isLiveOrFresh && vilageRes.data != null) ||
+          (ultraRes.isLiveOrFresh && ultraRes.data != null) ||
+          (ncstRes.isLiveOrFresh && ncstRes.data != null);
+
+      KoreaWeatherData merged = vilageRes.data ?? const KoreaWeatherData();
+      if (ultraRes.data != null) {
+        merged = merged.mergeUltraShortForecast(
+          ultraRes.data!,
+          now: currentNow,
         );
-        weatherData = weatherData.mergeObservation(observation);
-        LoggerUtils.info(
-          'KMA 초단기실황 병합 완료',
-          tag: 'WEATHER',
-          data: {
-            'temperatureAvailable': observation.temperature != null,
-            'humidityAvailable': observation.humidity != null,
-          },
-        );
-      } catch (error, stackTrace) {
-        // Forecast data remains usable when the optional observation call fails.
-        LoggerUtils.warning(
-          'KMA 초단기실황 실패: 단기예보 데이터로 계속합니다',
-          tag: 'WEATHER',
-          data: {'errorType': error.runtimeType.toString()},
-          stackTrace: stackTrace,
+      }
+      if (ncstRes.data != null) {
+        merged = merged.mergeObservation(ncstRes.data!, now: currentNow);
+      }
+
+      final sameDayCached = _weatherCache[gridKey];
+      if (sameDayCached != null &&
+          sameDayCached.cachedAt.year == currentNow.year &&
+          sameDayCached.cachedAt.month == currentNow.month &&
+          sameDayCached.cachedAt.day == currentNow.day) {
+        final cachedMax = sameDayCached.weather.maxTemperature;
+        final cachedMin = sameDayCached.weather.minTemperature;
+        merged = merged.copyWith(
+          maxTemperature: cachedMax == null
+              ? merged.maxTemperature
+              : (merged.maxTemperature == null
+                    ? cachedMax
+                    : math.max(merged.maxTemperature!, cachedMax)),
+          minTemperature: cachedMin == null
+              ? merged.minTemperature
+              : (merged.minTemperature == null
+                    ? cachedMin
+                    : math.min(merged.minTemperature!, cachedMin)),
         );
       }
 
-      try {
-        final surface = await KoreaWeatherService.getSurfaceObservation(
-          latitude: latitude,
-          longitude: longitude,
-        );
-        weatherData = weatherData.mergeSurface(surface);
-        LoggerUtils.info(
-          'KMA ASOS 관측 병합 완료',
-          tag: 'WEATHER',
-          data: {
-            'pressureAvailable': surface.pressure != null,
-            'visibilityAvailable': surface.visibility != null,
-          },
-        );
-      } catch (error, stackTrace) {
-        // Pressure/visibility stay derived or empty when ASOS is unavailable.
-        LoggerUtils.warning(
-          'KMA ASOS 관측 실패: 보조 데이터 없이 계속합니다',
-          tag: 'WEATHER',
-          data: {'errorType': error.runtimeType.toString()},
-          stackTrace: stackTrace,
+      if (merged.temperature == null) {
+        return _fallbackCachedWeather(
+          gridKey: gridKey,
+          now: currentNow,
+          address: resolvedAddress,
+          airQuality: airQuality,
+          warnings: warnings,
+          reason: _deriveFailureReason([
+            vilageRes.error,
+            ultraRes.error,
+            ncstRes.error,
+          ]),
         );
       }
+
+      final isStale = !hasAnyLiveOrFresh;
+      final staleReason = isStale
+          ? _deriveFailureReason([
+              vilageRes.error,
+              ultraRes.error,
+              ncstRes.error,
+            ])
+          : null;
 
       final weather = _createWeatherEntity(
         latitude: latitude,
         longitude: longitude,
         address: resolvedAddress,
-        weatherData: weatherData,
+        weatherData: merged,
+        airQuality: airQuality,
+        warnings: warnings,
+        remoteUvIndex: remoteUvIndex,
+        now: currentNow,
+        isStale: isStale,
+        staleReason: staleReason,
       );
+
+      if (!isStale) {
+        _weatherCache[gridKey] = (cachedAt: currentNow, weather: weather);
+      }
+
       LoggerUtils.info(
         '좌표 날씨 파이프라인 성공',
         tag: 'WEATHER',
         data: {
           'durationMs': stopwatch.elapsedMilliseconds,
-          'temperatureAvailable': true,
+          'isStale': isStale,
+          'airQualityAvailable': airQuality.isAvailable,
+          'warningCount': warnings.length,
+          'uvForecastDerived': remoteUvIndex != null,
         },
       );
       return weather;
@@ -165,11 +278,370 @@ class RealWeatherService {
     }
   }
 
+  /// Returns 5-day daily forecast from `getVilageFcst` (sharing fresh cache
+  /// and rate-limit cooldown state with [getWeatherForCoordinates]).
+  Future<List<WeatherForecast>> getDailyForecastForCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final currentNow = _now();
+    final grid = KoreaWeatherService.convertToGrid(latitude, longitude);
+    final nx = grid['nx']!;
+    final ny = grid['ny']!;
+    final gridKey = '${nx}_$ny';
+
+    final res = await _fetchVilageForecast(
+      nx: nx,
+      ny: ny,
+      gridKey: gridKey,
+      now: currentNow,
+    );
+    if (res.data != null) {
+      return res.data!.dailyForecast;
+    }
+    if (res.error != null) {
+      throw res.error!;
+    }
+    return const [];
+  }
+
+  Future<String> _resolveAddress({
+    required double latitude,
+    required double longitude,
+    String? address,
+  }) async {
+    if (address != null) return address;
+    try {
+      return await locationService.getAddressFromCoordinates(
+            latitude: latitude,
+            longitude: longitude,
+          ) ??
+          '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<_EndpointFetchResult<KoreaWeatherData>> _fetchVilageForecast({
+    required int nx,
+    required int ny,
+    required String gridKey,
+    required DateTime now,
+  }) async {
+    final cached = _vilageCache[gridKey];
+    if (cached != null && now.difference(cached.fetchedAt) < _vilageFreshTtl) {
+      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    }
+
+    if (_vilageCooldownUntil != null && now.isBefore(_vilageCooldownUntil!)) {
+      if (cached != null && now.difference(cached.fetchedAt) <= _vilageStaleTtl) {
+        return _EndpointFetchResult(
+          data: cached.data,
+          isLiveOrFresh: false,
+          error: const ServerException(
+            message: 'KMA forecast rate limit cooldown active.',
+            statusCode: 429,
+          ),
+        );
+      }
+      return const _EndpointFetchResult(
+        error: ServerException(
+          message: 'KMA forecast rate limit cooldown active.',
+          statusCode: 429,
+        ),
+      );
+    }
+
+    final existing = _vilageInFlight[gridKey];
+    if (existing != null) return existing;
+
+    final future = () async {
+      try {
+        final baseTime = KoreaWeatherService.getCurrentBaseTime(now: now);
+        final data = await KoreaWeatherService.getWeatherForecast(
+          nx: nx,
+          ny: ny,
+          baseDate: baseTime['baseDate']!,
+          baseTime: baseTime['baseTime']!,
+          client: httpClient,
+          apiKey: kmaApiKey,
+          now: now,
+        );
+        _vilageCache[gridKey] = (fetchedAt: now, data: data);
+        return _EndpointFetchResult<KoreaWeatherData>(
+          data: data,
+          isLiveOrFresh: true,
+        );
+      } catch (error) {
+        if (_isRateLimitError(error)) {
+          _vilageCooldownUntil = now.add(_rateLimitCooldown);
+        }
+        LoggerUtils.warning(
+          'KMA 단기예보 실패: 부분 조합 또는 캐시 폴백으로 계속합니다',
+          tag: 'WEATHER',
+          data: {'errorType': error.runtimeType.toString()},
+        );
+        if (cached != null && now.difference(cached.fetchedAt) <= _vilageStaleTtl) {
+          return _EndpointFetchResult<KoreaWeatherData>(
+            data: cached.data,
+            isLiveOrFresh: false,
+            error: error,
+          );
+        }
+        return _EndpointFetchResult<KoreaWeatherData>(error: error);
+      } finally {
+        unawaited(_vilageInFlight.remove(gridKey));
+      }
+    }();
+
+    _vilageInFlight[gridKey] = future;
+    return future;
+  }
+
+  Future<_EndpointFetchResult<KoreaUltraShortForecastData>> _fetchUltraShortForecast({
+    required int nx,
+    required int ny,
+    required String gridKey,
+    required DateTime now,
+  }) async {
+    final cached = _ultraFcstCache[gridKey];
+    if (cached != null && now.difference(cached.fetchedAt) < _ultraFcstFreshTtl) {
+      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    }
+
+    if (_ultraFcstCooldownUntil != null && now.isBefore(_ultraFcstCooldownUntil!)) {
+      if (cached != null && now.difference(cached.fetchedAt) <= _ultraFcstStaleTtl) {
+        return _EndpointFetchResult(
+          data: cached.data,
+          isLiveOrFresh: false,
+          error: 'rate_limit_cooldown',
+        );
+      }
+      return const _EndpointFetchResult(error: 'rate_limit_cooldown');
+    }
+
+    final existing = _ultraFcstInFlight[gridKey];
+    if (existing != null) return existing;
+
+    final future = () async {
+      try {
+        final baseTime = KoreaWeatherService.getCurrentUltraShortForecastBaseTime(
+          now: now,
+        );
+        final data = await KoreaWeatherService.getUltraShortForecast(
+          nx: nx,
+          ny: ny,
+          baseDate: baseTime['baseDate']!,
+          baseTime: baseTime['baseTime']!,
+          client: httpClient,
+          apiKey: kmaApiKey,
+          now: now,
+        );
+        _ultraFcstCache[gridKey] = (fetchedAt: now, data: data);
+        return _EndpointFetchResult<KoreaUltraShortForecastData>(
+          data: data,
+          isLiveOrFresh: true,
+        );
+      } catch (error) {
+        if (_isRateLimitError(error)) {
+          _ultraFcstCooldownUntil = now.add(_rateLimitCooldown);
+        }
+        LoggerUtils.warning(
+          'KMA 초단기예보 실패: 단기예보/초단기실황으로 계속합니다',
+          tag: 'WEATHER',
+          data: {'errorType': error.runtimeType.toString()},
+        );
+        if (cached != null && now.difference(cached.fetchedAt) <= _ultraFcstStaleTtl) {
+          return _EndpointFetchResult<KoreaUltraShortForecastData>(
+            data: cached.data,
+            isLiveOrFresh: false,
+            error: error,
+          );
+        }
+        return _EndpointFetchResult<KoreaUltraShortForecastData>(error: error);
+      } finally {
+        unawaited(_ultraFcstInFlight.remove(gridKey));
+      }
+    }();
+
+    _ultraFcstInFlight[gridKey] = future;
+    return future;
+  }
+
+  Future<_EndpointFetchResult<KoreaObservationData>> _fetchObservation({
+    required int nx,
+    required int ny,
+    required String gridKey,
+    required DateTime now,
+  }) async {
+    final cached = _ncstCache[gridKey];
+    if (cached != null && now.difference(cached.fetchedAt) < _ncstFreshTtl) {
+      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    }
+
+    if (_ncstCooldownUntil != null && now.isBefore(_ncstCooldownUntil!)) {
+      if (cached != null && now.difference(cached.fetchedAt) <= _ncstStaleTtl) {
+        return _EndpointFetchResult(
+          data: cached.data,
+          isLiveOrFresh: false,
+          error: 'rate_limit_cooldown',
+        );
+      }
+      return const _EndpointFetchResult(error: 'rate_limit_cooldown');
+    }
+
+    final existing = _ncstInFlight[gridKey];
+    if (existing != null) return existing;
+
+    final future = () async {
+      try {
+        final baseTime = KoreaWeatherService.getCurrentObservationBaseTime(
+          now: now,
+        );
+        final data = await KoreaWeatherService.getCurrentObservation(
+          nx: nx,
+          ny: ny,
+          baseDate: baseTime['baseDate']!,
+          baseTime: baseTime['baseTime']!,
+          client: httpClient,
+          apiKey: kmaApiKey,
+        );
+        _ncstCache[gridKey] = (fetchedAt: now, data: data);
+        return _EndpointFetchResult<KoreaObservationData>(
+          data: data,
+          isLiveOrFresh: true,
+        );
+      } catch (error) {
+        if (_isRateLimitError(error)) {
+          _ncstCooldownUntil = now.add(_rateLimitCooldown);
+        }
+        LoggerUtils.warning(
+          'KMA 초단기실황 실패: 예보 데이터로 계속합니다',
+          tag: 'WEATHER',
+          data: {'errorType': error.runtimeType.toString()},
+        );
+        if (cached != null && now.difference(cached.fetchedAt) <= _ncstStaleTtl) {
+          return _EndpointFetchResult<KoreaObservationData>(
+            data: cached.data,
+            isLiveOrFresh: false,
+            error: error,
+          );
+        }
+        return _EndpointFetchResult<KoreaObservationData>(error: error);
+      } finally {
+        unawaited(_ncstInFlight.remove(gridKey));
+      }
+    }();
+
+    _ncstInFlight[gridKey] = future;
+    return future;
+  }
+
+  Future<AirQuality> _fetchAirQualitySafely({
+    required double latitude,
+    required double longitude,
+    required String address,
+  }) async {
+    final port = airQualityPort;
+    if (port == null) return const AirQuality.unavailable();
+
+    try {
+      return await port
+          .getAirQuality(
+            latitude: latitude,
+            longitude: longitude,
+            address: address.isEmpty ? null : address,
+          )
+          .timeout(_airQualityTimeout);
+    } catch (error) {
+      LoggerUtils.warning(
+        '대기질 조회 비차단 폴백 (unavailable)',
+        tag: 'WEATHER',
+        data: {'errorType': error.runtimeType.toString()},
+      );
+      return const AirQuality.unavailable();
+    }
+  }
+
+  Future<List<WeatherWarning>> _fetchWarningsSafely({
+    required String address,
+  }) async {
+    final service = warningService;
+    if (service == null) return const [];
+
+    try {
+      return await service
+          .getActiveWarnings(address: address.isEmpty ? null : address)
+          .timeout(_auxiliaryTimeout);
+    } catch (error) {
+      LoggerUtils.warning(
+        '기상특보 조회 비차단 폴백 (empty)',
+        tag: 'WEATHER',
+        data: {'errorType': error.runtimeType.toString()},
+      );
+      return const [];
+    }
+  }
+
+  Future<int?> _fetchUvIndexSafely({
+    required double latitude,
+    required double longitude,
+    required String address,
+  }) async {
+    final service = uvIndexService;
+    if (service == null) return null;
+
+    try {
+      return await service
+          .getUvIndex(
+            latitude: latitude,
+            longitude: longitude,
+            address: address.isEmpty ? null : address,
+          )
+          .timeout(_auxiliaryTimeout);
+    } catch (error) {
+      LoggerUtils.warning(
+        '자외선지수(V5) 조회 비차단 폴백 (heuristic)',
+        tag: 'WEATHER',
+        data: {'errorType': error.runtimeType.toString()},
+      );
+      return null;
+    }
+  }
+
+  Weather? _fallbackCachedWeather({
+    required String gridKey,
+    required DateTime now,
+    required String address,
+    required AirQuality airQuality,
+    required List<WeatherWarning> warnings,
+    required String reason,
+  }) {
+    final cached = _weatherCache[gridKey];
+    if (cached == null) return null;
+    if (now.difference(cached.cachedAt) > _weatherStaleTtl) {
+      return null;
+    }
+    return cached.weather.copyWith(
+      location: address.isNotEmpty ? address : cached.weather.location,
+      isStale: true,
+      staleReason: reason,
+      airQuality: airQuality.isAvailable ? airQuality : cached.weather.airQuality,
+      weatherWarnings: warnings.isNotEmpty ? warnings : cached.weather.weatherWarnings,
+    );
+  }
+
   Weather _createWeatherEntity({
     required double latitude,
     required double longitude,
     required String address,
     required KoreaWeatherData weatherData,
+    required AirQuality airQuality,
+    required List<WeatherWarning> warnings,
+    required int? remoteUvIndex,
+    required DateTime now,
+    required bool isStale,
+    String? staleReason,
   }) {
     final temperature = weatherData.temperature;
     if (temperature == null) {
@@ -178,85 +650,139 @@ class RealWeatherService {
 
     final skyCondition = weatherData.skyCondition ?? 'unknown';
     final precipitationType = weatherData.precipitationType ?? 'unknown';
-    final condition = _determineWeatherCondition(
+
+    // BUG-02: D-1 ASOS is excluded from realtime path. Without a realtime
+    // visibility/pressure adapter, pressure stays unavailable and visibility comes
+    // from heuristic derivation with explicit provenance. UV prefers LivingWthrIdxServiceV5
+    // (`forecastDerived`) and falls back to `DerivedWeatherMetrics.uvIndex` (`heuristicEstimated`).
+    const visibilityProvenance = ObservationProvenance.heuristicEstimated;
+    final uvProvenance = remoteUvIndex != null
+        ? ObservationProvenance.forecastDerived
+        : ObservationProvenance.heuristicEstimated;
+    const pressureProvenance = ObservationProvenance.unavailable;
+
+    final visibility = DerivedWeatherMetrics.visibilityKm(
+      humidity: weatherData.humidity,
+      precipitation: weatherData.precipitation,
+      skyCondition: skyCondition,
+      precipitationType: precipitationType,
+    );
+    final uvIndex =
+        remoteUvIndex ??
+        DerivedWeatherMetrics.uvIndex(
+          time: now,
+          latitude: latitude,
+          longitude: longitude,
+          skyCondition: skyCondition,
+          precipitationType: precipitationType,
+        );
+
+    final isHeavyRainWarning = warnings.any(
+      (w) => w.kind == WeatherWarningKind.heavyRain,
+    );
+    final isHeavySnowWarning = warnings.any(
+      (w) => w.kind == WeatherWarningKind.heavySnow,
+    );
+
+    final condition = KoreaWeatherService.conditionFor(
       skyCondition,
       precipitationType,
+      precipitationMm: weatherData.precipitation,
+      snowDepthCm: weatherData.snowDepthCm,
+      lightningStrength: weatherData.lightningStrength,
+      visibilityProvenance: visibilityProvenance,
+      visibilityKm: visibility,
+      isHeavyRainWarning: isHeavyRainWarning,
+      isHeavySnowWarning: isHeavySnowWarning,
     );
-    final now = DateTime.now();
+    final description = KoreaWeatherService.descriptionFor(condition);
+    final normalizedCondition = WeatherConditionType.resolve(
+      condition: condition,
+      skyCondition: skyCondition,
+      precipitationType: precipitationType,
+      precipitationTypeCode: weatherData.precipitationTypeCode,
+      precipitationMm: weatherData.precipitation,
+      snowDepthCm: weatherData.snowDepthCm,
+      lightningStrength: weatherData.lightningStrength,
+      visibilityProvenance: visibilityProvenance,
+      visibilityKm: visibility,
+      isHeavyRainWarning: isHeavyRainWarning,
+      isHeavySnowWarning: isHeavySnowWarning,
+    );
+
     final solar = SolarTimes.forDate(
       date: now,
       latitude: latitude,
       longitude: longitude,
     );
 
+    final feelsLike =
+        weatherData.feelsLike ??
+        DerivedWeatherMetrics.feelsLike(
+          temperatureC: temperature,
+          month: now.month,
+          humidity: weatherData.humidity,
+          windSpeedMs: weatherData.windSpeed,
+        );
+
     return Weather(
       location: address,
       latitude: latitude,
       longitude: longitude,
       temperature: temperature,
-      condition: condition.condition,
-      description: condition.description,
+      condition: condition,
+      description: description,
       maxTemperature: weatherData.maxTemperature,
       minTemperature: weatherData.minTemperature,
       humidity: weatherData.humidity,
       windSpeed: weatherData.windSpeed,
       windDirection: weatherData.windDirection,
-      pressure: weatherData.pressure,
-      visibility:
-          weatherData.visibility ??
-          DerivedWeatherMetrics.visibilityKm(
-            humidity: weatherData.humidity,
-            precipitation: weatherData.precipitation,
-            skyCondition: skyCondition,
-            precipitationType: precipitationType,
-          ),
-      uvIndex:
-          weatherData.uvIndex ??
-          DerivedWeatherMetrics.uvIndex(
-            time: now,
-            latitude: latitude,
-            longitude: longitude,
-            skyCondition: skyCondition,
-            precipitationType: precipitationType,
-          ),
-      feelsLike: weatherData.feelsLike,
+      windSpeedLabel: weatherData.windSpeedLabel,
+      pressure: null,
+      visibility: visibility,
+      uvIndex: uvIndex,
+      feelsLike: feelsLike,
       precipitation: weatherData.precipitation,
-      precipitationProbability: weatherData.precipitationProbability,
+      precipitationProbability:
+          weatherData.precipitationProbability ??
+          DerivedWeatherMetrics.precipitationProbability(
+            precipitation: weatherData.precipitation,
+            precipitationType: precipitationType,
+            skyCondition: skyCondition,
+          ),
       precipitationType: precipitationType,
+      precipitationTypeCode: weatherData.precipitationTypeCode,
       skyCondition: skyCondition,
+      skyCode: weatherData.skyCode,
+      snowDepthCm: weatherData.snowDepthCm,
+      lightningStrength: weatherData.lightningStrength,
       sunrise: weatherData.sunrise ?? solar?.sunrise,
       sunset: weatherData.sunset ?? solar?.sunset,
-      icon: condition.condition,
-      lastUpdated: DateTime.now(),
+      icon: condition,
+      lastUpdated: now,
       dataSource: 'korea_weather_api',
       hourlyForecast: weatherData.hourlyForecast,
+      visibilityProvenance: visibilityProvenance,
+      uvProvenance: uvProvenance,
+      pressureProvenance: pressureProvenance,
+      airQuality: airQuality,
+      weatherWarnings: warnings,
+      normalizedCondition: normalizedCondition,
+      isStale: isStale,
+      staleReason: staleReason,
     );
   }
 
-  ({String condition, String description}) _determineWeatherCondition(
-    String skyCondition,
-    String precipitationType,
-  ) {
-    switch (precipitationType) {
-      case 'rain':
-        return (condition: 'rainy', description: '비');
-      case 'snow':
-        return (condition: 'snowy', description: '눈');
-      case 'rain_snow':
-        return (condition: 'sleet', description: '진눈깨비');
-      case 'drizzle':
-        return (condition: 'drizzle', description: '이슬비');
-    }
+  static bool _isRateLimitError(Object error) {
+    return error is ServerException && error.statusCode == 429;
+  }
 
-    switch (skyCondition) {
-      case 'clear':
-        return (condition: 'sunny', description: '맑음');
-      case 'partly_cloudy':
-        return (condition: 'partly_cloudy', description: '구름 조금');
-      case 'cloudy':
-        return (condition: 'cloudy', description: '흐림');
-      default:
-        return (condition: 'unknown', description: '정보 없음');
+  static String _deriveFailureReason(List<Object?> errors) {
+    for (final error in errors) {
+      if (_isRateLimitError(error ?? Object())) {
+        return 'rate_limit_429';
+      }
     }
+    return 'live_api_unavailable';
   }
 }

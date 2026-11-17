@@ -30,10 +30,13 @@ class FavoritesListPage extends ConsumerWidget {
       ),
       body: favorites.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const _EmptyState(
+        error: (_, __) => _EmptyState(
           icon: Icons.error_outline_rounded,
           title: AppStrings.favoritesLoadFailed,
           message: AppStrings.tryAgainLater,
+          actionLabel: AppStrings.retry,
+          onAction: () =>
+              ref.read(favoritesListProvider.notifier).refreshFavorites(),
         ),
         data: (items) => items.isEmpty
             ? const _EmptyState(
@@ -144,11 +147,15 @@ class _EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   const _EmptyState({
     required this.icon,
     required this.title,
     required this.message,
+    this.actionLabel,
+    this.onAction,
   });
 
   @override
@@ -170,6 +177,13 @@ class _EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyMedium,
             ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: AppSizes.spaceL),
+              FilledButton(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
+            ],
           ],
         ),
       ),

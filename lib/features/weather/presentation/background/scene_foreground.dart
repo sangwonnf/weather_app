@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
 
+import 'scene_palette.dart';
 import 'weather_scene.dart';
 
-/// 시간대에 맞춰 콘텐츠(텍스트·아이콘·글래스 카드)가 배경 위에서
-/// 읽히도록 전경 색 묶음을 제공합니다.
-///
-/// - 낮/저녁: 밝은 하늘 → 어두운 글자(기존 토스 그레이 계열)
-/// - 밤: 어두운 하늘 → 밝은 글자
+/// Foreground color tokens calibrated per `(WeatherScene, TimeOfDayBand)` for
+/// WCAG 2.1 readability (`CR-08`, `CR-09`, `UI-02`).
 @immutable
 class SceneForeground {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
-
-  /// 위치 아이콘 등 중립 아이콘 기본색.
   final Color iconColor;
-
-  /// 글래스 카드 채움색(반투명).
   final Color glassTint;
-
-  /// 글래스 카드 헤어라인 보더.
   final Color glassBorder;
-
-  /// 상단 원형 아이콘 버튼 배경.
   final Color circleButtonTint;
 
-  /// 밤 등 어두운 배경 여부 — 히어로 텍스트 그림자 보강에 사용.
+  /// Top hero/location text primary color (`CR-09` sky-luminance gated).
+  final Color heroPrimary;
+
+  /// Top hero/location text secondary color (`CR-09` sky-luminance gated).
+  final Color heroSecondary;
+
+  /// Shadows applied to hero text only on dark top backgrounds (`<= 0.30`).
+  final List<Shadow> heroShadows;
+
+  /// Sub-tile background fill inside glass cards (`CR-08`).
+  final Color tileFill;
+
+  /// Sub-tile hairline border inside glass cards (`CR-08`).
+  final Color tileBorder;
+
+  /// Dark glass surface mode (night or thunderstorm).
   final bool isDark;
 
   const SceneForeground({
@@ -36,45 +41,77 @@ class SceneForeground {
     required this.glassTint,
     required this.glassBorder,
     required this.circleButtonTint,
+    required this.heroPrimary,
+    required this.heroSecondary,
+    required this.heroShadows,
+    required this.tileFill,
+    required this.tileBorder,
     required this.isDark,
   });
 
-  /// 하늘(그라데이션) 위에 직접 놓이는 히어로 텍스트의 가독성 보강 그림자.
-  List<Shadow> get heroShadows => [
-    Shadow(
-      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-      blurRadius: 10,
-      offset: const Offset(0, 1),
-    ),
-  ];
+  static SceneForeground of(WeatherScene scene, TimeOfDayBand band) {
+    final palette = paletteFor(scene, band);
+    final skyTopLuminance = palette.skyGradient.first.computeLuminance();
+    final isBrightTopSky = skyTopLuminance > 0.30;
+    final isDarkCardSurface =
+        band == TimeOfDayBand.night || scene == WeatherScene.thunderstorm;
 
-  static SceneForeground of(TimeOfDayBand band) {
-    switch (band) {
-      case TimeOfDayBand.day:
-      case TimeOfDayBand.sunset:
-        // 밝은 하늘 → 어두운 글자 (토스 그레이)
-        return SceneForeground(
-          textPrimary: const Color(0xFF191F28),
-          textSecondary: const Color(0xFF4E5968),
-          textTertiary: const Color(0xFF6B7684),
-          iconColor: const Color(0xFF191F28),
-          glassTint: Colors.white.withValues(alpha: 0.55),
-          glassBorder: Colors.white.withValues(alpha: 0.60),
-          circleButtonTint: Colors.white.withValues(alpha: 0.24),
-          isDark: false,
-        );
-      case TimeOfDayBand.night:
-        // 어두운 하늘 → 밝은 글자
-        return SceneForeground(
-          textPrimary: Colors.white,
-          textSecondary: const Color(0xFFE5E8EB),
-          textTertiary: const Color(0xFFB0B8C1),
-          iconColor: Colors.white,
-          glassTint: const Color(0xFF191F28).withValues(alpha: 0.38),
-          glassBorder: Colors.white.withValues(alpha: 0.16),
-          circleButtonTint: Colors.white.withValues(alpha: 0.18),
-          isDark: true,
-        );
+    final Color heroPrimary;
+    final Color heroSecondary;
+    final List<Shadow> heroShadows;
+
+    if (isBrightTopSky) {
+      // CR-09: Bright daytime sky -> dark charcoal hero (>= 7.3:1 contrast, no shadows)
+      heroPrimary = const Color(0xFF191F28);
+      heroSecondary = const Color(0xFF333D4B);
+      heroShadows = const [];
+    } else {
+      // Dark top backgrounds (night, sunset, thunderstorm, rain* day + 0.22 top scrim)
+      heroPrimary = Colors.white;
+      heroSecondary = const Color(0xFFE5E8EB);
+      heroShadows = [
+        Shadow(
+          color: Colors.black.withValues(alpha: isDarkCardSurface ? 0.35 : 0.22),
+          blurRadius: 10,
+          offset: const Offset(0, 1),
+        ),
+      ];
     }
+
+    if (isDarkCardSurface) {
+      return SceneForeground(
+        textPrimary: Colors.white,
+        textSecondary: const Color(0xFFE5E8EB),
+        textTertiary: const Color(0xFFB0B8C1),
+        iconColor: Colors.white,
+        glassTint: const Color(0xFF191F28).withValues(alpha: 0.38),
+        glassBorder: Colors.white.withValues(alpha: 0.16),
+        circleButtonTint: Colors.white.withValues(alpha: 0.18),
+        heroPrimary: heroPrimary,
+        heroSecondary: heroSecondary,
+        heroShadows: heroShadows,
+        tileFill: Colors.white.withValues(alpha: 0.08),
+        tileBorder: Colors.white.withValues(alpha: 0.14),
+        isDark: true,
+      );
+    }
+
+    return SceneForeground(
+      textPrimary: const Color(0xFF191F28),
+      textSecondary: const Color(0xFF4E5968),
+      textTertiary: const Color(0xFF6B7684),
+      iconColor: const Color(0xFF191F28),
+      glassTint: Colors.white.withValues(alpha: 0.55),
+      glassBorder: Colors.white.withValues(alpha: 0.60),
+      circleButtonTint: isBrightTopSky
+          ? Colors.white.withValues(alpha: 0.42)
+          : Colors.white.withValues(alpha: 0.24),
+      heroPrimary: heroPrimary,
+      heroSecondary: heroSecondary,
+      heroShadows: heroShadows,
+      tileFill: Colors.white.withValues(alpha: 0.42),
+      tileBorder: Colors.white.withValues(alpha: 0.35),
+      isDark: false,
+    );
   }
 }

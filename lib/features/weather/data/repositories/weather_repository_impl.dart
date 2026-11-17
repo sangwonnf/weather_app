@@ -5,7 +5,6 @@ import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../../domain/repositories/weather_repository.dart';
 import '../services/real_weather_service.dart';
-import '../services/korea_weather_service.dart';
 import '../services/location_service.dart';
 import '../../../../core/utils/logger_utils.dart';
 import '../../../../shared/location/location.dart';
@@ -102,7 +101,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         return const Left(NetworkFailure());
       }
 
-      final forecast = await KoreaWeatherService.getForecast(
+      final forecast = await weatherService.getDailyForecastForCoordinates(
         latitude: locationInfo.latitude,
         longitude: locationInfo.longitude,
       );
@@ -211,7 +210,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
     try {
       LoggerUtils.info('좌표별 날씨 예보 조회 시작: ($lat, $lon)');
 
-      final forecast = await KoreaWeatherService.getForecast(
+      final forecast = await weatherService.getDailyForecastForCoordinates(
         latitude: lat,
         longitude: lon,
       );

@@ -42,7 +42,7 @@ void main() {
         ],
         child: MaterialApp(
           home: WeatherRadarCard(
-            fg: SceneForeground.of(TimeOfDayBand.day),
+            fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
           ),
         ),
       ),
@@ -88,7 +88,7 @@ void main() {
           path: '/',
           builder: (context, state) => SingleChildScrollView(
             child: WeatherRadarCard(
-              fg: SceneForeground.of(TimeOfDayBand.day),
+              fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
               isThumbnail: true,
               onOpenDetails: () => context.push('/radar'),
             ),

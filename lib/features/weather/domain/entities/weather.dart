@@ -1,19 +1,20 @@
 import 'package:equatable/equatable.dart';
 
+import 'air_quality.dart';
 import 'hourly_weather.dart';
+import 'observation_provenance.dart';
+import 'weather_condition_type.dart';
+import 'weather_warning.dart';
 
 class Weather extends Equatable {
-  //
   final String location;
   final double latitude;
   final double longitude;
 
-  //
   final double temperature;
   final String condition;
   final String description;
 
-  //
   final double? maxTemperature;
   final double? minTemperature;
   final double? feelsLike;
@@ -24,23 +25,34 @@ class Weather extends Equatable {
   final double? visibility;
   final int? uvIndex;
 
-  //   ()
   final double? precipitation;
   final int? precipitationProbability;
-  final String precipitationType; // none, rain, snow, rain_snow
+  final String
+  precipitationType; // none, rain, showers, drizzle, sleet, snow, snow_flurry
   final String skyCondition; // clear, partly_cloudy, cloudy
 
-  // /
   final DateTime? sunrise;
   final DateTime? sunset;
 
-  // UI
   final String icon;
   final DateTime lastUpdated;
 
-  //
   final String dataSource; // 'korea_weather_api', 'fallback', etc.
   final List<HourlyWeather> hourlyForecast;
+
+  final ObservationProvenance visibilityProvenance;
+  final ObservationProvenance uvProvenance;
+  final ObservationProvenance pressureProvenance;
+  final AirQuality? airQuality;
+  final double? lightningStrength;
+  final List<WeatherWarning> weatherWarnings;
+  final int? precipitationTypeCode;
+  final int? skyCode;
+  final double? snowDepthCm;
+  final String? windSpeedLabel;
+  final WeatherConditionType? normalizedCondition;
+  final bool isStale;
+  final String? staleReason;
 
   const Weather({
     required this.location,
@@ -68,7 +80,42 @@ class Weather extends Equatable {
     required this.lastUpdated,
     required this.dataSource,
     this.hourlyForecast = const [],
+    this.visibilityProvenance = ObservationProvenance.unavailable,
+    this.uvProvenance = ObservationProvenance.unavailable,
+    this.pressureProvenance = ObservationProvenance.unavailable,
+    this.airQuality,
+    this.lightningStrength,
+    this.weatherWarnings = const [],
+    this.precipitationTypeCode,
+    this.skyCode,
+    this.snowDepthCm,
+    this.windSpeedLabel,
+    this.normalizedCondition,
+    this.isStale = false,
+    this.staleReason,
   });
+
+  double? get lightningImpact => lightningStrength;
+
+  WeatherConditionType get resolvedCondition =>
+      normalizedCondition ??
+      WeatherConditionType.resolve(
+        condition: condition,
+        skyCondition: skyCondition,
+        precipitationType: precipitationType,
+        precipitationTypeCode: precipitationTypeCode,
+        precipitationMm: precipitation,
+        snowDepthCm: snowDepthCm,
+        lightningStrength: lightningStrength,
+        visibilityProvenance: visibilityProvenance,
+        visibilityKm: visibility,
+        isHeavyRainWarning: weatherWarnings.any(
+          (w) => w.kind == WeatherWarningKind.heavyRain,
+        ),
+        isHeavySnowWarning: weatherWarnings.any(
+          (w) => w.kind == WeatherWarningKind.heavySnow,
+        ),
+      );
 
   @override
   List<Object?> get props => [
@@ -97,6 +144,19 @@ class Weather extends Equatable {
     lastUpdated,
     dataSource,
     hourlyForecast,
+    visibilityProvenance,
+    uvProvenance,
+    pressureProvenance,
+    airQuality,
+    lightningStrength,
+    weatherWarnings,
+    precipitationTypeCode,
+    skyCode,
+    snowDepthCm,
+    windSpeedLabel,
+    normalizedCondition,
+    isStale,
+    staleReason,
   ];
 
   Weather copyWith({
@@ -125,6 +185,19 @@ class Weather extends Equatable {
     DateTime? lastUpdated,
     String? dataSource,
     List<HourlyWeather>? hourlyForecast,
+    ObservationProvenance? visibilityProvenance,
+    ObservationProvenance? uvProvenance,
+    ObservationProvenance? pressureProvenance,
+    AirQuality? airQuality,
+    double? lightningStrength,
+    List<WeatherWarning>? weatherWarnings,
+    int? precipitationTypeCode,
+    int? skyCode,
+    double? snowDepthCm,
+    String? windSpeedLabel,
+    WeatherConditionType? normalizedCondition,
+    bool? isStale,
+    String? staleReason,
   }) {
     return Weather(
       location: location ?? this.location,
@@ -152,6 +225,19 @@ class Weather extends Equatable {
       lastUpdated: lastUpdated ?? this.lastUpdated,
       dataSource: dataSource ?? this.dataSource,
       hourlyForecast: hourlyForecast ?? this.hourlyForecast,
+      visibilityProvenance: visibilityProvenance ?? this.visibilityProvenance,
+      uvProvenance: uvProvenance ?? this.uvProvenance,
+      pressureProvenance: pressureProvenance ?? this.pressureProvenance,
+      airQuality: airQuality ?? this.airQuality,
+      lightningStrength: lightningStrength ?? this.lightningStrength,
+      weatherWarnings: weatherWarnings ?? this.weatherWarnings,
+      precipitationTypeCode: precipitationTypeCode ?? this.precipitationTypeCode,
+      skyCode: skyCode ?? this.skyCode,
+      snowDepthCm: snowDepthCm ?? this.snowDepthCm,
+      windSpeedLabel: windSpeedLabel ?? this.windSpeedLabel,
+      normalizedCondition: normalizedCondition ?? this.normalizedCondition,
+      isStale: isStale ?? this.isStale,
+      staleReason: staleReason ?? this.staleReason,
     );
   }
 }

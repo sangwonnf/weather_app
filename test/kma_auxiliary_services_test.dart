@@ -1,0 +1,615 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:weather_app/features/weather/data/services/kma_uv_index_service.dart';
+import 'package:weather_app/features/weather/data/services/kma_warning_service.dart';
+import 'package:weather_app/features/weather/data/services/location_service.dart';
+import 'package:weather_app/features/weather/data/services/real_weather_service.dart';
+import 'package:weather_app/features/weather/domain/derived_weather_metrics.dart';
+import 'package:weather_app/features/weather/domain/entities/observation_provenance.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_condition_type.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_warning.dart';
+
+class _StubLocationService extends LocationService {
+  @override
+  Future<String?> getAddressFromCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    return '서울특별시 중구 명동';
+  }
+}
+
+http.Response _jsonResponse(
+  Map<String, dynamic> payload, {
+  int statusCode = 200,
+}) {
+  return http.Response.bytes(
+    utf8.encode(jsonEncode(payload)),
+    statusCode,
+    headers: const {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
+void main() {
+  group('KmaWarningService (GAP-04)', () {
+    test('treats resultCode=03 (NO_DATA) as empty list and caches for 15m', () async {
+      var httpCalls = 0;
+      var now = DateTime(2026, 11, 17, 12, 0);
+      final client = MockClient((request) async {
+        httpCalls++;
+        expect(request.url.path, contains('WthrWrnInfoService/getPwnStatus'));
+        return _jsonResponse({
+          'response': {
+            'header': {'resultCode': '03', 'resultMsg': 'NO_DATA'},
+            'body': {'items': ''},
+          },
+        });
+      });
+
+      final service = KmaWarningService(
+        client: client,
+        apiKey: 'dummy_kma_key',
+        nowProvider: () => now,
+      );
+
+      final first = await service.getActiveWarnings(address: '서울특별시 종로구');
+      expect(first, isEmpty);
+      expect(httpCalls, 1);
+
+      now = now.add(const Duration(minutes: 10));
+      final second = await service.getActiveWarnings(address: '부산광역시 해운대구');
+      expect(second, isEmpty);
+      expect(httpCalls, 1);
+
+      now = now.add(const Duration(minutes: 6));
+      final third = await service.getActiveWarnings(address: '서울특별시 종로구');
+      expect(third, isEmpty);
+      expect(httpCalls, 2);
+    });
+
+    test(
+      'parses t6 status lines, matches city/sigungu accurately, and shares cache',
+      () async {
+        var httpCalls = 0;
+        final now = DateTime(2026, 11, 17, 12, 0);
+        final client = MockClient((request) async {
+          httpCalls++;
+          return _jsonResponse({
+            'response': {
+              'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+              'body': {
+                'items': {
+                  'item': [
+                    {
+                      'tmFc': '202611171130',
+                      't6':
+                          'o 호우경보 : 경기도(수원시, 용인시), 서울\n'
+                          'o 대설주의보 : 강원도(강릉시평지)\n'
+                          'o 강풍주의보 : 부산, 제주도',
+                    },
+                  ],
+                },
+              },
+            },
+          });
+        });
+
+        final service = KmaWarningService(
+          client: client,
+          apiKey: 'dummy_kma_key',
+          nowProvider: () => now,
+        );
+
+        final seoulWarnings = await service.getActiveWarnings(
+          address: '서울특별시 종로구 세종로',
+        );
+        expect(seoulWarnings, hasLength(1));
+        expect(seoulWarnings.first.title, '호우경보');
+        expect(seoulWarnings.first.kind, WeatherWarningKind.heavyRain);
+        expect(seoulWarnings.first.severity, WeatherWarningSeverity.warning);
+
+        final suwonWarnings = await service.getActiveWarnings(
+          address: '경기도 수원시 영통구',
+        );
+        expect(suwonWarnings.map((w) => w.kind), [WeatherWarningKind.heavyRain]);
+
+        // Non-listed Gyeonggi city must not inherit Suwon's localized warning
+        final hwaseongWarnings = await service.getActiveWarnings(
+          address: '경기도 화성시 동탄',
+        );
+        expect(hwaseongWarnings, isEmpty);
+
+        final busanWarnings = await service.getActiveWarnings(
+          address: '부산광역시 해운대구',
+        );
+        expect(busanWarnings.map((w) => w.kind), [WeatherWarningKind.strongWind]);
+        expect(busanWarnings.first.severity, WeatherWarningSeverity.advisory);
+
+        expect(httpCalls, 1);
+      },
+    );
+
+    test('enters 20m cooldown on 429 and returns empty non-blockingly', () async {
+      var httpCalls = 0;
+      var now = DateTime(2026, 11, 17, 12, 0);
+      final client = MockClient((_) async {
+        httpCalls++;
+        return http.Response('Too Many Requests', 429);
+      });
+
+      final service = KmaWarningService(
+        client: client,
+        apiKey: 'dummy_kma_key',
+        nowProvider: () => now,
+      );
+
+      expect(await service.getActiveWarnings(address: '서울특별시 중구'), isEmpty);
+      expect(service.isInRateLimitCooldown, isTrue);
+      expect(httpCalls, 1);
+
+      now = now.add(const Duration(minutes: 5));
+      expect(await service.getActiveWarnings(address: '서울특별시 중구'), isEmpty);
+      expect(httpCalls, 1);
+    });
+  });
+
+  group('KmaUvIndexService (GAP-03 LivingWthrIdxServiceV5)', () {
+    test('queries LivingWthrIdxServiceV5/getUVIdxV5 (never V4) and caches 60m', () async {
+      var httpCalls = 0;
+      var now = DateTime(2026, 11, 17, 12, 0);
+      Uri? capturedUri;
+
+      final client = MockClient((request) async {
+        httpCalls++;
+        capturedUri = request.url;
+        expect(request.url.path, contains('LivingWthrIdxServiceV5/getUVIdxV5'));
+        expect(request.url.path, isNot(contains('V4')));
+        expect(request.url.path, isNot(contains('getSenTaIdx')));
+        return _jsonResponse({
+          'response': {
+            'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+            'body': {
+              'items': {
+                'item': [
+                  {
+                    'code': 'A07_1',
+                    'areaNo': '1100000000',
+                    'date': '2026111706',
+                    'h0': '2',
+                    'h3': '4',
+                    'h6': '7',
+                    'h9': '3',
+                  },
+                ],
+              },
+            },
+          },
+        });
+      });
+
+      final service = KmaUvIndexService(
+        client: client,
+        apiKey: 'dummy_kma_key',
+        nowProvider: () => now,
+      );
+
+      // 12:00 is +6h from 06:00 issuance -> selects h6 == 7
+      final uv = await service.getUvIndex(
+        latitude: 37.5665,
+        longitude: 126.9780,
+        address: '서울특별시 중구',
+      );
+      expect(uv, 7);
+      expect(capturedUri?.queryParameters['areaNo'], '1100000000');
+      expect(capturedUri?.queryParameters['time'], '2026111706');
+      expect(httpCalls, 1);
+
+      // 30m later -> cached
+      now = now.add(const Duration(minutes: 30));
+      final cachedUv = await service.getUvIndex(
+        latitude: 37.5665,
+        longitude: 126.9780,
+        address: '서울특별시 중구',
+      );
+      expect(cachedUv, 7);
+      expect(httpCalls, 1);
+
+      // 65m later -> cache expired
+      now = now.add(const Duration(minutes: 35));
+      await service.getUvIndex(
+        latitude: 37.5665,
+        longitude: 126.9780,
+        address: '서울특별시 중구',
+      );
+      expect(httpCalls, 2);
+    });
+
+    test('returns null cleanly on NO_DATA (03) or HTTP failure', () async {
+      final client = MockClient((_) async {
+        return _jsonResponse({
+          'response': {
+            'header': {'resultCode': '03', 'resultMsg': 'NO_DATA'},
+          },
+        });
+      });
+
+      final service = KmaUvIndexService(
+        client: client,
+        apiKey: 'dummy_kma_key',
+        nowProvider: () => DateTime(2026, 11, 17, 12, 0),
+      );
+
+      final uv = await service.getUvIndex(
+        latitude: 35.1796,
+        longitude: 129.0756,
+        address: '부산광역시 해운대구',
+      );
+      expect(uv, isNull);
+    });
+  });
+
+  group('RealWeatherService P1 auxiliary integration', () {
+    test(
+      'uses forecastDerived uvIndex on V5 success and attaches active warnings',
+      () async {
+        final fixedNow = DateTime(2026, 7, 15, 13, 0);
+        final client = MockClient((request) async {
+          final path = request.url.path;
+          if (path.endsWith('/getVilageFcst')) {
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                'body': {
+                  'totalCount': 3,
+                  'items': {
+                    'item': [
+                      _kmaItem('20260715', '1300', 'TMP', '28'),
+                      _kmaItem('20260715', '1300', 'SKY', '1'),
+                      _kmaItem('20260715', '1300', 'PTY', '0'),
+                    ],
+                  },
+                },
+              },
+            });
+          }
+          if (path.endsWith('/getUltraSrtFcst')) {
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                'body': {
+                  'items': {
+                    'item': [
+                      _kmaFcstValueItem('20260715', '1300', 'SKY', '1'),
+                      _kmaFcstValueItem('20260715', '1300', 'LGT', '0'),
+                    ],
+                  },
+                },
+              },
+            });
+          }
+          if (path.endsWith('/getUltraSrtNcst')) {
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                'body': {
+                  'items': {
+                    'item': [
+                      {'category': 'T1H', 'obsrValue': '29.0'},
+                      {'category': 'REH', 'obsrValue': '65'},
+                      {'category': 'WSD', 'obsrValue': '4.0'},
+                      {'category': 'PTY', 'obsrValue': '0'},
+                    ],
+                  },
+                },
+              },
+            });
+          }
+          if (path.contains('getUVIdxV5')) {
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                'body': {
+                  'items': {
+                    'item': [
+                      {
+                        'areaNo': '1100000000',
+                        'date': '2026071506',
+                        'h0': '2',
+                        'h6': '9',
+                      },
+                    ],
+                  },
+                },
+              },
+            });
+          }
+          if (path.contains('getPwnStatus')) {
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                'body': {
+                  'items': {
+                    'item': [
+                      {'tmFc': '202607151200', 't6': 'o 폭염주의보 : 서울'},
+                    ],
+                  },
+                },
+              },
+            });
+          }
+          return http.Response('Not Found', 404);
+        });
+
+        final service = RealWeatherService(
+          locationService: _StubLocationService(),
+          httpClient: client,
+          kmaApiKey: 'dummy_kma_key',
+          nowProvider: () => fixedNow,
+          warningService: KmaWarningService(
+            client: client,
+            apiKey: 'dummy_kma_key',
+            nowProvider: () => fixedNow,
+          ),
+          uvIndexService: KmaUvIndexService(
+            client: client,
+            apiKey: 'dummy_kma_key',
+            nowProvider: () => fixedNow,
+          ),
+        );
+
+        final weather = await service.getWeatherForCoordinates(
+          latitude: 37.5665,
+          longitude: 126.9780,
+          address: '서울특별시 중구',
+        );
+
+        expect(weather, isNotNull);
+        expect(weather!.uvIndex, 9);
+        expect(weather.uvProvenance, ObservationProvenance.forecastDerived);
+        expect(weather.weatherWarnings, hasLength(1));
+        expect(weather.weatherWarnings.first.kind, WeatherWarningKind.heatWave);
+      },
+    );
+
+    test('falls back to heuristicEstimated UV when getUVIdxV5 fails', () async {
+      final fixedNow = DateTime(2026, 7, 15, 13, 0);
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/getVilageFcst')) {
+          return _jsonResponse({
+            'response': {
+              'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+              'body': {
+                'totalCount': 3,
+                'items': {
+                  'item': [
+                    _kmaItem('20260715', '1300', 'TMP', '28'),
+                    _kmaItem('20260715', '1300', 'SKY', '1'),
+                    _kmaItem('20260715', '1300', 'PTY', '0'),
+                  ],
+                },
+              },
+            },
+          });
+        }
+        if (path.endsWith('/getUltraSrtFcst')) {
+          return _jsonResponse({
+            'response': {
+              'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+              'body': {
+                'items': {
+                  'item': [_kmaFcstValueItem('20260715', '1300', 'SKY', '1')],
+                },
+              },
+            },
+          });
+        }
+        if (path.endsWith('/getUltraSrtNcst')) {
+          return _jsonResponse({
+            'response': {
+              'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+              'body': {
+                'items': {
+                  'item': [
+                    {'category': 'T1H', 'obsrValue': '29.0'},
+                    {'category': 'PTY', 'obsrValue': '0'},
+                  ],
+                },
+              },
+            },
+          });
+        }
+        if (path.contains('getUVIdxV5')) {
+          return http.Response('Service Unavailable', 503);
+        }
+        return _jsonResponse({
+          'response': {
+            'header': {'resultCode': '03', 'resultMsg': 'NO_DATA'},
+          },
+        });
+      });
+
+      final service = RealWeatherService(
+        locationService: _StubLocationService(),
+        httpClient: client,
+        kmaApiKey: 'dummy_kma_key',
+        nowProvider: () => fixedNow,
+        warningService: KmaWarningService(
+          client: client,
+          apiKey: 'dummy_kma_key',
+          nowProvider: () => fixedNow,
+        ),
+        uvIndexService: KmaUvIndexService(
+          client: client,
+          apiKey: 'dummy_kma_key',
+          nowProvider: () => fixedNow,
+        ),
+      );
+
+      final weather = await service.getWeatherForCoordinates(
+        latitude: 37.5665,
+        longitude: 126.9780,
+        address: '서울특별시 중구',
+      );
+
+      final expectedHeuristic = DerivedWeatherMetrics.uvIndex(
+        time: fixedNow,
+        latitude: 37.5665,
+        longitude: 126.9780,
+        skyCondition: 'clear',
+        precipitationType: 'none',
+      );
+      expect(weather, isNotNull);
+      expect(weather!.uvIndex, expectedHeuristic);
+      expect(weather.uvProvenance, ObservationProvenance.heuristicEstimated);
+      expect(weather.weatherWarnings, isEmpty);
+    });
+
+    test(
+      'promotes light rain and moderate snow to rain_heavy / snow_heavy under active warnings',
+      () async {
+        final fixedNow = DateTime(2026, 11, 17, 13, 0);
+        Future<void> verifyWarningPromotion({
+          required String ptyCode,
+          required String warningLine,
+          required String expectedCondition,
+          required WeatherConditionType expectedType,
+        }) async {
+          final client = MockClient((request) async {
+            final path = request.url.path;
+            if (path.endsWith('/getVilageFcst')) {
+              return _jsonResponse({
+                'response': {
+                  'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                  'body': {
+                    'totalCount': 3,
+                    'items': {
+                      'item': [
+                        _kmaItem('20261117', '1300', 'TMP', '12'),
+                        _kmaItem('20261117', '1300', 'SKY', '4'),
+                        _kmaItem('20261117', '1300', 'PTY', ptyCode),
+                        if (ptyCode == '3') _kmaItem('20261117', '1300', 'SNO', '1.5cm'),
+                      ],
+                    },
+                  },
+                },
+              });
+            }
+            if (path.endsWith('/getUltraSrtFcst')) {
+              return _jsonResponse({
+                'response': {
+                  'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                  'body': {
+                    'items': {
+                      'item': [
+                        _kmaFcstValueItem('20261117', '1300', 'SKY', '4'),
+                        _kmaFcstValueItem('20261117', '1300', 'PTY', ptyCode),
+                      ],
+                    },
+                  },
+                },
+              });
+            }
+            if (path.endsWith('/getUltraSrtNcst')) {
+              return _jsonResponse({
+                'response': {
+                  'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                  'body': {
+                    'items': {
+                      'item': [
+                        {'category': 'T1H', 'obsrValue': '12.0'},
+                        {'category': 'PTY', 'obsrValue': ptyCode},
+                        if (ptyCode == '1') {'category': 'RN1', 'obsrValue': '5.0'},
+                      ],
+                    },
+                  },
+                },
+              });
+            }
+            if (path.contains('getPwnStatus')) {
+              return _jsonResponse({
+                'response': {
+                  'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+                  'body': {
+                    'items': {
+                      'item': [
+                        {'tmFc': '202611171200', 't6': warningLine},
+                      ],
+                    },
+                  },
+                },
+              });
+            }
+            return _jsonResponse({
+              'response': {
+                'header': {'resultCode': '03', 'resultMsg': 'NO_DATA'},
+              },
+            });
+          });
+
+          final service = RealWeatherService(
+            locationService: _StubLocationService(),
+            httpClient: client,
+            kmaApiKey: 'dummy_kma_key',
+            nowProvider: () => fixedNow,
+            warningService: KmaWarningService(
+              client: client,
+              apiKey: 'dummy_kma_key',
+              nowProvider: () => fixedNow,
+            ),
+          );
+
+          final weather = await service.getWeatherForCoordinates(
+            latitude: 37.5665,
+            longitude: 126.9780,
+            address: '서울특별시 중구',
+          );
+
+          expect(weather, isNotNull);
+          expect(weather!.condition, expectedCondition);
+          expect(weather.normalizedCondition, expectedType);
+        }
+
+        await verifyWarningPromotion(
+          ptyCode: '1',
+          warningLine: 'o 호우경보 : 서울',
+          expectedCondition: 'rain_heavy',
+          expectedType: WeatherConditionType.rainHeavy,
+        );
+        await verifyWarningPromotion(
+          ptyCode: '3',
+          warningLine: 'o 대설주의보 : 서울',
+          expectedCondition: 'snow_heavy',
+          expectedType: WeatherConditionType.snowHeavy,
+        );
+      },
+    );
+  });
+}
+
+Map<String, dynamic> _kmaItem(
+  String date,
+  String time,
+  String category,
+  String value,
+) => {
+  'fcstDate': date,
+  'fcstTime': time,
+  'category': category,
+  'fcstValue': value,
+};
+
+Map<String, dynamic> _kmaFcstValueItem(
+  String date,
+  String time,
+  String category,
+  String value,
+) => {
+  'fcstDate': date,
+  'fcstTime': time,
+  'category': category,
+  'fcstValue': value,
+};

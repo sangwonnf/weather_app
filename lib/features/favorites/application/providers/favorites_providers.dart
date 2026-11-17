@@ -44,8 +44,9 @@ class FavoritesList extends _$FavoritesList {
     required double latitude,
     required double longitude,
   }) async {
+    final existingLoaded = state.valueOrNull;
     try {
-      final currentFavorites = state.valueOrNull ?? const [];
+      final currentFavorites = existingLoaded ?? await _loadFavorites();
       final isDuplicate = currentFavorites.any(
         (favorite) =>
             (favorite.latitude - latitude).abs() < 0.001 &&
@@ -71,13 +72,17 @@ class FavoritesList extends _$FavoritesList {
         },
       );
     } catch (error, stackTrace) {
-      state = AsyncValue.error(error, stackTrace);
+      if (existingLoaded == null) {
+        state = AsyncValue.error(error, stackTrace);
+      }
       return false;
     }
   }
 
   Future<bool> removeFavorite(int id) async {
+    final existingLoaded = state.valueOrNull;
     try {
+      final currentFavorites = existingLoaded ?? await _loadFavorites();
       final repository = await ref.read(favoritesRepositoryProvider.future);
       final result = await repository.removeFavorite(id);
       return result.fold(
@@ -85,7 +90,6 @@ class FavoritesList extends _$FavoritesList {
           throw failure;
         },
         (_) {
-          final currentFavorites = state.valueOrNull ?? const [];
           state = AsyncValue.data(
             currentFavorites.where((favorite) => favorite.id != id).toList(),
           );
@@ -93,7 +97,9 @@ class FavoritesList extends _$FavoritesList {
         },
       );
     } catch (error, stackTrace) {
-      state = AsyncValue.error(error, stackTrace);
+      if (existingLoaded == null) {
+        state = AsyncValue.error(error, stackTrace);
+      }
       return false;
     }
   }
