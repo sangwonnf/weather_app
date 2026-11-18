@@ -18,11 +18,13 @@ class WeatherPreviewConfig {
   final WeatherScene? sceneOverride;
   final TimeOfDayBand? bandOverride;
   final AirQualityGrade? airQualityOverride;
+  final WeatherIconStyle iconStyle;
 
   const WeatherPreviewConfig({
     this.sceneOverride,
     this.bandOverride,
     this.airQualityOverride,
+    this.iconStyle = WeatherIconStyle.flatVector,
   });
 
   static const WeatherPreviewConfig none = WeatherPreviewConfig();
@@ -37,6 +39,7 @@ class WeatherPreviewConfig {
     bool clearBand = false,
     AirQualityGrade? airQualityOverride,
     bool clearAirQuality = false,
+    WeatherIconStyle? iconStyle,
   }) {
     return WeatherPreviewConfig(
       sceneOverride: clearScene ? null : (sceneOverride ?? this.sceneOverride),
@@ -44,6 +47,7 @@ class WeatherPreviewConfig {
       airQualityOverride: clearAirQuality
           ? null
           : (airQualityOverride ?? this.airQualityOverride),
+      iconStyle: iconStyle ?? this.iconStyle,
     );
   }
 
@@ -624,9 +628,37 @@ class WeatherScenePreviewSheet extends StatelessWidget {
                 if (currentConfig.isActive)
                   TextButton.icon(
                     key: const ValueKey('weather_preview_reset_button'),
-                    onPressed: () => onConfigChanged(WeatherPreviewConfig.none),
+                    onPressed: () => onConfigChanged(
+                      WeatherPreviewConfig(iconStyle: currentConfig.iconStyle),
+                    ),
                     icon: const Icon(Icons.restart_alt_rounded, size: 18),
                     label: const Text(AppStrings.weatherPreviewReset),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.spaceM),
+            Text(
+              AppStrings.weatherPreviewSectionIconStyle,
+              style: AppTextStyles.labelLarge,
+            ),
+            const SizedBox(height: AppSizes.spaceS),
+            Wrap(
+              spacing: AppSizes.spaceS,
+              runSpacing: AppSizes.spaceS,
+              children: [
+                for (final style in WeatherIconStyle.values)
+                  _PreviewChip(
+                    chipKey: ValueKey('preview_icon_style_${style.name}'),
+                    label: style.label,
+                    leading: WeatherIcon(
+                      condition: 'partly_cloudy',
+                      size: 20,
+                      styleOverride: style,
+                    ),
+                    selected: currentConfig.iconStyle == style,
+                    onTap: () => onConfigChanged(
+                      currentConfig.copyWith(iconStyle: style),
+                    ),
                   ),
               ],
             ),
@@ -655,6 +687,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
                     leading: WeatherIcon(
                       condition: WeatherPreviewConfig.iconConditionForScene(scene),
                       size: 18,
+                      styleOverride: currentConfig.iconStyle,
                     ),
                     selected: currentConfig.sceneOverride == scene,
                     onTap: () => onConfigChanged(

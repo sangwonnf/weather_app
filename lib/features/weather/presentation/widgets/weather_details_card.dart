@@ -9,6 +9,7 @@ import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_warning.dart';
 import '../background/scene_foreground.dart';
 import 'glass_card.dart';
+import 'weather_icon.dart';
 
 /// 날씨 상세 정보 — 2×3 미니 타일과 강수/일출/일몰 요약 카드.
 class WeatherDetailsCard extends StatelessWidget {
@@ -30,8 +31,7 @@ class WeatherDetailsCard extends StatelessWidget {
     );
     final isStrongWind = (weather.windSpeed ?? 0) >= 9.0 || hasStrongWindWarning;
     final isExplicitNoPrecip =
-        weather.precipitationTypeCode == 0 ||
-        weather.precipitationType == 'none';
+        weather.precipitationTypeCode == 0 || weather.precipitationType == 'none';
     final hasPrecipitation =
         !isExplicitNoPrecip &&
         ((weather.precipitation != null && weather.precipitation! > 0) ||
@@ -94,7 +94,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.drop_fill,
+                          metric: WeatherDetailMetric.humidity,
                           iconColor: AppColors.rainy,
                           label: AppStrings.humidity,
                           value: weather.humidity == null ? '-' : '${weather.humidity}%',
@@ -107,7 +107,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.wind,
+                          metric: WeatherDetailMetric.windSpeed,
                           iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
                           label: AppStrings.windSpeed,
                           value: formatWindDisplay(
@@ -125,7 +125,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.gauge,
+                          metric: WeatherDetailMetric.pressure,
                           iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
                           label: AppStrings.pressure,
                           value: weather.pressure == null
@@ -151,7 +151,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.eye_fill,
+                          metric: WeatherDetailMetric.visibility,
                           iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
                           label: AppStrings.visibility,
                           value: weather.visibility == null
@@ -172,7 +172,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.sun_max_fill,
+                          metric: WeatherDetailMetric.uvIndex,
                           iconColor: AppColors.sunny,
                           label: AppStrings.uvIndex,
                           value: weather.uvIndex == null ? '-' : '${weather.uvIndex}',
@@ -191,7 +191,7 @@ class WeatherDetailsCard extends StatelessWidget {
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
-                          icon: CupertinoIcons.thermometer_sun,
+                          metric: WeatherDetailMetric.feelsLike,
                           iconColor: AppColors.secondary,
                           label: AppStrings.feelsLike,
                           value: weather.feelsLike == null
@@ -264,8 +264,7 @@ class WeatherSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExplicitNoPrecip =
-        weather.precipitationTypeCode == 0 ||
-        weather.precipitationType == 'none';
+        weather.precipitationTypeCode == 0 || weather.precipitationType == 'none';
     final isPrecipitating =
         !isExplicitNoPrecip &&
         ((weather.precipitation != null && weather.precipitation! > 0) ||
@@ -287,7 +286,7 @@ class WeatherSummaryCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _SummaryColumn(
-                  icon: CupertinoIcons.drop_fill,
+                  metric: WeatherDetailMetric.precipitationProbability,
                   iconColor: AppColors.rainy,
                   label: AppStrings.precipitationProbability,
                   value: weather.precipitationProbability == null
@@ -300,7 +299,7 @@ class WeatherSummaryCard extends StatelessWidget {
               Container(width: 1, color: fg.glassBorder),
               Expanded(
                 child: _SummaryColumn(
-                  icon: CupertinoIcons.sunrise_fill,
+                  metric: WeatherDetailMetric.sunrise,
                   iconColor: AppColors.sunrise,
                   label: AppStrings.sunrise,
                   value: _formatTime(weather.sunrise),
@@ -310,7 +309,7 @@ class WeatherSummaryCard extends StatelessWidget {
               Container(width: 1, color: fg.glassBorder),
               Expanded(
                 child: _SummaryColumn(
-                  icon: CupertinoIcons.sunset_fill,
+                  metric: WeatherDetailMetric.sunset,
                   iconColor: AppColors.sunrise,
                   label: AppStrings.sunset,
                   value: _formatTime(weather.sunset),
@@ -334,7 +333,7 @@ String _formatTime(DateTime? dateTime) {
 
 class _DetailTile extends StatelessWidget {
   final SceneForeground fg;
-  final IconData icon;
+  final WeatherDetailMetric metric;
   final Color iconColor;
   final String label;
   final String value;
@@ -344,7 +343,7 @@ class _DetailTile extends StatelessWidget {
 
   const _DetailTile({
     required this.fg,
-    required this.icon,
+    required this.metric,
     required this.iconColor,
     required this.label,
     required this.value,
@@ -370,8 +369,12 @@ class _DetailTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 15, color: iconColor),
-                const SizedBox(width: 4),
+                WeatherDetailIcon(
+                  metric: metric,
+                  size: 20,
+                  fallbackColor: iconColor,
+                ),
+                const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     label,
@@ -468,7 +471,7 @@ class _DetailTile extends StatelessWidget {
 }
 
 class _SummaryColumn extends StatelessWidget {
-  final IconData icon;
+  final WeatherDetailMetric metric;
   final Color iconColor;
   final String label;
   final String value;
@@ -476,7 +479,7 @@ class _SummaryColumn extends StatelessWidget {
   final SceneForeground fg;
 
   const _SummaryColumn({
-    required this.icon,
+    required this.metric,
     required this.iconColor,
     required this.label,
     required this.value,
@@ -494,10 +497,14 @@ class _SummaryColumn extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
+            spacing: 5,
             runSpacing: 2,
             children: [
-              Icon(icon, size: 17, color: iconColor),
+              WeatherDetailIcon(
+                metric: metric,
+                size: 22,
+                fallbackColor: iconColor,
+              ),
               Text(
                 label,
                 maxLines: 2,

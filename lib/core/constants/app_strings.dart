@@ -15,6 +15,11 @@ class AppStrings {
   static const String weatherForecast = '주간 예보';
   static const String weatherIconPreview = '날씨 화면 미리보기';
   static const String weatherPreviewSubtitle = '날씨·시간대·미세먼지 상태를 임시 선택해 화면을 확인합니다';
+  static const String weatherPreviewSectionIconStyle = '아이콘 스타일 (4종)';
+  static const String iconStyleFlatVector = '1. 매트 클레이 입체 (추천)';
+  static const String iconStyleGlassGradient = '2. 매트 클레이 타일';
+  static const String iconStyleSoft3d = '3. 쿠퍼티노 멀티컬러';
+  static const String iconStyleClassicFont = '4. 쿠퍼티노 단색';
   static const String weatherPreviewSectionScene = '날씨 상태 (13종)';
   static const String weatherPreviewSectionTimeBand = '시간대 (3종)';
   static const String weatherPreviewSectionAirQuality = '미세먼지 등급';

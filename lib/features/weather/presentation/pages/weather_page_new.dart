@@ -23,6 +23,7 @@ import '../widgets/forecast_card.dart';
 import '../widgets/hourly_forecast_card.dart';
 import '../widgets/weather_condition_label.dart';
 import '../widgets/weather_details_card.dart';
+import '../widgets/weather_icon.dart';
 import '../widgets/weather_radar_card.dart';
 import '../widgets/weather_scene_preview_sheet.dart';
 
@@ -303,9 +304,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               band: band,
             ),
           ),
-          SafeArea(
-            bottom: false,
-            child: _buildResponsiveContent(displayWeather, fg, forecast),
+          WeatherIconStyleScope(
+            style: _previewConfig.iconStyle,
+            child: SafeArea(
+              bottom: false,
+              child: _buildResponsiveContent(displayWeather, fg, forecast),
+            ),
           ),
         ],
       ),
