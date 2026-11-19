@@ -595,6 +595,15 @@ class WeatherScenePreviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -615,12 +624,16 @@ class WeatherScenePreviewSheet extends StatelessWidget {
                     children: [
                       Text(
                         AppStrings.weatherIconPreview,
-                        style: AppTextStyles.titleMedium,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         AppStrings.weatherPreviewSubtitle,
-                        style: AppTextStyles.bodySmall,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -631,6 +644,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
                     onPressed: () => onConfigChanged(
                       WeatherPreviewConfig(iconStyle: currentConfig.iconStyle),
                     ),
+                    style: TextButton.styleFrom(foregroundColor: accent),
                     icon: const Icon(Icons.restart_alt_rounded, size: 18),
                     label: const Text(AppStrings.weatherPreviewReset),
                   ),
@@ -639,7 +653,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceM),
             Text(
               AppStrings.weatherPreviewSectionIconStyle,
-              style: AppTextStyles.labelLarge,
+              style: AppTextStyles.labelLarge.copyWith(color: textPrimary),
             ),
             const SizedBox(height: AppSizes.spaceS),
             Wrap(
@@ -665,7 +679,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceM),
             Text(
               AppStrings.weatherPreviewSectionScene,
-              style: AppTextStyles.labelLarge,
+              style: AppTextStyles.labelLarge.copyWith(color: textPrimary),
             ),
             const SizedBox(height: AppSizes.spaceS),
             Wrap(
@@ -699,7 +713,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceM),
             Text(
               AppStrings.weatherPreviewSectionTimeBand,
-              style: AppTextStyles.labelLarge,
+              style: AppTextStyles.labelLarge.copyWith(color: textPrimary),
             ),
             const SizedBox(height: AppSizes.spaceS),
             Wrap(
@@ -728,7 +742,7 @@ class WeatherScenePreviewSheet extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceM),
             Text(
               AppStrings.weatherPreviewSectionAirQuality,
-              style: AppTextStyles.labelLarge,
+              style: AppTextStyles.labelLarge.copyWith(color: textPrimary),
             ),
             const SizedBox(height: AppSizes.spaceS),
             Wrap(
@@ -778,18 +792,26 @@ class _PreviewChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
     final bgColor = selected
-        ? AppColors.primary.withValues(alpha: 0.14)
-        : AppColors.surfaceVariant;
-    final borderColor = selected ? AppColors.primary : AppColors.border;
-    final textColor = selected ? AppColors.primary : AppColors.textPrimary;
+        ? accent.withValues(alpha: 0.14)
+        : (isDarkTheme
+              ? AppColors.smokedSurfaceElevated
+              : AppColors.lightGlassSurfaceElevated);
+    final borderColor = selected
+        ? accent
+        : (isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder);
+    final textColor = selected
+        ? accent
+        : (isDarkTheme ? AppColors.smokedTextPrimary : AppColors.lightTextPrimary);
 
     return Material(
       key: chipKey,
       color: bgColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-        side: BorderSide(color: borderColor, width: selected ? 1.5 : 1.0),
+        side: BorderSide(color: borderColor, width: selected ? 1.4 : 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

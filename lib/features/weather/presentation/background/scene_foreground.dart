@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import 'scene_palette.dart';
 import 'weather_scene.dart';
 
-/// Foreground color tokens calibrated per `(WeatherScene, TimeOfDayBand)` for
-/// WCAG 2.1 readability (`CR-08`, `CR-09`, `UI-02`).
+/// Foreground color tokens calibrated per `(WeatherScene, TimeOfDayBand)` and
+/// light/dark appearance for WCAG 2.1 readability (`CR-08`, `CR-09`, `UI-02`).
 @immutable
 class SceneForeground {
   final Color textPrimary;
@@ -30,7 +31,7 @@ class SceneForeground {
   /// Sub-tile hairline border inside glass cards (`CR-08`).
   final Color tileBorder;
 
-  /// Dark glass surface mode (night or thunderstorm).
+  /// Dark glass surface mode (night, thunderstorm, or dark theme).
   final bool isDark;
 
   const SceneForeground({
@@ -49,12 +50,29 @@ class SceneForeground {
     required this.isDark,
   });
 
-  static SceneForeground of(WeatherScene scene, TimeOfDayBand band) {
+  Color get trackColor => isDark ? AppColors.smokedTrack : AppColors.lightTrack;
+  Color get dividerColor => isDark ? glassBorder : AppColors.lightTrack;
+  Color get accentButter => isDark ? AppColors.accentButter : AppColors.lightAccentButter;
+  Color get accentButterDeep =>
+      isDark ? AppColors.accentButterDeep : AppColors.lightAccentButterDeep;
+  Color get accentSage => isDark ? AppColors.accentSage : AppColors.lightAccentSage;
+  Color get accentCoral => isDark ? AppColors.accentCoral : AppColors.lightAccentCoral;
+  Color get capsuleMuted => isDark ? AppColors.accentIvory : AppColors.lightCapsuleMuted;
+  Color get capsuleMutedBottom => isDark
+      ? AppColors.accentIvory.withValues(alpha: 0.72)
+      : AppColors.lightCapsuleMutedBottom;
+
+  static SceneForeground of(
+    WeatherScene scene,
+    TimeOfDayBand band, {
+    Brightness? platformBrightness,
+  }) {
     final palette = paletteFor(scene, band);
     final skyTopLuminance = palette.skyGradient.first.computeLuminance();
     final isBrightTopSky = skyTopLuminance > 0.30;
     final isDarkCardSurface =
         band == TimeOfDayBand.night || scene == WeatherScene.thunderstorm;
+    final useDarkCards = isDarkCardSurface || platformBrightness == Brightness.dark;
 
     final Color heroPrimary;
     final Color heroSecondary;
@@ -78,39 +96,43 @@ class SceneForeground {
       ];
     }
 
-    if (isDarkCardSurface) {
+    final circleButtonTint = isDarkCardSurface
+        ? Colors.white.withValues(alpha: 0.18)
+        : (isBrightTopSky
+              ? Colors.white.withValues(alpha: 0.42)
+              : Colors.white.withValues(alpha: 0.24));
+
+    if (useDarkCards) {
       return SceneForeground(
-        textPrimary: Colors.white,
-        textSecondary: const Color(0xFFE5E8EB),
-        textTertiary: const Color(0xFFB0B8C1),
-        iconColor: Colors.white,
-        glassTint: const Color(0xFF191F28).withValues(alpha: 0.38),
-        glassBorder: Colors.white.withValues(alpha: 0.16),
-        circleButtonTint: Colors.white.withValues(alpha: 0.18),
+        textPrimary: AppColors.smokedTextPrimary,
+        textSecondary: AppColors.smokedTextSecondary,
+        textTertiary: AppColors.smokedTextTertiary,
+        iconColor: AppColors.smokedTextPrimary,
+        glassTint: AppColors.smokedGlass,
+        glassBorder: AppColors.smokedBorder,
+        circleButtonTint: circleButtonTint,
         heroPrimary: heroPrimary,
         heroSecondary: heroSecondary,
         heroShadows: heroShadows,
         tileFill: Colors.white.withValues(alpha: 0.08),
-        tileBorder: Colors.white.withValues(alpha: 0.14),
+        tileBorder: Colors.white.withValues(alpha: 0.10),
         isDark: true,
       );
     }
 
     return SceneForeground(
-      textPrimary: const Color(0xFF191F28),
-      textSecondary: const Color(0xFF4E5968),
-      textTertiary: const Color(0xFF6B7684),
-      iconColor: const Color(0xFF191F28),
-      glassTint: Colors.white.withValues(alpha: 0.55),
-      glassBorder: Colors.white.withValues(alpha: 0.60),
-      circleButtonTint: isBrightTopSky
-          ? Colors.white.withValues(alpha: 0.42)
-          : Colors.white.withValues(alpha: 0.24),
+      textPrimary: AppColors.lightTextPrimary,
+      textSecondary: AppColors.lightTextSecondary,
+      textTertiary: AppColors.lightTextTertiary,
+      iconColor: AppColors.lightTextPrimary,
+      glassTint: AppColors.lightGlassTint,
+      glassBorder: AppColors.lightGlassBorder,
+      circleButtonTint: circleButtonTint,
       heroPrimary: heroPrimary,
       heroSecondary: heroSecondary,
       heroShadows: heroShadows,
-      tileFill: Colors.white.withValues(alpha: 0.42),
-      tileBorder: Colors.white.withValues(alpha: 0.35),
+      tileFill: AppColors.lightGlassTileFill,
+      tileBorder: AppColors.lightGlassTileBorder,
       isDark: false,
     );
   }

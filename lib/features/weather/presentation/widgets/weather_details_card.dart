@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -49,7 +48,7 @@ class WeatherDetailsCard extends StatelessWidget {
         radius: AppSizes.radiusXL,
         tint: fg.glassTint,
         borderColor: fg.glassBorder,
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -60,31 +59,35 @@ class WeatherDetailsCard extends StatelessWidget {
                     AppStrings.weatherDetails,
                     style: AppTextStyles.titleMedium.copyWith(
                       color: fg.textPrimary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 if (precipitationText != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: fg.tileFill,
+                      color: fg.accentSage.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-                      border: Border.all(color: fg.tileBorder),
+                      border: Border.all(
+                        color: fg.accentSage.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Text(
                       '${AppStrings.precipitationAmount} $precipitationText',
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.rainy,
-                        fontWeight: FontWeight.w600,
+                        color: fg.accentSage,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Column(
               children: [
                 IntrinsicHeight(
@@ -95,7 +98,8 @@ class WeatherDetailsCard extends StatelessWidget {
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.humidity,
-                          iconColor: AppColors.rainy,
+                          iconColor: fg.accentSage,
+                          accentColor: fg.accentSage,
                           label: AppStrings.humidity,
                           value: weather.humidity == null ? '-' : '${weather.humidity}%',
                           progress: weather.humidity == null
@@ -103,30 +107,32 @@ class WeatherDetailsCard extends StatelessWidget {
                               : weather.humidity! / 100,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.windSpeed,
-                          iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
+                          iconColor: fg.textSecondary,
+                          accentColor: isStrongWind ? fg.accentCoral : fg.capsuleMuted,
                           label: AppStrings.windSpeed,
                           value: formatWindDisplay(
                             weather.windSpeed,
                             weather.windDirection,
                           ),
                           badge: isStrongWind ? AppStrings.strongWindBadge : null,
-                          badgeColor: AppColors.warning,
+                          badgeColor: fg.accentCoral,
                           progress: weather.windSpeed == null
                               ? null
                               : weather.windSpeed! / 20,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.pressure,
-                          iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
+                          iconColor: fg.textSecondary,
+                          accentColor: fg.capsuleMuted,
                           label: AppStrings.pressure,
                           value: weather.pressure == null
                               ? '-'
@@ -137,13 +143,14 @@ class WeatherDetailsCard extends StatelessWidget {
                                       ObservationProvenance.heuristicEstimated
                               ? AppStrings.estimatedBadge
                               : null,
+                          badgeColor: fg.accentButter,
                           progress: null,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,7 +159,8 @@ class WeatherDetailsCard extends StatelessWidget {
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.visibility,
-                          iconColor: fg.isDark ? fg.textSecondary : AppColors.grey700,
+                          iconColor: fg.textSecondary,
+                          accentColor: fg.accentSage,
                           label: AppStrings.visibility,
                           value: weather.visibility == null
                               ? '-'
@@ -163,17 +171,19 @@ class WeatherDetailsCard extends StatelessWidget {
                                       ObservationProvenance.heuristicEstimated
                               ? AppStrings.estimatedBadge
                               : null,
+                          badgeColor: fg.accentButter,
                           progress: weather.visibility == null
                               ? null
                               : weather.visibility! / 20,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.uvIndex,
-                          iconColor: AppColors.sunny,
+                          iconColor: fg.accentButter,
+                          accentColor: fg.accentButter,
                           label: AppStrings.uvIndex,
                           value: weather.uvIndex == null ? '-' : '${weather.uvIndex}',
                           badge:
@@ -182,17 +192,20 @@ class WeatherDetailsCard extends StatelessWidget {
                                       ObservationProvenance.heuristicEstimated
                               ? AppStrings.estimatedBadge
                               : null,
+                          badgeColor: fg.accentButter,
                           progress: weather.uvIndex == null
                               ? null
                               : weather.uvIndex! / 11,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _DetailTile(
                           fg: fg,
                           metric: WeatherDetailMetric.feelsLike,
-                          iconColor: AppColors.secondary,
+                          iconColor: fg.accentCoral,
+                          accentColor: fg.accentButter,
+                          accentEndColor: fg.accentCoral,
                           label: AppStrings.feelsLike,
                           value: weather.feelsLike == null
                               ? '-'
@@ -287,7 +300,7 @@ class WeatherSummaryCard extends StatelessWidget {
               Expanded(
                 child: _SummaryColumn(
                   metric: WeatherDetailMetric.precipitationProbability,
-                  iconColor: AppColors.rainy,
+                  iconColor: fg.accentSage,
                   label: AppStrings.precipitationProbability,
                   value: weather.precipitationProbability == null
                       ? '-'
@@ -296,21 +309,21 @@ class WeatherSummaryCard extends StatelessWidget {
                   fg: fg,
                 ),
               ),
-              Container(width: 1, color: fg.glassBorder),
+              Container(width: 1, color: fg.dividerColor),
               Expanded(
                 child: _SummaryColumn(
                   metric: WeatherDetailMetric.sunrise,
-                  iconColor: AppColors.sunrise,
+                  iconColor: fg.accentButter,
                   label: AppStrings.sunrise,
                   value: _formatTime(weather.sunrise),
                   fg: fg,
                 ),
               ),
-              Container(width: 1, color: fg.glassBorder),
+              Container(width: 1, color: fg.dividerColor),
               Expanded(
                 child: _SummaryColumn(
                   metric: WeatherDetailMetric.sunset,
-                  iconColor: AppColors.sunrise,
+                  iconColor: fg.accentCoral,
                   label: AppStrings.sunset,
                   value: _formatTime(weather.sunset),
                   fg: fg,
@@ -335,6 +348,8 @@ class _DetailTile extends StatelessWidget {
   final SceneForeground fg;
   final WeatherDetailMetric metric;
   final Color iconColor;
+  final Color accentColor;
+  final Color? accentEndColor;
   final String label;
   final String value;
   final String? badge;
@@ -345,6 +360,8 @@ class _DetailTile extends StatelessWidget {
     required this.fg,
     required this.metric,
     required this.iconColor,
+    required this.accentColor,
+    this.accentEndColor,
     required this.label,
     required this.value,
     required this.progress,
@@ -354,13 +371,14 @@ class _DetailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final endColor = accentEndColor ?? accentColor;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 104),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+        padding: const EdgeInsets.fromLTRB(11, 11, 11, 9),
         decoration: BoxDecoration(
           color: fg.tileFill,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: fg.tileBorder),
         ),
         child: Column(
@@ -371,7 +389,7 @@ class _DetailTile extends StatelessWidget {
               children: [
                 WeatherDetailIcon(
                   metric: metric,
-                  size: 20,
+                  size: 19,
                   fallbackColor: iconColor,
                 ),
                 const SizedBox(width: 5),
@@ -395,17 +413,22 @@ class _DetailTile extends StatelessWidget {
               children: [
                 if (badge != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: 4),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
+                        horizontal: 6,
+                        vertical: 2,
                       ),
                       decoration: BoxDecoration(
                         color: (badgeColor ?? fg.textTertiary).withValues(
                           alpha: 0.16,
                         ),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                        border: Border.all(
+                          color: (badgeColor ?? fg.textTertiary).withValues(
+                            alpha: 0.32,
+                          ),
+                        ),
                       ),
                       child: Text(
                         badge!,
@@ -422,24 +445,24 @@ class _DetailTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.titleMedium.copyWith(
                     color: fg.textPrimary,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0,
                     height: 1.2,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(height: 7),
                 if (progress == null)
-                  const SizedBox(height: 6)
+                  const SizedBox(height: 5)
                 else
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppSizes.radiusFull),
                     child: SizedBox(
-                      height: 6,
+                      height: 5,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          ColoredBox(
-                            color: AppColors.primary.withValues(alpha: 0.16),
-                          ),
+                          ColoredBox(color: fg.trackColor),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: FractionallySizedBox(
@@ -448,8 +471,8 @@ class _DetailTile extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      AppColors.primary.withValues(alpha: 0.55),
-                                      AppColors.primary,
+                                      accentColor.withValues(alpha: 0.65),
+                                      endColor,
                                     ],
                                   ),
                                 ),
@@ -502,7 +525,7 @@ class _SummaryColumn extends StatelessWidget {
             children: [
               WeatherDetailIcon(
                 metric: metric,
-                size: 22,
+                size: 21,
                 fallbackColor: iconColor,
               ),
               Text(
@@ -522,7 +545,10 @@ class _SummaryColumn extends StatelessWidget {
             maxLines: 2,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.headlineMedium.copyWith(color: fg.textPrimary),
+            style: AppTextStyles.headlineMedium.copyWith(
+              color: fg.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
@@ -532,8 +558,9 @@ class _SummaryColumn extends StatelessWidget {
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.labelSmall.copyWith(
-                color: AppColors.rainy,
+                color: fg.accentSage,
                 fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],

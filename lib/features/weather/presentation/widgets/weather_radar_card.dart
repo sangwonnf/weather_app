@@ -60,12 +60,16 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(weatherRadarFramesProvider);
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final fsBg = isDarkTheme
+        ? AppColors.smokedBackground
+        : AppColors.lightGlassBackground;
     final content = Material(
-      color: widget.isFullScreen ? AppColors.background : Colors.transparent,
+      color: widget.isFullScreen ? fsBg : Colors.transparent,
       child: state.when(
-        loading: _buildLoading,
-        error: (error, _) => _buildError(error),
-        data: _buildData,
+        loading: () => _buildLoading(isDarkTheme),
+        error: (error, _) => _buildError(error, isDarkTheme),
+        data: (frames) => _buildData(frames, isDarkTheme),
       ),
     );
 
@@ -77,21 +81,31 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
         radius: AppSizes.radiusXL,
         tint: widget.fg.glassTint,
         borderColor: widget.fg.glassBorder,
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
         child: content,
       ),
     );
   }
 
-  Widget _buildLoading() {
+  Widget _buildLoading(bool isDarkTheme) {
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textSec = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
     if (widget.isFullScreen) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(strokeWidth: 2),
+            CircularProgressIndicator(
+              color: accent,
+              strokeWidth: 2,
+            ),
             const SizedBox(height: AppSizes.spaceS),
-            Text(AppStrings.radarLoading, style: AppTextStyles.bodySmall),
+            Text(
+              AppStrings.radarLoading,
+              style: AppTextStyles.bodySmall.copyWith(color: textSec),
+            ),
           ],
         ),
       );
@@ -109,7 +123,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(
-                  color: widget.fg.textSecondary,
+                  color: widget.fg.accentButter,
                   strokeWidth: 2,
                 ),
                 const SizedBox(height: AppSizes.spaceS),
@@ -127,12 +141,15 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     );
   }
 
-  Widget _buildError(Object error) {
-    final isApiKeyMissing =
-        error is Failure && error.code == FailureCode.validation;
+  Widget _buildError(Object error, bool isDarkTheme) {
+    final isApiKeyMissing = error is Failure && error.code == FailureCode.validation;
     final message = isApiKeyMissing
         ? AppStrings.radarApiKeyRequired
         : AppStrings.radarLoadFailed;
+    final fsAccent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final fsTextSec = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
     if (widget.isFullScreen) {
       return Center(
         child: Padding(
@@ -144,13 +161,14 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
             children: [
               Text(
                 message,
-                style: AppTextStyles.bodyMedium,
+                style: AppTextStyles.bodyMedium.copyWith(color: fsTextSec),
                 textAlign: TextAlign.center,
               ),
               if (!isApiKeyMissing) ...[
                 const SizedBox(height: AppSizes.spaceM),
                 TextButton.icon(
                   onPressed: () => ref.invalidate(weatherRadarFramesProvider),
+                  style: TextButton.styleFrom(foregroundColor: fsAccent),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: const Text(AppStrings.retry),
                 ),
@@ -184,18 +202,18 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
                   TextButton.icon(
                     onPressed: () => ref.invalidate(weatherRadarFramesProvider),
                     style: TextButton.styleFrom(
-                      foregroundColor: widget.fg.textPrimary,
+                      foregroundColor: widget.fg.accentButter,
                       visualDensity: VisualDensity.compact,
                     ),
                     icon: Icon(
                       Icons.refresh_rounded,
                       size: 16,
-                      color: widget.fg.textPrimary,
+                      color: widget.fg.accentButter,
                     ),
                     label: Text(
                       AppStrings.retry,
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: widget.fg.textPrimary,
+                        color: widget.fg.accentButter,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -209,15 +227,17 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     );
   }
 
-  Widget _buildData(List<WeatherRadarFrame> frames) {
-    if (frames.isEmpty) return _buildError(const NetworkFailure());
+  Widget _buildData(List<WeatherRadarFrame> frames, bool isDarkTheme) {
+    if (frames.isEmpty) {
+      return _buildError(const NetworkFailure(), isDarkTheme);
+    }
 
     final selectedIndex = _selectedIndex < 0 || _selectedIndex >= frames.length
         ? 0
         : _selectedIndex;
     final frame = widget.isThumbnail ? frames.first : frames[selectedIndex];
     if (widget.isFullScreen) {
-      return _buildFullScreenData(frames, selectedIndex, frame);
+      return _buildFullScreenData(frames, selectedIndex, frame, isDarkTheme);
     }
 
     return Column(
@@ -239,6 +259,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
       AppStrings.radar,
       style: AppTextStyles.titleMedium.copyWith(
         color: widget.fg.textPrimary,
+        fontWeight: FontWeight.w700,
       ),
     );
 
@@ -258,6 +279,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
                 child: TextButton(
                   onPressed: widget.onOpenDetails,
                   style: TextButton.styleFrom(
+                    foregroundColor: widget.fg.accentButter,
                     minimumSize: const Size(
                       64,
                       AppSizes.listItemDenseHeight,
@@ -309,17 +331,34 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
           Positioned(
             left: AppSizes.spaceS,
             bottom: AppSizes.spaceS,
-            child: DecoratedBox(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(AppSizes.radiusS),
+                color: widget.fg.glassTint,
+                borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                border: Border.all(color: widget.fg.glassBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                child: Text(
-                  _formatTime(frame.time),
-                  style: AppTextStyles.labelSmall.copyWith(color: Colors.white),
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: widget.fg.accentSage,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatTime(frame.time),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: widget.fg.textPrimary,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -327,9 +366,11 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     );
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(AppSizes.radiusM),
+      borderRadius: BorderRadius.circular(AppSizes.radiusL),
       child: ColoredBox(
-        color: Colors.black.withValues(alpha: 0.08),
+        color: widget.fg.isDark
+            ? Colors.black.withValues(alpha: 0.22)
+            : Colors.black.withValues(alpha: 0.05),
         child: AspectRatio(
           aspectRatio: widget.isThumbnail ? 1 : 16 / 9,
           child: image,
@@ -342,18 +383,22 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     List<WeatherRadarFrame> frames,
     int selectedIndex,
     WeatherRadarFrame frame,
+    bool isDarkTheme,
   ) {
     return Column(
       children: [
-        Expanded(child: _buildFullScreenRadarImage(frame)),
-        _buildFullScreenControls(frames, selectedIndex, frame),
+        Expanded(child: _buildFullScreenRadarImage(frame, isDarkTheme)),
+        _buildFullScreenControls(frames, selectedIndex, frame, isDarkTheme),
       ],
     );
   }
 
-  Widget _buildFullScreenRadarImage(WeatherRadarFrame frame) {
+  Widget _buildFullScreenRadarImage(
+    WeatherRadarFrame frame,
+    bool isDarkTheme,
+  ) {
     return ColoredBox(
-      color: AppColors.grey900,
+      color: isDarkTheme ? AppColors.smokedBackground : AppColors.lightGlassBackground,
       child: InteractiveViewer(
         minScale: 1,
         maxScale: 4,
@@ -366,7 +411,9 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
               child: Text(
                 AppStrings.radarImageUnavailable,
                 style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.grey300,
+                  color: isDarkTheme
+                      ? AppColors.smokedTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
               ),
             ),
@@ -380,12 +427,31 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     List<WeatherRadarFrame> frames,
     int selectedIndex,
     WeatherRadarFrame frame,
+    bool isDarkTheme,
   ) {
     final currentTime = frames.first.time;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final surfaceElevated = isDarkTheme
+        ? AppColors.smokedSurfaceElevated
+        : AppColors.lightGlassSurfaceElevated;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final track = isDarkTheme ? AppColors.smokedTrack : AppColors.lightTrack;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+    final textTertiary = isDarkTheme
+        ? AppColors.smokedTextTertiary
+        : AppColors.lightTextTertiary;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final onAccent = isDarkTheme ? AppColors.smokedBackground : AppColors.white;
+
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(top: BorderSide(color: border)),
       ),
       child: SafeArea(
         top: false,
@@ -408,10 +474,10 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
                     tooltip: _isPlaying ? AppStrings.radarPause : AppStrings.radarPlay,
                     style: IconButton.styleFrom(
                       minimumSize: const Size.square(48),
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
-                      disabledBackgroundColor: AppColors.grey200,
-                      disabledForegroundColor: AppColors.grey500,
+                      backgroundColor: accent,
+                      foregroundColor: onAccent,
+                      disabledBackgroundColor: surfaceElevated,
+                      disabledForegroundColor: textTertiary,
                     ),
                     icon: Icon(
                       _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -424,19 +490,38 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
                       children: [
                         Text(
                           _formatTime(frame.time),
-                          style: AppTextStyles.titleLarge,
+                          style: AppTextStyles.titleLarge.copyWith(
+                            color: textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _formatForecastOffset(frame.time, currentTime),
-                          style: AppTextStyles.labelMedium,
+                          style: AppTextStyles.labelMedium.copyWith(
+                            color: textSecondary,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Text(
-                    '${selectedIndex + 1} / ${frames.length}',
-                    style: AppTextStyles.labelMedium,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: surfaceElevated,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                      border: Border.all(color: border),
+                    ),
+                    child: Text(
+                      '${selectedIndex + 1} / ${frames.length}',
+                      style: AppTextStyles.labelMedium.copyWith(
+                        color: textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -457,24 +542,31 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
                     if (_isPlaying) _stopPlayback();
                     setState(() => _selectedIndex = value.round());
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: accent,
+                  inactiveColor: track,
                 ),
                 Row(
                   children: [
                     Text(
                       AppStrings.radarCurrent,
-                      style: AppTextStyles.labelSmall,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: textTertiary,
+                      ),
                     ),
                     Expanded(
                       child: Text(
                         _formatFrameInterval(frames),
-                        style: AppTextStyles.labelSmall,
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: textTertiary,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
                     Text(
                       _formatForecastOffset(frames.last.time, currentTime),
-                      style: AppTextStyles.labelSmall,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: textTertiary,
+                      ),
                     ),
                   ],
                 ),
@@ -498,6 +590,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
           _formatTime(frame.time),
           style: AppTextStyles.labelSmall.copyWith(
             color: widget.fg.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       );
@@ -511,7 +604,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
           icon: Icon(
             _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
           ),
-          color: widget.fg.textPrimary,
+          color: widget.fg.accentButter,
           visualDensity: VisualDensity.compact,
         ),
         Expanded(
@@ -524,13 +617,15 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
               if (_isPlaying) _stopPlayback();
               setState(() => _selectedIndex = value.round());
             },
-            activeColor: AppColors.primary,
+            activeColor: widget.fg.accentButter,
+            inactiveColor: widget.fg.trackColor,
           ),
         ),
         Text(
           _formatTime(frame.time),
           style: AppTextStyles.labelSmall.copyWith(
             color: widget.fg.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

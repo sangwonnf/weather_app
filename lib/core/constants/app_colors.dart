@@ -109,6 +109,43 @@ class AppColors {
   static const Color sunrise = Color(0xFFFF9500);
   static const Color sunset = Color(0xFF7C5CFC);
 
+  // ───────────────────────── Smoked Glass & Blue Key Accents ─────────────────────────
+  static const Color smokedBackground = Color(0xFF0D1117);
+  static const Color smokedGlass = Color(0x94121822);
+  static const Color smokedSurface = Color(0xFF161D27);
+  static const Color smokedSurfaceElevated = Color(0xFF1E2734);
+  static const Color smokedBorder = Color(0x2EFFFFFF);
+  static const Color smokedTrack = Color(0x1EFFFFFF);
+  static const Color smokedTextPrimary = Color(0xFFF4F7FB);
+  static const Color smokedTextSecondary = Color(0xFFC0CAD6);
+  static const Color smokedTextTertiary = Color(0xFF8B98A8);
+
+  static const Color accentButter = Color(0xFF60A5FA);
+  static const Color accentButterDeep = Color(0xFF3182F6);
+  static const Color accentSage = Color(0xFF38BDF8);
+  static const Color accentIvory = Color(0xFFDCE8F8);
+  static const Color accentCoral = Color(0xFFF28B72);
+
+  // ───────────────────────── Light Glass & Blue Key Accents ─────────────────────────
+  static const Color lightGlassBackground = Color(0xFFF1F5FA);
+  static const Color lightGlassSurface = Color(0xFFF9FBFE);
+  static const Color lightGlassSurfaceElevated = Color(0xFFEAF0F7);
+  static const Color lightGlassTint = Color(0x78FAFCFF);
+  static const Color lightGlassBorder = Color(0xBDFFFFFF);
+  static const Color lightGlassTileFill = Color(0x47FFFFFF);
+  static const Color lightGlassTileBorder = Color(0x75FFFFFF);
+  static const Color lightTrack = Color(0x16121822);
+  static const Color lightTextPrimary = Color(0xFF131B26);
+  static const Color lightTextSecondary = Color(0xFF334152);
+  static const Color lightTextTertiary = Color(0xFF526275);
+
+  static const Color lightAccentButter = Color(0xFF2563EB);
+  static const Color lightAccentButterDeep = Color(0xFF1D4ED8);
+  static const Color lightAccentSage = Color(0xFF0284C7);
+  static const Color lightAccentCoral = Color(0xFFD04A2E);
+  static const Color lightCapsuleMuted = Color(0xFFB8CEEB);
+  static const Color lightCapsuleMutedBottom = Color(0xFF8FB2DF);
+
   // ───────────────────────── Gradients (legacy 호환) ─────────────────────────
   static const List<Color> skyGradient = [
     Color(0xFF3182F6),

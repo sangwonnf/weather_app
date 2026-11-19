@@ -271,19 +271,24 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
         ? liveForecast
         : (_lastForecastByKey[activeKey] ?? const <WeatherForecast>[]);
 
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDarkTheme
+        ? AppColors.smokedBackground
+        : AppColors.lightGlassBackground;
+
     if (weather == null) {
       if (weatherState.hasError) {
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: scaffoldBg,
           body: SafeArea(
             bottom: false,
             child: _buildError(AppStrings.errorData),
           ),
         );
       }
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(bottom: false, child: _LoadingView()),
+      return Scaffold(
+        backgroundColor: scaffoldBg,
+        body: const SafeArea(bottom: false, child: _LoadingView()),
       );
     }
 
@@ -291,10 +296,14 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     final scene =
         _previewConfig.sceneOverride ?? _effectiveScene ?? resolveScene(displayWeather);
     final band = _previewConfig.bandOverride ?? resolveTimeOfDay(displayWeather);
-    final fg = SceneForeground.of(scene, band);
+    final fg = SceneForeground.of(
+      scene,
+      band,
+      platformBrightness: Theme.of(context).brightness,
+    );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: scaffoldBg,
       body: Stack(
         children: [
           Positioned.fill(
@@ -371,8 +380,10 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
         Expanded(
           flex: 58,
           child: RefreshIndicator(
-            color: AppColors.primary,
-            backgroundColor: AppColors.surface,
+            color: fg.accentButter,
+            backgroundColor: fg.isDark
+                ? AppColors.smokedSurface
+                : AppColors.lightGlassSurface,
             onRefresh: _refreshWeather,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -392,6 +403,18 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   // ───────────────────────── States ─────────────────────────
 
   Widget _buildError(String message) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final onAccent = isDarkTheme ? AppColors.smokedBackground : AppColors.white;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
       child: Center(
@@ -401,26 +424,27 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceVariant,
+              decoration: BoxDecoration(
+                color: surface,
                 shape: BoxShape.circle,
+                border: Border.all(color: border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.cloud_off_rounded,
                 size: 30,
-                color: AppColors.textTertiary,
+                color: accent,
               ),
             ),
             const SizedBox(height: AppSizes.spaceL),
             Text(
               AppStrings.weatherLoadFailed,
-              style: AppTextStyles.titleMedium,
+              style: AppTextStyles.titleMedium.copyWith(color: textPrimary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSizes.spaceS),
             Text(
               message,
-              style: AppTextStyles.bodySmall,
+              style: AppTextStyles.bodySmall.copyWith(color: textSecondary),
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
@@ -430,6 +454,10 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               width: double.infinity,
               child: FilledButton(
                 onPressed: _loadWeatherForRoute,
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: onAccent,
+                ),
                 child: const Text(AppStrings.retry),
               ),
             ),
@@ -459,8 +487,8 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     List<WeatherForecast> forecast,
   ) {
     return RefreshIndicator(
-      color: AppColors.primary,
-      backgroundColor: AppColors.surface,
+      color: fg.accentButter,
+      backgroundColor: fg.isDark ? AppColors.smokedSurface : AppColors.lightGlassSurface,
       onRefresh: _refreshWeather,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -644,9 +672,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   }
 
   void _showWeatherIconPreview() {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: isDarkTheme
+          ? AppColors.smokedSurface
+          : AppColors.lightGlassSurface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -787,7 +818,7 @@ class _PreviewActivePill extends StatelessWidget {
       color: fg.glassTint,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-        side: BorderSide(color: fg.glassBorder),
+        side: BorderSide(color: fg.accentButter.withValues(alpha: 0.45)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -797,7 +828,11 @@ class _PreviewActivePill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.visibility_rounded, size: 14, color: fg.textPrimary),
+              Icon(
+                Icons.visibility_rounded,
+                size: 14,
+                color: fg.accentButter,
+              ),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -831,15 +866,15 @@ class _WarningPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: fg.glassTint,
         borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.55)),
+        border: Border.all(color: fg.accentCoral.withValues(alpha: 0.60)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.warning_amber_rounded,
             size: 14,
-            color: AppColors.warning,
+            color: fg.accentCoral,
           ),
           const SizedBox(width: 4),
           Flexible(
@@ -876,7 +911,7 @@ class _StaleStatusBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: fg.glassTint,
-        borderRadius: BorderRadius.circular(AppSizes.radiusS),
+        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
         border: Border.all(color: fg.glassBorder),
       ),
       child: Row(
@@ -902,15 +937,16 @@ class _StaleStatusBanner extends StatelessWidget {
   }
 }
 
-/// 로딩 표시 (배경 없이 흰 화면)
+/// 로딩 표시
 class _LoadingView extends StatelessWidget {
   const _LoadingView();
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Center(
       child: CircularProgressIndicator(
-        color: AppColors.primary,
+        color: isDark ? AppColors.accentButter : AppColors.lightAccentButter,
         strokeWidth: 2.5,
       ),
     );

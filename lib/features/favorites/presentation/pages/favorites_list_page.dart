@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +9,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../weather/api/weather_route.dart';
-import '../../domain/entities/favorite_location.dart';
 import '../../application/providers/favorites_providers.dart';
+import '../../domain/entities/favorite_location.dart';
 
 class FavoritesListPage extends ConsumerWidget {
   const FavoritesListPage({super.key});
@@ -17,10 +18,24 @@ class FavoritesListPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final favorites = ref.watch(favoritesListProvider);
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDarkTheme ? AppColors.smokedBackground : AppColors.lightGlassBackground;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: bg,
       appBar: AppBar(
+        backgroundColor: bg,
+        foregroundColor: textPrimary,
+        systemOverlayStyle: isDarkTheme
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        iconTheme: IconThemeData(color: textPrimary),
+        titleTextStyle: AppTextStyles.titleLarge.copyWith(color: textPrimary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () =>
@@ -29,14 +44,15 @@ class FavoritesListPage extends ConsumerWidget {
         title: const Text(AppStrings.favoriteLocations),
       ),
       body: favorites.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: accent),
+        ),
         error: (_, __) => _EmptyState(
           icon: Icons.error_outline_rounded,
           title: AppStrings.favoritesLoadFailed,
           message: AppStrings.tryAgainLater,
           actionLabel: AppStrings.retry,
-          onAction: () =>
-              ref.read(favoritesListProvider.notifier).refreshFavorites(),
+          onAction: () => ref.read(favoritesListProvider.notifier).refreshFavorites(),
         ),
         data: (items) => items.isEmpty
             ? const _EmptyState(
@@ -45,6 +61,8 @@ class FavoritesListPage extends ConsumerWidget {
                 message: AppStrings.saveLocationHint,
               )
             : RefreshIndicator(
+                color: accent,
+                backgroundColor: surface,
                 onRefresh: () =>
                     ref.read(favoritesListProvider.notifier).refreshFavorites(),
                 child: ListView.separated(
@@ -91,22 +109,54 @@ class _FavoriteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+    final textTertiary = isDarkTheme
+        ? AppColors.smokedTextTertiary
+        : AppColors.lightTextTertiary;
+
     return Material(
-      color: AppColors.surfaceVariant,
-      borderRadius: BorderRadius.circular(AppSizes.radiusL),
+      color: surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.radiusL),
+        side: BorderSide(color: border),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSizes.paddingL,
+            AppSizes.paddingM,
             AppSizes.paddingM,
             AppSizes.paddingS,
             AppSizes.paddingM,
           ),
           child: Row(
             children: [
-              const Icon(Icons.star_rounded, color: AppColors.secondary),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Icon(
+                  Icons.star_rounded,
+                  color: accent,
+                  size: 20,
+                ),
+              ),
               const SizedBox(width: AppSizes.spaceM),
               Expanded(
                 child: Column(
@@ -116,24 +166,31 @@ class _FavoriteTile extends StatelessWidget {
                       favorite.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleMedium,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 2),
-                    Text(favorite.country, style: AppTextStyles.bodySmall),
+                    Text(
+                      favorite.country,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
               IconButton(
                 tooltip: AppStrings.deleteFavorite,
                 onPressed: onRemove,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close_rounded,
-                  color: AppColors.textTertiary,
+                  color: textTertiary,
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textTertiary,
+                color: textTertiary,
               ),
             ],
           ),
@@ -160,6 +217,18 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final onAccent = isDarkTheme ? AppColors.smokedBackground : AppColors.white;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -168,19 +237,35 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 56, color: AppColors.grey400),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: border),
+              ),
+              child: Icon(icon, size: 32, color: accent),
+            ),
             const SizedBox(height: AppSizes.spaceL),
-            Text(title, style: AppTextStyles.titleMedium),
+            Text(
+              title,
+              style: AppTextStyles.titleMedium.copyWith(color: textPrimary),
+            ),
             const SizedBox(height: AppSizes.spaceS),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium,
+              style: AppTextStyles.bodyMedium.copyWith(color: textSecondary),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSizes.spaceL),
               FilledButton(
                 onPressed: onAction,
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: onAccent,
+                ),
                 child: Text(actionLabel!),
               ),
             ],

@@ -1595,39 +1595,57 @@ class _MatteClayDetailIconPainter extends CustomPainter {
     );
   }
 
-  /// 4) 가시거리: 플랫 파스텔 크림 아몬드 렌즈 + 파스텔 스카이 홍채 + 파스텔 코발트 동공
+  /// 4) 가시거리: 둥근 파스텔 코발트 3D 아이 셸 + 음각 크림 렌즈 + 딥 코발트 동공 + 하이라이트 스파클
   void _drawPastelVisibility(Canvas canvas) {
-    final lens = Path()
-      ..moveTo(2.4, 15.6)
-      ..cubicTo(7.4, 5.8, 23.8, 5.8, 28.8, 15.6)
-      ..cubicTo(23.8, 25.4, 7.4, 25.4, 2.4, 15.6)
+    const center = Offset(15.8, 15.8);
+    final eyeShell = Path()
+      ..moveTo(3.2, 14.4)
+      ..cubicTo(8.8, 5.0, 22.8, 5.0, 28.4, 14.4)
+      ..quadraticBezierTo(29.8, 15.8, 28.4, 17.2)
+      ..cubicTo(22.8, 26.6, 8.8, 26.6, 3.2, 17.2)
+      ..quadraticBezierTo(1.8, 15.8, 3.2, 14.4)
       ..close();
 
     _drawFlatPastel3D(
       canvas,
-      lens,
-      topColor: _pastelCreamTop,
-      edgeColor: _pastelCreamEdge,
+      eyeShell,
+      topColor: _pastelCobaltTop,
+      edgeColor: _pastelCobaltEdge,
       offset: const Offset(1.1, 1.7),
     );
 
-    const center = Offset(15.6, 15.6);
-    _drawFlatPastelCircle3D(
-      canvas,
-      center: center,
-      radius: 5.8,
-      topColor: _pastelSkyTop,
-      edgeColor: _pastelSkyEdge,
-      offset: const Offset(0.8, 1.3),
+    // Subtle recessed socket rim + crisp cream sclera circle
+    canvas.drawCircle(
+      center,
+      6.4,
+      Paint()..color = _pastelCobaltEdge.withValues(alpha: 0.42),
+    );
+    canvas.drawCircle(
+      const Offset(16.0, 16.05),
+      6.0,
+      Paint()..color = _pastelCreamTop,
     );
 
+    // Deep pastel-navy pupil with soft tactile lift
     _drawFlatPastelCircle3D(
       canvas,
       center: center,
-      radius: 2.7,
-      topColor: _pastelCobaltTop,
-      edgeColor: _pastelCobaltEdge,
-      offset: const Offset(0.5, 0.9),
+      radius: 3.55,
+      topColor: const Color(0xFF335EC9),
+      edgeColor: const Color(0xFF214196),
+      offset: const Offset(0.45, 0.75),
+    );
+
+    // Crisp specular catchlight dots for clarity at 19dp+
+    canvas.drawCircle(
+      const Offset(17.15, 14.45),
+      1.3,
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+    canvas.drawCircle(
+      const Offset(14.55, 17.05),
+      0.58,
+      Paint()..color = const Color(0xA6FFFFFF),
     );
   }
 

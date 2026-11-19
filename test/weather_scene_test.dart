@@ -492,9 +492,22 @@ void main() {
             );
           }
         }
-        final brightDay = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day);
+        final brightDay = SceneForeground.of(
+          WeatherScene.clear,
+          TimeOfDayBand.day,
+          platformBrightness: Brightness.light,
+        );
+        expect(brightDay.isDark, isFalse);
         expect(brightDay.heroPrimary, const Color(0xFF191F28));
         expect(brightDay.heroShadows, isEmpty);
+
+        final darkThemeDay = SceneForeground.of(
+          WeatherScene.clear,
+          TimeOfDayBand.day,
+          platformBrightness: Brightness.dark,
+        );
+        expect(darkThemeDay.isDark, isTrue);
+        expect(darkThemeDay.glassTint, isNot(equals(brightDay.glassTint)));
 
         final nightClear = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.night);
         expect(nightClear.isDark, isTrue);

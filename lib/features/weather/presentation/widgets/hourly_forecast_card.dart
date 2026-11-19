@@ -25,61 +25,109 @@ class HourlyForecastCard extends StatelessWidget {
     final referenceNow = now ?? DateTime.now();
     final intervalLabel = _resolveIntervalLabel(forecast);
     final currentSlotIndex = _resolveCurrentSlotIndex(forecast, referenceNow);
+    final tempRange = _resolveTempRange(forecast);
+    final hasAnyPrecipitationAmount = forecast.any(
+      (slot) => slot.precipitationAmount != null,
+    );
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
+    final listHeight = (hasAnyPrecipitationAmount
+        ? 62.0 + 86.0 * textScale
+        : 60.0 + 66.0 * textScale);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Flexible(
-                child: Text(
-                  AppStrings.hourlyForecast,
-                  style: AppTextStyles.headlineSmall.copyWith(
-                    color: fg.textPrimary,
+      child: GlassCard(
+        radius: AppSizes.radiusXL,
+        tint: fg.glassTint,
+        borderColor: fg.glassBorder,
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.hourlyForecast,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: fg.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        intervalLabel,
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: fg.textTertiary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSizes.spaceS),
-              Text(
-                intervalLabel,
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: fg.textTertiary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSizes.spaceS),
-          GlassCard(
-            tint: fg.glassTint,
-            borderColor: fg.glassBorder,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 112),
+                const SizedBox(width: AppSizes.spaceS),
+                if (tempRange != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: fg.tileFill,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                      border: Border.all(color: fg.tileBorder),
+                    ),
+                    child: Text(
+                      '${tempRange.$1.round()}° ~ ${tempRange.$2.round()}°',
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: fg.accentButter,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: listHeight),
               child: SizedBox(
-                height: 112 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
+                height: listHeight,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: EdgeInsets.zero,
                   scrollDirection: Axis.horizontal,
                   itemCount: forecast.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     return _HourlyItem(
                       item: forecast[index],
                       fg: fg,
                       isCurrent: index == currentSlotIndex,
+                      showPrecipitationAmountRow: hasAnyPrecipitationAmount,
                     );
                   },
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  static (double, double)? _resolveTempRange(List<HourlyWeather> forecast) {
+    if (forecast.isEmpty) return null;
+    var minTemp = forecast.first.temperature;
+    var maxTemp = forecast.first.temperature;
+    for (final slot in forecast) {
+      if (slot.temperature < minTemp) minTemp = slot.temperature;
+      if (slot.temperature > maxTemp) maxTemp = slot.temperature;
+    }
+    return (minTemp, maxTemp);
   }
 
   /// Resolves the dynamic interval header (`1시간 간격` / `1~3시간 간격` / `3시간 간격`).
@@ -125,17 +173,28 @@ class _HourlyItem extends StatelessWidget {
   final HourlyWeather item;
   final SceneForeground fg;
   final bool isCurrent;
+  final bool showPrecipitationAmountRow;
 
   const _HourlyItem({
     required this.item,
     required this.fg,
     required this.isCurrent,
+    required this.showPrecipitationAmountRow,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final pop = item.precipitationProbability;
+    final hasRainChance = pop != null && pop >= 30;
+
+    return Container(
       width: 58,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+      decoration: BoxDecoration(
+        color: isCurrent ? fg.tileFill : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        border: isCurrent ? Border.all(color: fg.tileBorder) : null,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -152,36 +211,44 @@ class _HourlyItem extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           WeatherIcon(condition: item.condition, size: 24),
-          const SizedBox(height: 5),
+          const SizedBox(height: 8),
           Text(
             '${item.temperature.round()}°',
-            style: AppTextStyles.titleSmall.copyWith(color: fg.textPrimary),
+            style: AppTextStyles.titleSmall.copyWith(
+              color: fg.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
             maxLines: 1,
           ),
-          const SizedBox(height: 1),
+          const SizedBox(height: 3),
           Text(
-            item.precipitationProbability == null
-                ? '-'
-                : '${item.precipitationProbability}%',
-            style: AppTextStyles.labelSmall.copyWith(color: fg.textTertiary),
+            pop == null ? '-' : '$pop%',
+            style: AppTextStyles.labelSmall.copyWith(
+              color: hasRainChance ? fg.accentSage : fg.textTertiary,
+              fontWeight: hasRainChance ? FontWeight.w600 : FontWeight.w500,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 1),
-          Visibility(
-            visible: item.precipitationAmount != null,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: Text(
-              item.precipitationAmount ?? '-',
-              style: AppTextStyles.labelSmall.copyWith(
-                color: fg.textTertiary,
+          if (showPrecipitationAmountRow) ...[
+            const SizedBox(height: 2),
+            Visibility(
+              visible: item.precipitationAmount != null,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Text(
+                item.precipitationAmount ?? '-',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: fg.accentButter,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
+          ],
         ],
       ),
     );

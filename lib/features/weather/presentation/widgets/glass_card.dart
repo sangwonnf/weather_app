@@ -27,8 +27,8 @@ class GlassCard extends StatelessWidget {
     required this.tint,
     required this.borderColor,
     this.padding = const EdgeInsets.all(AppSizes.paddingM),
-    this.radius = AppSizes.radiusL,
-    this.blurSigma = 18,
+    this.radius = AppSizes.radiusXL,
+    this.blurSigma = 16,
     this.powerSave,
   });
 
@@ -58,7 +58,7 @@ class GlassCard extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final skipBlur = disableAnimations || powerSaveEnabled || blurSigma <= 0;
     final effectiveTint = skipBlur
-        ? tint.withValues(alpha: (tint.a + 0.22).clamp(0.0, 0.92))
+        ? tint.withValues(alpha: (tint.a + 0.18).clamp(0.0, 0.92))
         : tint;
 
     final surface = Container(
@@ -71,14 +71,27 @@ class GlassCard extends StatelessWidget {
       child: child,
     );
 
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: skipBlur
-          ? surface
-          : BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-              child: surface,
-            ),
+    final isLightSurface = tint.computeLuminance() > 0.5;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isLightSurface ? 0.06 : 0.18),
+            blurRadius: isLightSurface ? 20 : 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: skipBlur
+            ? surface
+            : BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                child: surface,
+              ),
+      ),
     );
   }
 }

@@ -47,7 +47,10 @@ class AppTheme {
         titleTextStyle: AppTextStyles.titleLarge,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: SystemUiOverlayStyle.dark,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary, size: AppSizes.iconM),
+        iconTheme: const IconThemeData(
+          color: AppColors.textPrimary,
+          size: AppSizes.iconM,
+        ),
       ),
 
       // ───────── Card ─────────
@@ -191,7 +194,9 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppSizes.radiusXL),
         ),
         titleTextStyle: AppTextStyles.titleMedium,
-        contentTextStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+        contentTextStyle: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
       ),
 
       // ───────── SnackBar ─────────
@@ -242,7 +247,49 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme => lightTheme;
+  static ThemeData get darkTheme {
+    final textTheme = _buildTextTheme().apply(
+      bodyColor: AppColors.smokedTextPrimary,
+      displayColor: AppColors.smokedTextPrimary,
+    );
+
+    return lightTheme.copyWith(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: AppColors.smokedBackground,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.accentButter,
+        onPrimary: AppColors.smokedBackground,
+        secondary: AppColors.accentSage,
+        onSecondary: AppColors.smokedBackground,
+        surface: AppColors.smokedSurface,
+        onSurface: AppColors.smokedTextPrimary,
+        surfaceContainerHighest: AppColors.smokedSurfaceElevated,
+        onSurfaceVariant: AppColors.smokedTextSecondary,
+        error: AppColors.error,
+        onError: AppColors.onError,
+        outline: AppColors.smokedBorder,
+      ),
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        backgroundColor: AppColors.smokedBackground,
+        foregroundColor: AppColors.smokedTextPrimary,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        titleTextStyle: AppTextStyles.titleLarge.copyWith(
+          color: AppColors.smokedTextPrimary,
+        ),
+        iconTheme: const IconThemeData(
+          color: AppColors.smokedTextPrimary,
+          size: AppSizes.iconM,
+        ),
+      ),
+      textTheme: textTheme,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.accentButter,
+      ),
+    );
+  }
 
   static TextTheme _buildTextTheme() {
     return TextTheme(

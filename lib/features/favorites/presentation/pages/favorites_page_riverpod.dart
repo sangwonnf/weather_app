@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,8 +12,8 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/location/location.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../weather/api/weather_route.dart';
-import '../../domain/entities/favorite_location.dart';
 import '../../application/providers/favorites_providers.dart';
+import '../../domain/entities/favorite_location.dart';
 
 /// 한국 주소를 검색해 해당 위치의 날씨를 확인하는 화면.
 class FavoritesPageRiverpod extends ConsumerStatefulWidget {
@@ -159,10 +160,31 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     final hasQuery = _searchController.text.trim().isNotEmpty;
     final favorites =
         ref.watch(favoritesListProvider).valueOrNull ?? const <FavoriteLocation>[];
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDarkTheme ? AppColors.smokedBackground : AppColors.lightGlassBackground;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+    final textTertiary = isDarkTheme
+        ? AppColors.smokedTextTertiary
+        : AppColors.lightTextTertiary;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: bg,
       appBar: AppBar(
+        backgroundColor: bg,
+        foregroundColor: textPrimary,
+        systemOverlayStyle: isDarkTheme
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        iconTheme: IconThemeData(color: textPrimary),
+        titleTextStyle: AppTextStyles.titleLarge.copyWith(color: textPrimary),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () =>
@@ -185,24 +207,52 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 focusNode: _searchFocusNode,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                style: AppTextStyles.bodyLarge,
+                cursorColor: accent,
+                style: AppTextStyles.bodyLarge.copyWith(color: textPrimary),
                 decoration: InputDecoration(
+                  filled: true,
+                  fillColor: surface,
                   hintText: AppStrings.locationSearchHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintStyle: AppTextStyles.bodyMedium.copyWith(
+                    color: textTertiary,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: textSecondary,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                    borderSide: BorderSide(color: border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                    borderSide: BorderSide(color: border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                    borderSide: BorderSide(color: accent, width: 1.4),
+                  ),
                   suffixIcon: _isSearching
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
+                      ? Padding(
+                          padding: const EdgeInsets.all(14),
                           child: SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              color: accent,
+                              strokeWidth: 2,
+                            ),
                           ),
                         )
                       : hasQuery
                       ? IconButton(
                           onPressed: _clearSearch,
                           tooltip: AppStrings.clearSearch,
-                          icon: const Icon(Icons.cancel_rounded, size: 20),
+                          icon: Icon(
+                            Icons.cancel_rounded,
+                            size: 20,
+                            color: textTertiary,
+                          ),
                         )
                       : null,
                 ),
@@ -210,16 +260,23 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 onSubmitted: (_) => _searchFocusNode.unfocus(),
               ),
             ),
-            Expanded(child: _buildBody(hasQuery, favorites)),
+            Expanded(child: _buildBody(hasQuery, favorites, isDarkTheme)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody(bool hasQuery, List<FavoriteLocation> favorites) {
+  Widget _buildBody(
+    bool hasQuery,
+    List<FavoriteLocation> favorites,
+    bool isDarkTheme,
+  ) {
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+
     if (!hasQuery) {
       return _emptyState(
+        isDarkTheme: isDarkTheme,
         icon: Icons.location_searching_rounded,
         title: AppStrings.searchPrompt,
         message: AppStrings.searchPromptDetail,
@@ -227,9 +284,9 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     }
 
     if (_isSearching) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          color: AppColors.primary,
+          color: accent,
           strokeWidth: 2.5,
         ),
       );
@@ -237,6 +294,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
 
     if (_results.isEmpty) {
       return _emptyState(
+        isDarkTheme: isDarkTheme,
         icon: Icons.search_off_rounded,
         title: _message ?? AppStrings.noSearchResults,
         message: AppStrings.searchAgain,
@@ -251,14 +309,16 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
         AppSizes.spaceXXL,
       ),
       itemCount: _results.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceXS),
-      itemBuilder: (context, index) => _resultTile(_results[index], favorites),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceS),
+      itemBuilder: (context, index) =>
+          _resultTile(_results[index], favorites, isDarkTheme),
     );
   }
 
   Widget _resultTile(
     LocationSearchResult result,
     List<FavoriteLocation> favorites,
+    bool isDarkTheme,
   ) {
     final address = result.address;
     final latitude = result.latitude;
@@ -268,45 +328,55 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
           (favorite.latitude - latitude).abs() < 0.001 &&
           (favorite.longitude - longitude).abs() < 0.001,
     );
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textTertiary = isDarkTheme
+        ? AppColors.smokedTextTertiary
+        : AppColors.lightTextTertiary;
 
     return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.radiusL),
-      child: InkWell(
+      color: surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radiusL),
+        side: BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: () => _showWeather(result),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.paddingM,
-            vertical: AppSizes.paddingS,
+            vertical: AppSizes.paddingS + 2,
           ),
           child: Row(
             children: [
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
-                  shape: BoxShape.circle,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.35),
+                  ),
                 ),
-                child: const Icon(
-                  Icons.location_on_outlined,
-                  color: AppColors.primary,
-                  size: 21,
+                child: Icon(
+                  Icons.location_on_rounded,
+                  color: accent,
+                  size: 19,
                 ),
               ),
               const SizedBox(width: AppSizes.spaceS),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      address,
-                      style: AppTextStyles.titleSmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                child: Text(
+                  address,
+                  style: AppTextStyles.titleSmall.copyWith(color: textPrimary),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
@@ -319,12 +389,12 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                 ),
                 icon: Icon(
                   isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: isFavorite ? AppColors.secondary : AppColors.textTertiary,
+                  color: isFavorite ? accent : textTertiary,
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textTertiary,
+                color: textTertiary,
               ),
             ],
           ),
@@ -334,10 +404,21 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
   }
 
   Widget _emptyState({
+    required bool isDarkTheme,
     required IconData icon,
     required String title,
     required String message,
   }) {
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -349,19 +430,23 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceVariant,
+              decoration: BoxDecoration(
+                color: surface,
                 shape: BoxShape.circle,
+                border: Border.all(color: border),
               ),
-              child: Icon(icon, size: 34, color: AppColors.grey500),
+              child: Icon(icon, size: 32, color: accent),
             ),
             const SizedBox(height: AppSizes.spaceL),
-            Text(title, style: AppTextStyles.titleMedium),
+            Text(
+              title,
+              style: AppTextStyles.titleMedium.copyWith(color: textPrimary),
+            ),
             const SizedBox(height: AppSizes.spaceS),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium,
+              style: AppTextStyles.bodyMedium.copyWith(color: textSecondary),
             ),
           ],
         ),
