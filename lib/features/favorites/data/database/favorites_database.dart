@@ -9,8 +9,14 @@ class FavoritesDatabase {
 
   static Isar? _isar;
   static Future<Isar>? _opening;
+  static Future<void>? _closing;
 
   static Future<Isar> get instance async {
+    final closing = _closing;
+    if (closing != null) {
+      await closing;
+    }
+
     final existing = _isar;
     if (existing != null) return existing;
 
@@ -37,6 +43,22 @@ class FavoritesDatabase {
   }
 
   static Future<void> close() async {
+    final existingClosing = _closing;
+    if (existingClosing != null) {
+      await existingClosing;
+      return;
+    }
+
+    final future = _performClose();
+    _closing = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_closing, future)) _closing = null;
+    }
+  }
+
+  static Future<void> _performClose() async {
     final opening = _opening;
     if (opening != null) {
       try {
@@ -47,7 +69,12 @@ class FavoritesDatabase {
     }
 
     final database = _isar;
-    _isar = null;
-    await database?.close();
+    try {
+      await database?.close();
+    } finally {
+      if (identical(_isar, database)) {
+        _isar = null;
+      }
+    }
   }
 }

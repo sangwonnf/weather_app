@@ -12,25 +12,43 @@ import '../../domain/entities/weather_warning.dart';
 import '../background/weather_scene.dart';
 import 'weather_icon.dart';
 
+/// Preset lunar age for previewing individual moon phases.
+class MoonPhasePreset {
+  final String id;
+  final String label;
+  final double ageDays;
+
+  const MoonPhasePreset({
+    required this.id,
+    required this.label,
+    required this.ageDays,
+  });
+}
+
 /// Temporary UI preview override for inspecting all 13 [WeatherScene] states,
-/// 3 [TimeOfDayBand] bands, and [AirQualityGrade] levels on the main screen.
+/// 3 [TimeOfDayBand] bands, 8 lunar phases, and [AirQualityGrade] levels.
 class WeatherPreviewConfig {
   final WeatherScene? sceneOverride;
   final TimeOfDayBand? bandOverride;
   final AirQualityGrade? airQualityOverride;
+  final double? moonAgeOverride;
   final WeatherIconStyle iconStyle;
 
   const WeatherPreviewConfig({
     this.sceneOverride,
     this.bandOverride,
     this.airQualityOverride,
+    this.moonAgeOverride,
     this.iconStyle = WeatherIconStyle.flatVector,
   });
 
   static const WeatherPreviewConfig none = WeatherPreviewConfig();
 
   bool get isActive =>
-      sceneOverride != null || bandOverride != null || airQualityOverride != null;
+      sceneOverride != null ||
+      bandOverride != null ||
+      airQualityOverride != null ||
+      moonAgeOverride != null;
 
   WeatherPreviewConfig copyWith({
     WeatherScene? sceneOverride,
@@ -39,6 +57,8 @@ class WeatherPreviewConfig {
     bool clearBand = false,
     AirQualityGrade? airQualityOverride,
     bool clearAirQuality = false,
+    double? moonAgeOverride,
+    bool clearMoonAge = false,
     WeatherIconStyle? iconStyle,
   }) {
     return WeatherPreviewConfig(
@@ -47,9 +67,46 @@ class WeatherPreviewConfig {
       airQualityOverride: clearAirQuality
           ? null
           : (airQualityOverride ?? this.airQualityOverride),
+      moonAgeOverride: clearMoonAge ? null : (moonAgeOverride ?? this.moonAgeOverride),
       iconStyle: iconStyle ?? this.iconStyle,
     );
   }
+
+  /// Ordered list of 8 canonical lunar phases for previewing phase rendering & sky placement.
+  static const List<MoonPhasePreset> selectableMoonPhases = [
+    MoonPhasePreset(id: 'new', label: AppStrings.moonPhaseNew, ageDays: 0.2),
+    MoonPhasePreset(
+      id: 'waxing_crescent',
+      label: AppStrings.moonPhaseWaxingCrescent,
+      ageDays: 3.7,
+    ),
+    MoonPhasePreset(
+      id: 'first_quarter',
+      label: AppStrings.moonPhaseFirstQuarter,
+      ageDays: 7.4,
+    ),
+    MoonPhasePreset(
+      id: 'waxing_gibbous',
+      label: AppStrings.moonPhaseWaxingGibbous,
+      ageDays: 11.1,
+    ),
+    MoonPhasePreset(id: 'full', label: AppStrings.moonPhaseFull, ageDays: 14.8),
+    MoonPhasePreset(
+      id: 'waning_gibbous',
+      label: AppStrings.moonPhaseWaningGibbous,
+      ageDays: 18.5,
+    ),
+    MoonPhasePreset(
+      id: 'last_quarter',
+      label: AppStrings.moonPhaseLastQuarter,
+      ageDays: 22.1,
+    ),
+    MoonPhasePreset(
+      id: 'waning_crescent',
+      label: AppStrings.moonPhaseWaningCrescent,
+      ageDays: 25.8,
+    ),
+  ];
 
   /// Ordered list of all 13 weather scenes for UI selection & unit testing.
   static const List<WeatherScene> allScenes = [
@@ -736,6 +793,46 @@ class WeatherScenePreviewSheet extends StatelessWidget {
                     onTap: () => onConfigChanged(
                       currentConfig.copyWith(bandOverride: band),
                     ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.spaceM),
+            Text(
+              AppStrings.weatherPreviewSectionMoonPhase,
+              style: AppTextStyles.labelLarge.copyWith(color: textPrimary),
+            ),
+            const SizedBox(height: AppSizes.spaceS),
+            Wrap(
+              spacing: AppSizes.spaceS,
+              runSpacing: AppSizes.spaceS,
+              children: [
+                _PreviewChip(
+                  chipKey: const ValueKey('preview_moon_live'),
+                  label: AppStrings.weatherPreviewLiveDefault,
+                  selected: currentConfig.moonAgeOverride == null,
+                  onTap: () => onConfigChanged(
+                    currentConfig.copyWith(clearMoonAge: true),
+                  ),
+                ),
+                for (final preset in WeatherPreviewConfig.selectableMoonPhases)
+                  _PreviewChip(
+                    chipKey: ValueKey('preview_moon_${preset.id}'),
+                    label: preset.label,
+                    selected: currentConfig.moonAgeOverride == preset.ageDays,
+                    onTap: () {
+                      final keepsCelestialScene =
+                          currentConfig.sceneOverride != null &&
+                          currentConfig.sceneOverride!.celestialOpacity() > 0;
+                      onConfigChanged(
+                        currentConfig.copyWith(
+                          moonAgeOverride: preset.ageDays,
+                          bandOverride: TimeOfDayBand.night,
+                          sceneOverride: keepsCelestialScene
+                              ? currentConfig.sceneOverride
+                              : WeatherScene.clear,
+                        ),
+                      );
+                    },
                   ),
               ],
             ),

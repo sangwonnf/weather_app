@@ -120,9 +120,16 @@ class KmaWarningService {
           );
         }
 
-        final decoded = json.decode(
-          utf8.decode(response.bodyBytes, allowMalformed: true),
-        );
+        final bodyText = utf8.decode(response.bodyBytes, allowMalformed: true);
+        if (bodyText.trimLeft().startsWith('<')) {
+          if (bodyText.contains('<returnReasonCode>22</returnReasonCode>') ||
+              bodyText.contains('<resultCode>22</resultCode>')) {
+            _cooldownUntil = now.add(_rateLimitCooldown);
+          }
+          return cached ?? const <_RawWarningEntry>[];
+        }
+
+        final decoded = json.decode(bodyText);
         if (decoded is! Map<String, dynamic>) {
           return const <_RawWarningEntry>[];
         }
@@ -304,9 +311,17 @@ class KmaWarningService {
     return WeatherWarningSeverity.unknown;
   }
 
+  static const Map<String, List<String>> _seoulZones = {
+    '동남권': ['강남', '서초', '송파', '강동'],
+    '동북권': ['동대문', '중랑', '성북', '강북', '도봉', '노원', '성동', '광진'],
+    '서남권': ['영등포', '구로', '금천', '관악', '동작', '양천', '강서'],
+    '서북권': ['종로', '중구', '용산', '서대문', '마포', '은평'],
+  };
+
   static bool _matchesAddress(String areasRaw, String address) {
     final trimmedAreas = areasRaw.trim();
-    if (trimmedAreas.isEmpty || trimmedAreas.contains('전국')) return true;
+    if (trimmedAreas.isEmpty) return false;
+    if (trimmedAreas.contains('전국')) return true;
     if (address.isEmpty) return false;
 
     final sido = SidoNameMapper.fromAddress(address);
@@ -314,12 +329,16 @@ class KmaWarningService {
     final segments = _splitTopLevelComma(trimmedAreas);
 
     for (final segment in segments) {
+      if (_isMarineSegment(segment)) continue;
+
       final openParen = segment.indexOf('(');
       final closeParen = segment.lastIndexOf(')');
 
       if (openParen > 0 && closeParen > openParen) {
         final regionName = segment.substring(0, openParen).trim();
         final subAreaText = segment.substring(openParen + 1, closeParen).trim();
+        if (_isMarineSegment(regionName)) continue;
+
         final regionSido = SidoNameMapper.fromAddress(regionName) ?? regionName;
         final regionMatchesSido =
             sido != null &&
@@ -328,17 +347,29 @@ class KmaWarningService {
                 sido.contains(regionName));
         if (!regionMatchesSido) continue;
 
-        if (tokens.isEmpty || subAreaText.contains('전역') || subAreaText.contains('권')) {
+        if (subAreaText.isEmpty || subAreaText.contains('전역')) {
           return true;
         }
+        if (tokens.isEmpty) {
+          continue;
+        }
+
         final subAreas = subAreaText
             .split(',')
             .map((e) => e.trim())
             .where((e) => e.isNotEmpty);
         for (final sub in subAreas) {
-          final normSub = _stripAdminSuffix(sub);
-          if (normSub.isEmpty) continue;
-          if (tokens.any((t) => sub.contains(t) || normSub.contains(t))) {
+          if (_isMarineSegment(sub)) continue;
+          final seoulDistricts = _seoulZones[sub];
+          if (seoulDistricts != null) {
+            if (tokens.any(
+              (token) => seoulDistricts.any((d) => _tokenMatchesArea(token, d)),
+            )) {
+              return true;
+            }
+            continue;
+          }
+          if (tokens.any((token) => _tokenMatchesArea(token, sub))) {
             return true;
           }
         }
@@ -346,17 +377,45 @@ class KmaWarningService {
       }
 
       final segmentSido = SidoNameMapper.fromAddress(segment);
-      if (sido != null && (segmentSido == sido || segment.contains(sido))) {
+      if (sido != null &&
+          (segmentSido == sido ||
+              segment == sido ||
+              _stripAdminSuffix(segment) == sido)) {
         return true;
       }
-      final normSeg = _stripAdminSuffix(segment);
-      if (normSeg.length >= 2 &&
-          tokens.any((t) => segment.contains(t) || normSeg.contains(t))) {
+      if (tokens.any((token) => _tokenMatchesArea(token, segment))) {
         return true;
       }
     }
 
     return false;
+  }
+
+  static bool _isMarineSegment(String text) {
+    return text.contains('앞바다') || text.contains('먼바다') || text.contains('해상');
+  }
+
+  static bool _tokenMatchesArea(String token, String area) {
+    final cleanArea = area.trim().replaceFirst(RegExp(r'(평지|산지)$'), '').trim();
+    if (cleanArea.isEmpty) return false;
+    final normArea = _stripAdminSuffix(cleanArea);
+    if (normArea.isEmpty) return false;
+
+    if (token == cleanArea || token == normArea) return true;
+
+    // 1-character district names (preserved as e.g. '중구', '동구', '서구', '남구', '북구')
+    // must match exact district name or single-character sub-area (e.g. '동구' <-> '동')
+    // without substring-matching unrelated districts like '강동구' or '동대문구'.
+    final rawStrippedToken = _rawStripSingleSuffix(token);
+    if (rawStrippedToken.length == 1) {
+      return cleanArea == token || cleanArea == rawStrippedToken;
+    }
+    final rawStrippedArea = _rawStripSingleSuffix(cleanArea);
+    if (rawStrippedArea.length == 1) {
+      return token == cleanArea || token == rawStrippedArea;
+    }
+
+    return cleanArea.contains(token) || normArea.contains(token);
   }
 
   static List<String> _splitTopLevelComma(String input) {
@@ -402,14 +461,23 @@ class KmaWarningService {
     return tokens;
   }
 
+  static String _rawStripSingleSuffix(String value) {
+    return value.trim().replaceFirst(RegExp(r'[시군구읍면동도]$'), '').trim();
+  }
+
   static String _stripAdminSuffix(String value) {
-    return value
+    final trimmed = value
         .trim()
         .replaceFirst(
-          RegExp(r'(특별자치시|특별자치도|특별시|광역시|평지|산지|[시군구읍면동도])$'),
+          RegExp(r'(특별자치시|특별자치도|특별시|광역시|평지|산지)$'),
           '',
         )
         .trim();
+    final stripped = _rawStripSingleSuffix(trimmed);
+    if (stripped.length < 2) {
+      return trimmed;
+    }
+    return stripped;
   }
 
   static DateTime? _parseTimestamp(String? raw) {

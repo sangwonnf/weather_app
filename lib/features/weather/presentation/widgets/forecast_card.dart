@@ -29,6 +29,23 @@ class _ForecastCardState extends State<ForecastCard> {
   DateTime? _expandedDate;
 
   @override
+  void didUpdateWidget(covariant ForecastCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.forecast != widget.forecast) {
+      final firstDateChanged =
+          oldWidget.forecast.isNotEmpty &&
+          widget.forecast.isNotEmpty &&
+          !_isSameDate(oldWidget.forecast.first.date, widget.forecast.first.date);
+      final expandedStillExists =
+          _expandedDate != null &&
+          widget.forecast.any((item) => _isSameDate(_expandedDate, item.date));
+      if (!expandedStillExists || firstDateChanged) {
+        _expandedDate = null;
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final range = _resolveGlobalRange(widget.forecast);
 
@@ -79,10 +96,7 @@ class _ForecastCardState extends State<ForecastCard> {
     final canExpand = item.hourlyForecast.isNotEmpty;
     final isExpanded = _isSameDate(_expandedDate, item.date);
     final maxPop = _maxPrecipitationProbability(item.hourlyForecast);
-    final subtitleText = _buildDailySubtitle(
-      maxPop: maxPop,
-      precipitationAmount: item.precipitationAmount,
-    );
+    final subtitleText = _buildDailySubtitle(maxPop: maxPop);
     final todayColor = widget.fg.accentButter;
     final showRangeBar =
         globalRange != null && MediaQuery.textScalerOf(context).scale(1.0) <= 1.2;
@@ -108,13 +122,32 @@ class _ForecastCardState extends State<ForecastCard> {
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 40,
-                      child: Text(
-                        _formatDate(item.date),
-                        style: AppTextStyles.titleSmall.copyWith(
-                          color: isToday ? todayColor : widget.fg.textPrimary,
-                          fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
-                        ),
+                      width: 48,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _formatDate(item.date),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.titleSmall.copyWith(
+                              color: isToday ? todayColor : widget.fg.textPrimary,
+                              fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${item.date.month}/${item.date.day}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              fontSize: 11,
+                              height: 1.15,
+                              color: widget.fg.textTertiary,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: AppSizes.spaceS),
@@ -227,7 +260,11 @@ class _ForecastCardState extends State<ForecastCard> {
                     ),
                   ),
                   const SizedBox(height: AppSizes.spaceXS),
-                  WeatherIcon(condition: item.condition, size: 22),
+                  WeatherIcon(
+                    condition: item.condition,
+                    size: 22,
+                    isNight: item.time.hour < 6 || item.time.hour >= 19,
+                  ),
                   const SizedBox(height: 3),
                   Text(
                     '${item.temperature.round()}°',
@@ -293,18 +330,8 @@ class _ForecastCardState extends State<ForecastCard> {
     return maxPop;
   }
 
-  String? _buildDailySubtitle({
-    required int? maxPop,
-    required String? precipitationAmount,
-  }) {
-    final hasHighPop = maxPop != null && maxPop >= 30;
-    if (hasHighPop && precipitationAmount != null) {
-      return '${AppStrings.precipitationProbability} $maxPop% · $precipitationAmount';
-    }
-    if (precipitationAmount != null) {
-      return precipitationAmount;
-    }
-    if (hasHighPop) {
+  String? _buildDailySubtitle({required int? maxPop}) {
+    if (maxPop != null && maxPop >= 30) {
       return '${AppStrings.precipitationProbability} $maxPop%';
     }
     return null;

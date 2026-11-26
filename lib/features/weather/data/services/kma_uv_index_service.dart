@@ -39,6 +39,7 @@ class KmaUvIndexService {
   static const Duration _staleTtl = Duration(hours: 3);
   static const Duration _rateLimitCooldown = Duration(minutes: 20);
   static const Duration _requestTimeout = Duration(seconds: 8);
+  static const int _maxCacheEntries = 24;
 
   static const List<_RegionArea> _regions = [
     _RegionArea(
@@ -201,15 +202,30 @@ class KmaUvIndexService {
     return best.areaNo;
   }
 
+  static DateTime _toKst(DateTime time) {
+    final kst = time.toUtc().add(const Duration(hours: 9));
+    return DateTime(
+      kst.year,
+      kst.month,
+      kst.day,
+      kst.hour,
+      kst.minute,
+      kst.second,
+      kst.millisecond,
+      kst.microsecond,
+    );
+  }
+
   /// Computes KMA `getUVIdxV5` `time` query parameter (`yyyyMMddHH`, 06/18 KST).
   static String issueTimeParam(DateTime now) {
+    final kstNow = _toKst(now);
     final DateTime base;
-    if (now.hour >= 18) {
-      base = DateTime(now.year, now.month, now.day, 18);
-    } else if (now.hour >= 6) {
-      base = DateTime(now.year, now.month, now.day, 6);
+    if (kstNow.hour >= 18) {
+      base = DateTime(kstNow.year, kstNow.month, kstNow.day, 18);
+    } else if (kstNow.hour >= 6) {
+      base = DateTime(kstNow.year, kstNow.month, kstNow.day, 6);
     } else {
-      final yesterday = now.subtract(const Duration(days: 1));
+      final yesterday = kstNow.subtract(const Duration(days: 1));
       base = DateTime(yesterday.year, yesterday.month, yesterday.day, 18);
     }
 
@@ -231,6 +247,7 @@ class KmaUvIndexService {
     }
 
     final currentNow = _now();
+    final kstNow = _toKst(currentNow);
     final areaNo = resolveAreaNo(
       latitude: latitude,
       longitude: longitude,
@@ -239,12 +256,12 @@ class KmaUvIndexService {
 
     final cached = _cache[areaNo];
     if (cached != null && currentNow.difference(cached.fetchedAt) < _cacheTtl) {
-      return _selectUvForTime(cached.hourlyUv, cached.baseTime, currentNow);
+      return _selectUvForTime(cached.hourlyUv, cached.baseTime, kstNow);
     }
 
     if (_cooldownUntil != null && currentNow.isBefore(_cooldownUntil!)) {
       if (cached != null && currentNow.difference(cached.fetchedAt) <= _staleTtl) {
-        return _selectUvForTime(cached.hourlyUv, cached.baseTime, currentNow);
+        return _selectUvForTime(cached.hourlyUv, cached.baseTime, kstNow);
       }
       return null;
     }
@@ -254,7 +271,7 @@ class KmaUvIndexService {
 
     final future = () async {
       try {
-        final timeParam = issueTimeParam(currentNow);
+        final timeParam = issueTimeParam(kstNow);
         final uri = Uri.parse(_endpoint).replace(
           queryParameters: {
             'serviceKey': _apiKey,
@@ -278,9 +295,16 @@ class KmaUvIndexService {
           );
         }
 
-        final decoded = json.decode(
-          utf8.decode(response.bodyBytes, allowMalformed: true),
-        );
+        final bodyText = utf8.decode(response.bodyBytes, allowMalformed: true);
+        if (bodyText.trimLeft().startsWith('<')) {
+          if (bodyText.contains('<returnReasonCode>22</returnReasonCode>') ||
+              bodyText.contains('<resultCode>22</resultCode>')) {
+            _cooldownUntil = currentNow.add(_rateLimitCooldown);
+          }
+          return _staleFallback(areaNo, currentNow);
+        }
+
+        final decoded = json.decode(bodyText);
         if (decoded is! Map<String, dynamic>) return null;
         final responseMap = decoded['response'];
         if (responseMap is! Map<String, dynamic>) return null;
@@ -312,16 +336,20 @@ class KmaUvIndexService {
         final baseTime =
             _parseDateHour(first['date']?.toString() ?? timeParam) ??
             _parseDateHour(timeParam) ??
-            currentNow;
+            kstNow;
         final hourlyUv = _extractHourlyUvMap(first);
         if (hourlyUv.isEmpty) return null;
 
-        _cache[areaNo] = (
-          fetchedAt: currentNow,
-          hourlyUv: hourlyUv,
-          baseTime: baseTime,
+        _putCache(
+          areaNo,
+          (
+            fetchedAt: currentNow,
+            hourlyUv: hourlyUv,
+            baseTime: baseTime,
+          ),
+          now: currentNow,
         );
-        return _selectUvForTime(hourlyUv, baseTime, currentNow);
+        return _selectUvForTime(hourlyUv, baseTime, kstNow);
       } catch (error) {
         LoggerUtils.warning(
           'KMA 자외선지수(V5) 조회 비차단 폴백 (heuristic)',
@@ -338,10 +366,32 @@ class KmaUvIndexService {
     return future;
   }
 
+  void _putCache(
+    String areaNo,
+    ({DateTime fetchedAt, Map<int, int> hourlyUv, DateTime baseTime}) entry, {
+    required DateTime now,
+  }) {
+    _cache.remove(areaNo);
+    _cache.removeWhere((_, v) => now.difference(v.fetchedAt) > _staleTtl);
+    while (_cache.length >= _maxCacheEntries && _cache.isNotEmpty) {
+      String? oldestKey;
+      DateTime? oldestTime;
+      for (final item in _cache.entries) {
+        if (oldestTime == null || item.value.fetchedAt.isBefore(oldestTime)) {
+          oldestTime = item.value.fetchedAt;
+          oldestKey = item.key;
+        }
+      }
+      if (oldestKey == null) break;
+      _cache.remove(oldestKey);
+    }
+    _cache[areaNo] = entry;
+  }
+
   int? _staleFallback(String areaNo, DateTime now) {
     final cached = _cache[areaNo];
     if (cached != null && now.difference(cached.fetchedAt) <= _staleTtl) {
-      return _selectUvForTime(cached.hourlyUv, cached.baseTime, now);
+      return _selectUvForTime(cached.hourlyUv, cached.baseTime, _toKst(now));
     }
     return null;
   }
@@ -367,7 +417,8 @@ class KmaUvIndexService {
     DateTime now,
   ) {
     if (hourlyUv.isEmpty) return null;
-    final targetOffset = now.difference(baseTime).inHours;
+    final kstNow = _toKst(now);
+    final targetOffset = kstNow.difference(baseTime).inHours;
     int? bestOffset;
     int? bestDiff;
 

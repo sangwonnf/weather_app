@@ -5,6 +5,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../background/scene_foreground.dart';
+import '../background/weather_scene.dart';
+import 'card_precipitation_cap.dart';
 import 'glass_card.dart';
 import 'weather_icon.dart';
 
@@ -12,12 +14,22 @@ class HourlyForecastCard extends StatelessWidget {
   final List<HourlyWeather> forecast;
   final SceneForeground fg;
   final DateTime? now;
+  final PrecipitationKind precipitationKind;
+  final double? windSpeed;
+  final DateTime? sunrise;
+  final DateTime? sunset;
+  final bool powerSave;
 
   const HourlyForecastCard({
     super.key,
     required this.forecast,
     required this.fg,
     this.now,
+    this.precipitationKind = PrecipitationKind.none,
+    this.windSpeed,
+    this.sunrise,
+    this.sunset,
+    this.powerSave = false,
   });
 
   @override
@@ -36,87 +48,139 @@ class HourlyForecastCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
-      child: GlassCard(
+      child: CardPrecipitationCap(
+        precipitationKind: precipitationKind,
+        windSpeed: windSpeed,
+        fg: fg,
         radius: AppSizes.radiusXL,
-        tint: fg.glassTint,
-        borderColor: fg.glassBorder,
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.hourlyForecast,
-                        style: AppTextStyles.titleMedium.copyWith(
-                          color: fg.textPrimary,
-                          fontWeight: FontWeight.w700,
+        powerSave: powerSave,
+        child: GlassCard(
+          radius: AppSizes.radiusXL,
+          tint: fg.glassTint,
+          borderColor: fg.glassBorder,
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.hourlyForecast,
+                          style: AppTextStyles.titleMedium.copyWith(
+                            color: fg.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
+                        const SizedBox(height: 2),
+                        Text(
+                          intervalLabel,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: fg.textTertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.spaceS),
+                  if (tempRange != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        intervalLabel,
+                      decoration: BoxDecoration(
+                        color: fg.tileFill,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                        border: Border.all(color: fg.tileBorder),
+                      ),
+                      child: Text(
+                        '${tempRange.$1.round()}° ~ ${tempRange.$2.round()}°',
                         style: AppTextStyles.labelSmall.copyWith(
-                          color: fg.textTertiary,
+                          color: fg.accentButter,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                    ],
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: listHeight),
+                child: SizedBox(
+                  height: listHeight,
+                  child: ListView.separated(
+                    padding: EdgeInsets.zero,
+                    scrollDirection: Axis.horizontal,
+                    itemCount: forecast.length,
+                    separatorBuilder: (_, index) {
+                      final current = forecast[index].time;
+                      final next = forecast[index + 1].time;
+                      if (_isDifferentDay(current, next)) {
+                        return _DayBoundarySeparator(
+                          label: _resolveDayBoundaryLabel(next, referenceNow),
+                          fg: fg,
+                        );
+                      }
+                      return const SizedBox(width: 8);
+                    },
+                    itemBuilder: (context, index) {
+                      final slot = forecast[index];
+                      return _HourlyItem(
+                        item: slot,
+                        fg: fg,
+                        isCurrent: index == currentSlotIndex,
+                        isNight: _isNightSlot(
+                          slot.time,
+                          sunrise: sunrise,
+                          sunset: sunset,
+                        ),
+                        showPrecipitationAmountRow: hasAnyPrecipitationAmount,
+                      );
+                    },
                   ),
-                ),
-                const SizedBox(width: AppSizes.spaceS),
-                if (tempRange != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: fg.tileFill,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-                      border: Border.all(color: fg.tileBorder),
-                    ),
-                    child: Text(
-                      '${tempRange.$1.round()}° ~ ${tempRange.$2.round()}°',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: fg.accentButter,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: listHeight),
-              child: SizedBox(
-                height: listHeight,
-                child: ListView.separated(
-                  padding: EdgeInsets.zero,
-                  scrollDirection: Axis.horizontal,
-                  itemCount: forecast.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    return _HourlyItem(
-                      item: forecast[index],
-                      fg: fg,
-                      isCurrent: index == currentSlotIndex,
-                      showPrecipitationAmountRow: hasAnyPrecipitationAmount,
-                    );
-                  },
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  static bool _isNightSlot(
+    DateTime slotTime, {
+    DateTime? sunrise,
+    DateTime? sunset,
+  }) {
+    if (sunrise != null && sunset != null) {
+      final slotMinutes = slotTime.hour * 60 + slotTime.minute;
+      final sunriseMinutes = sunrise.hour * 60 + sunrise.minute;
+      final sunsetMinutes = sunset.hour * 60 + sunset.minute;
+      if (sunriseMinutes < sunsetMinutes) {
+        return slotMinutes < sunriseMinutes || slotMinutes >= sunsetMinutes;
+      }
+    }
+    return slotTime.hour < 6 || slotTime.hour >= 19;
+  }
+
+  static bool _isDifferentDay(DateTime a, DateTime b) {
+    return a.year != b.year || a.month != b.month || a.day != b.day;
+  }
+
+  static String _resolveDayBoundaryLabel(DateTime nextTime, DateTime referenceNow) {
+    final today = DateTime(referenceNow.year, referenceNow.month, referenceNow.day);
+    final target = DateTime(nextTime.year, nextTime.month, nextTime.day);
+    final diffDays = target.difference(today).inDays;
+    if (diffDays == 1) return AppStrings.tomorrow;
+    if (diffDays == 2) return AppStrings.dayAfterTomorrow;
+    return '${nextTime.month}/${nextTime.day}';
   }
 
   static (double, double)? _resolveTempRange(List<HourlyWeather> forecast) {
@@ -173,12 +237,14 @@ class _HourlyItem extends StatelessWidget {
   final HourlyWeather item;
   final SceneForeground fg;
   final bool isCurrent;
+  final bool isNight;
   final bool showPrecipitationAmountRow;
 
   const _HourlyItem({
     required this.item,
     required this.fg,
     required this.isCurrent,
+    required this.isNight,
     required this.showPrecipitationAmountRow,
   });
 
@@ -210,7 +276,7 @@ class _HourlyItem extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
-          WeatherIcon(condition: item.condition, size: 24),
+          WeatherIcon(condition: item.condition, size: 24, isNight: isNight),
           const SizedBox(height: 8),
           Text(
             '${item.temperature.round()}°',
@@ -249,6 +315,62 @@ class _HourlyItem extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DayBoundarySeparator extends StatelessWidget {
+  final String label;
+  final SceneForeground fg;
+
+  const _DayBoundarySeparator({
+    required this.label,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lineColor = fg.textTertiary.withValues(alpha: fg.isDark ? 0.28 : 0.24);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: fg.tileFill,
+              borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+              border: Border.all(color: fg.tileBorder, width: 0.8),
+            ),
+            child: Text(
+              label,
+              style: AppTextStyles.labelSmall.copyWith(
+                fontSize: 10,
+                height: 1.15,
+                color: fg.accentButter,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Container(
+              width: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    lineColor,
+                    lineColor.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

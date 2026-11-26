@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 
 import '../../../../core/utils/logger_utils.dart';
 import '../../../../shared/errors/exceptions.dart';
-import '../../application/ports/air_quality_port.dart';
 import '../../domain/derived_weather_metrics.dart';
 import '../../domain/entities/air_quality.dart';
 import '../../domain/entities/observation_provenance.dart';
@@ -13,6 +12,7 @@ import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_condition_type.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../../domain/entities/weather_warning.dart';
+import '../../domain/ports/air_quality_port.dart';
 import '../../domain/solar_times.dart';
 import '../models/korea_weather_data.dart';
 import 'kma_uv_index_service.dart';
@@ -23,11 +23,15 @@ import 'location_service.dart';
 class _EndpointFetchResult<T> {
   final T? data;
   final bool isLiveOrFresh;
+  final bool isLiveNetwork;
+  final DateTime? fetchedAt;
   final Object? error;
 
   const _EndpointFetchResult({
     this.data,
     this.isLiveOrFresh = false,
+    this.isLiveNetwork = false,
+    this.fetchedAt,
     this.error,
   });
 }
@@ -36,6 +40,7 @@ class _EndpointFetchResult<T> {
 /// (`getUltraSrtNcst` > `getUltraSrtFcst` > `getVilageFcst`), TTL/stale caching,
 /// rate-limit cooldowns, and non-blocking AirKorea air quality lookups.
 class RealWeatherService {
+  static const int _maxCacheEntries = 24;
   static const Duration _vilageFreshTtl = Duration(minutes: 60);
   static const Duration _vilageStaleTtl = Duration(hours: 6);
   static const Duration _ultraFcstFreshTtl = Duration(minutes: 30);
@@ -81,8 +86,12 @@ class RealWeatherService {
     DateTime Function()? nowProvider,
   }) : _now = nowProvider ?? DateTime.now;
 
-  Future<Weather?> getCurrentLocationWeather() async {
-    LoggerUtils.info('현재 위치 날씨 파이프라인 시작', tag: 'WEATHER');
+  Future<Weather?> getCurrentLocationWeather({bool forceRefresh = false}) async {
+    LoggerUtils.info(
+      '현재 위치 날씨 파이프라인 시작',
+      tag: 'WEATHER',
+      data: {'forceRefresh': forceRefresh},
+    );
     final location = await locationService.getCurrentLocationInfo();
     if (location == null) {
       LoggerUtils.warning(
@@ -102,6 +111,7 @@ class RealWeatherService {
       latitude: location.latitude,
       longitude: location.longitude,
       address: location.address,
+      forceRefresh: forceRefresh,
     );
     LoggerUtils.info(
       weather == null ? '현재 위치 날씨 실패' : '현재 위치 날씨 성공',
@@ -115,13 +125,17 @@ class RealWeatherService {
     required double latitude,
     required double longitude,
     String? address,
+    bool forceRefresh = false,
   }) async {
     final stopwatch = Stopwatch()..start();
     final currentNow = _now();
     LoggerUtils.info(
       '좌표 날씨 파이프라인 시작',
       tag: 'WEATHER',
-      data: {'addressProvided': address?.isNotEmpty == true},
+      data: {
+        'addressProvided': address?.isNotEmpty == true,
+        'forceRefresh': forceRefresh,
+      },
     );
 
     try {
@@ -142,18 +156,21 @@ class RealWeatherService {
         ny: ny,
         gridKey: gridKey,
         now: currentNow,
+        forceRefresh: forceRefresh,
       );
       final ultraFuture = _fetchUltraShortForecast(
         nx: nx,
         ny: ny,
         gridKey: gridKey,
         now: currentNow,
+        forceRefresh: forceRefresh,
       );
       final ncstFuture = _fetchObservation(
         nx: nx,
         ny: ny,
         gridKey: gridKey,
         now: currentNow,
+        forceRefresh: forceRefresh,
       );
       final airQualityFuture = _fetchAirQualitySafely(
         latitude: latitude,
@@ -178,6 +195,10 @@ class RealWeatherService {
           (vilageRes.isLiveOrFresh && vilageRes.data != null) ||
           (ultraRes.isLiveOrFresh && ultraRes.data != null) ||
           (ncstRes.isLiveOrFresh && ncstRes.data != null);
+      final hasAnyLiveNetwork =
+          (vilageRes.isLiveNetwork && vilageRes.data != null) ||
+          (ultraRes.isLiveNetwork && ultraRes.data != null) ||
+          (ncstRes.isLiveNetwork && ncstRes.data != null);
 
       KoreaWeatherData merged = vilageRes.data ?? const KoreaWeatherData();
       if (ultraRes.data != null) {
@@ -190,7 +211,7 @@ class RealWeatherService {
         merged = merged.mergeObservation(ncstRes.data!, now: currentNow);
       }
 
-      final sameDayCached = _weatherCache[gridKey];
+      final sameDayCached = forceRefresh ? null : _weatherCache[gridKey];
       if (sameDayCached != null &&
           sameDayCached.cachedAt.year == currentNow.year &&
           sameDayCached.cachedAt.month == currentNow.month &&
@@ -235,6 +256,15 @@ class RealWeatherService {
             ])
           : null;
 
+      final fetchedTimestamps = <DateTime>[
+        if (vilageRes.data != null && vilageRes.fetchedAt != null) vilageRes.fetchedAt!,
+        if (ultraRes.data != null && ultraRes.fetchedAt != null) ultraRes.fetchedAt!,
+        if (ncstRes.data != null && ncstRes.fetchedAt != null) ncstRes.fetchedAt!,
+      ];
+      final effectiveLastUpdated = fetchedTimestamps.isEmpty
+          ? currentNow
+          : fetchedTimestamps.reduce((a, b) => a.isAfter(b) ? a : b);
+
       final weather = _createWeatherEntity(
         latitude: latitude,
         longitude: longitude,
@@ -244,12 +274,21 @@ class RealWeatherService {
         warnings: warnings,
         remoteUvIndex: remoteUvIndex,
         now: currentNow,
+        lastUpdated: effectiveLastUpdated,
         isStale: isStale,
         staleReason: staleReason,
       );
 
       if (!isStale) {
-        _weatherCache[gridKey] = (cachedAt: currentNow, weather: weather);
+        final existingWeatherCache = _weatherCache[gridKey];
+        final cachedAt = hasAnyLiveNetwork
+            ? effectiveLastUpdated
+            : (existingWeatherCache?.cachedAt ?? effectiveLastUpdated);
+        _putWeatherCache(
+          gridKey,
+          (cachedAt: cachedAt, weather: weather),
+          now: currentNow,
+        );
       }
 
       LoggerUtils.info(
@@ -283,6 +322,7 @@ class RealWeatherService {
   Future<List<WeatherForecast>> getDailyForecastForCoordinates({
     required double latitude,
     required double longitude,
+    bool forceRefresh = false,
   }) async {
     final currentNow = _now();
     final grid = KoreaWeatherService.convertToGrid(latitude, longitude);
@@ -295,6 +335,7 @@ class RealWeatherService {
       ny: ny,
       gridKey: gridKey,
       now: currentNow,
+      forceRefresh: forceRefresh,
     );
     if (res.data != null) {
       return res.data!.dailyForecast;
@@ -303,6 +344,72 @@ class RealWeatherService {
       throw res.error!;
     }
     return const [];
+  }
+
+  void _evictCache<V>(
+    Map<String, V> cache,
+    DateTime Function(V) timestampOf,
+    Duration maxAge,
+    DateTime now,
+  ) {
+    cache.removeWhere((_, entry) => now.difference(timestampOf(entry)) > maxAge);
+    while (cache.length >= _maxCacheEntries) {
+      String? oldestKey;
+      DateTime? oldestTime;
+      for (final entry in cache.entries) {
+        final ts = timestampOf(entry.value);
+        if (oldestTime == null || ts.isBefore(oldestTime)) {
+          oldestTime = ts;
+          oldestKey = entry.key;
+        }
+      }
+      if (oldestKey == null) break;
+      cache.remove(oldestKey);
+    }
+  }
+
+  void _putVilageCache(
+    String key,
+    ({DateTime fetchedAt, KoreaWeatherData data}) value, {
+    required DateTime now,
+  }) {
+    if (!_vilageCache.containsKey(key)) {
+      _evictCache(_vilageCache, (e) => e.fetchedAt, _vilageStaleTtl, now);
+    }
+    _vilageCache[key] = value;
+  }
+
+  void _putUltraFcstCache(
+    String key,
+    ({DateTime fetchedAt, KoreaUltraShortForecastData data}) value, {
+    required DateTime now,
+  }) {
+    if (!_ultraFcstCache.containsKey(key)) {
+      _evictCache(_ultraFcstCache, (e) => e.fetchedAt, _ultraFcstStaleTtl, now);
+    }
+    _ultraFcstCache[key] = value;
+  }
+
+  void _putNcstCache(
+    String key,
+    ({DateTime fetchedAt, KoreaObservationData data}) value, {
+    required DateTime now,
+  }) {
+    if (!_ncstCache.containsKey(key)) {
+      _evictCache(_ncstCache, (e) => e.fetchedAt, _ncstStaleTtl, now);
+    }
+    _ncstCache[key] = value;
+  }
+
+  void _putWeatherCache(
+    String key,
+    ({DateTime cachedAt, Weather weather}) value, {
+    required DateTime now,
+  }) {
+    if (!_weatherCache.containsKey(key)) {
+      _evictCache(_weatherCache, (e) => e.cachedAt, _weatherStaleTtl, now);
+    }
+    _weatherCache[key] = value;
   }
 
   Future<String> _resolveAddress({
@@ -327,10 +434,18 @@ class RealWeatherService {
     required int ny,
     required String gridKey,
     required DateTime now,
+    bool forceRefresh = false,
   }) async {
     final cached = _vilageCache[gridKey];
-    if (cached != null && now.difference(cached.fetchedAt) < _vilageFreshTtl) {
-      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    if (!forceRefresh &&
+        cached != null &&
+        now.difference(cached.fetchedAt) < _vilageFreshTtl) {
+      return _EndpointFetchResult(
+        data: cached.data,
+        isLiveOrFresh: true,
+        isLiveNetwork: false,
+        fetchedAt: cached.fetchedAt,
+      );
     }
 
     if (_vilageCooldownUntil != null && now.isBefore(_vilageCooldownUntil!)) {
@@ -338,6 +453,8 @@ class RealWeatherService {
         return _EndpointFetchResult(
           data: cached.data,
           isLiveOrFresh: false,
+          isLiveNetwork: false,
+          fetchedAt: cached.fetchedAt,
           error: const ServerException(
             message: 'KMA forecast rate limit cooldown active.',
             statusCode: 429,
@@ -367,10 +484,12 @@ class RealWeatherService {
           apiKey: kmaApiKey,
           now: now,
         );
-        _vilageCache[gridKey] = (fetchedAt: now, data: data);
+        _putVilageCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaWeatherData>(
           data: data,
           isLiveOrFresh: true,
+          isLiveNetwork: true,
+          fetchedAt: now,
         );
       } catch (error) {
         if (_isRateLimitError(error)) {
@@ -385,6 +504,8 @@ class RealWeatherService {
           return _EndpointFetchResult<KoreaWeatherData>(
             data: cached.data,
             isLiveOrFresh: false,
+            isLiveNetwork: false,
+            fetchedAt: cached.fetchedAt,
             error: error,
           );
         }
@@ -403,10 +524,18 @@ class RealWeatherService {
     required int ny,
     required String gridKey,
     required DateTime now,
+    bool forceRefresh = false,
   }) async {
     final cached = _ultraFcstCache[gridKey];
-    if (cached != null && now.difference(cached.fetchedAt) < _ultraFcstFreshTtl) {
-      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    if (!forceRefresh &&
+        cached != null &&
+        now.difference(cached.fetchedAt) < _ultraFcstFreshTtl) {
+      return _EndpointFetchResult(
+        data: cached.data,
+        isLiveOrFresh: true,
+        isLiveNetwork: false,
+        fetchedAt: cached.fetchedAt,
+      );
     }
 
     if (_ultraFcstCooldownUntil != null && now.isBefore(_ultraFcstCooldownUntil!)) {
@@ -414,6 +543,8 @@ class RealWeatherService {
         return _EndpointFetchResult(
           data: cached.data,
           isLiveOrFresh: false,
+          isLiveNetwork: false,
+          fetchedAt: cached.fetchedAt,
           error: 'rate_limit_cooldown',
         );
       }
@@ -437,10 +568,12 @@ class RealWeatherService {
           apiKey: kmaApiKey,
           now: now,
         );
-        _ultraFcstCache[gridKey] = (fetchedAt: now, data: data);
+        _putUltraFcstCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaUltraShortForecastData>(
           data: data,
           isLiveOrFresh: true,
+          isLiveNetwork: true,
+          fetchedAt: now,
         );
       } catch (error) {
         if (_isRateLimitError(error)) {
@@ -455,6 +588,8 @@ class RealWeatherService {
           return _EndpointFetchResult<KoreaUltraShortForecastData>(
             data: cached.data,
             isLiveOrFresh: false,
+            isLiveNetwork: false,
+            fetchedAt: cached.fetchedAt,
             error: error,
           );
         }
@@ -473,10 +608,18 @@ class RealWeatherService {
     required int ny,
     required String gridKey,
     required DateTime now,
+    bool forceRefresh = false,
   }) async {
     final cached = _ncstCache[gridKey];
-    if (cached != null && now.difference(cached.fetchedAt) < _ncstFreshTtl) {
-      return _EndpointFetchResult(data: cached.data, isLiveOrFresh: true);
+    if (!forceRefresh &&
+        cached != null &&
+        now.difference(cached.fetchedAt) < _ncstFreshTtl) {
+      return _EndpointFetchResult(
+        data: cached.data,
+        isLiveOrFresh: true,
+        isLiveNetwork: false,
+        fetchedAt: cached.fetchedAt,
+      );
     }
 
     if (_ncstCooldownUntil != null && now.isBefore(_ncstCooldownUntil!)) {
@@ -484,6 +627,8 @@ class RealWeatherService {
         return _EndpointFetchResult(
           data: cached.data,
           isLiveOrFresh: false,
+          isLiveNetwork: false,
+          fetchedAt: cached.fetchedAt,
           error: 'rate_limit_cooldown',
         );
       }
@@ -506,10 +651,12 @@ class RealWeatherService {
           client: httpClient,
           apiKey: kmaApiKey,
         );
-        _ncstCache[gridKey] = (fetchedAt: now, data: data);
+        _putNcstCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaObservationData>(
           data: data,
           isLiveOrFresh: true,
+          isLiveNetwork: true,
+          fetchedAt: now,
         );
       } catch (error) {
         if (_isRateLimitError(error)) {
@@ -524,6 +671,8 @@ class RealWeatherService {
           return _EndpointFetchResult<KoreaObservationData>(
             data: cached.data,
             isLiveOrFresh: false,
+            isLiveNetwork: false,
+            fetchedAt: cached.fetchedAt,
             error: error,
           );
         }
@@ -640,6 +789,7 @@ class RealWeatherService {
     required List<WeatherWarning> warnings,
     required int? remoteUvIndex,
     required DateTime now,
+    DateTime? lastUpdated,
     required bool isStale,
     String? staleReason,
   }) {
@@ -759,7 +909,7 @@ class RealWeatherService {
       sunrise: weatherData.sunrise ?? solar?.sunrise,
       sunset: weatherData.sunset ?? solar?.sunset,
       icon: condition,
-      lastUpdated: now,
+      lastUpdated: lastUpdated ?? now,
       dataSource: 'korea_weather_api',
       hourlyForecast: weatherData.hourlyForecast,
       visibilityProvenance: visibilityProvenance,

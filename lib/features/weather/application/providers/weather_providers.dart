@@ -4,12 +4,42 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_forecast.dart';
+import '../../domain/ports/air_quality_port.dart';
+import '../../domain/ports/weather_radar_port.dart';
 import '../../domain/repositories/weather_repository.dart';
-import '../ports/air_quality_port.dart';
-import '../ports/weather_radar_port.dart';
 import '../../domain/entities/weather_radar_frame.dart';
 
 part 'weather_providers.g.dart';
+
+enum _WeatherRequestKind { gps, location, coordinates }
+
+class _LastWeatherRequest {
+  final _WeatherRequestKind kind;
+  final String? location;
+  final double? latitude;
+  final double? longitude;
+  final String? address;
+
+  const _LastWeatherRequest.gps()
+    : kind = _WeatherRequestKind.gps,
+      location = null,
+      latitude = null,
+      longitude = null,
+      address = null;
+
+  const _LastWeatherRequest.location(String this.location)
+    : kind = _WeatherRequestKind.location,
+      latitude = null,
+      longitude = null,
+      address = null;
+
+  const _LastWeatherRequest.coordinates(
+    double this.latitude,
+    double this.longitude, {
+    this.address,
+  }) : kind = _WeatherRequestKind.coordinates,
+       location = null;
+}
 
 /// Composition token. The app bootstrap supplies the concrete repository.
 final weatherRepositoryProvider = Provider<WeatherRepository>((ref) {
@@ -35,6 +65,7 @@ final weatherRadarFramesProvider = FutureProvider.autoDispose<List<WeatherRadarF
 class CurrentWeather extends _$CurrentWeather {
   var _requestId = 0;
   var _disposed = false;
+  _LastWeatherRequest _lastRequest = const _LastWeatherRequest.gps();
 
   @override
   FutureOr<Weather?> build() {
@@ -42,18 +73,31 @@ class CurrentWeather extends _$CurrentWeather {
     return null;
   }
 
-  Future<void> loadWeatherByLocation(String location) async {
+  Future<void> loadWeatherByLocation(
+    String location, {
+    bool forceRefresh = false,
+  }) async {
+    _lastRequest = _LastWeatherRequest.location(location);
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getCurrentWeather(location);
+          .getCurrentWeather(location, forceRefresh: forceRefresh);
       if (!_canApply(requestId)) return;
-      result.fold(
-        (failure) => state = AsyncValue.error(failure, StackTrace.current),
-        (weather) => state = AsyncValue.data(weather),
+      await result.fold(
+        (failure) async => state = AsyncValue.error(failure, StackTrace.current),
+        (weather) async {
+          state = AsyncValue.data(weather);
+          await ref
+              .read(weatherForecastNotifierProvider.notifier)
+              .loadForecastByCoordinates(
+                weather.latitude,
+                weather.longitude,
+                forceRefresh: forceRefresh,
+              );
+        },
       );
     } catch (error, stackTrace) {
       if (_canApply(requestId)) {
@@ -66,14 +110,25 @@ class CurrentWeather extends _$CurrentWeather {
     double latitude,
     double longitude, {
     String? address,
+    bool forceRefresh = false,
   }) async {
+    _lastRequest = _LastWeatherRequest.coordinates(
+      latitude,
+      longitude,
+      address: address,
+    );
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getCurrentWeatherByCoordinates(latitude, longitude, address: address);
+          .getCurrentWeatherByCoordinates(
+            latitude,
+            longitude,
+            address: address,
+            forceRefresh: forceRefresh,
+          );
       if (!_canApply(requestId)) return;
       await result.fold(
         (failure) async => state = AsyncValue.error(failure, StackTrace.current),
@@ -81,7 +136,11 @@ class CurrentWeather extends _$CurrentWeather {
           state = AsyncValue.data(weather);
           await ref
               .read(weatherForecastNotifierProvider.notifier)
-              .loadForecastByCoordinates(latitude, longitude);
+              .loadForecastByCoordinates(
+                latitude,
+                longitude,
+                forceRefresh: forceRefresh,
+              );
         },
       );
     } catch (error, stackTrace) {
@@ -91,14 +150,15 @@ class CurrentWeather extends _$CurrentWeather {
     }
   }
 
-  Future<void> loadCurrentLocationWeather() async {
+  Future<void> loadCurrentLocationWeather({bool forceRefresh = false}) async {
+    _lastRequest = const _LastWeatherRequest.gps();
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getCurrentLocationWeather();
+          .getCurrentLocationWeather(forceRefresh: forceRefresh);
       if (!_canApply(requestId)) return;
       await result.fold(
         (failure) async => state = AsyncValue.error(failure, StackTrace.current),
@@ -106,7 +166,11 @@ class CurrentWeather extends _$CurrentWeather {
           state = AsyncValue.data(weather);
           await ref
               .read(weatherForecastNotifierProvider.notifier)
-              .loadForecastByCoordinates(weather.latitude, weather.longitude);
+              .loadForecastByCoordinates(
+                weather.latitude,
+                weather.longitude,
+                forceRefresh: forceRefresh,
+              );
         },
       );
     } catch (error, stackTrace) {
@@ -117,13 +181,34 @@ class CurrentWeather extends _$CurrentWeather {
   }
 
   Future<void> refreshWeather() async {
-    final weather = state.valueOrNull;
-    if (weather == null) return;
-    await loadWeatherByCoordinates(
-      weather.latitude,
-      weather.longitude,
-      address: weather.location.isNotEmpty ? weather.location : null,
-    );
+    switch (_lastRequest.kind) {
+      case _WeatherRequestKind.gps:
+        await loadCurrentLocationWeather(forceRefresh: true);
+      case _WeatherRequestKind.location:
+        final loc = _lastRequest.location;
+        if (loc != null && loc.isNotEmpty) {
+          await loadWeatherByLocation(loc, forceRefresh: true);
+        } else {
+          await loadCurrentLocationWeather(forceRefresh: true);
+        }
+      case _WeatherRequestKind.coordinates:
+        final lat = _lastRequest.latitude;
+        final lon = _lastRequest.longitude;
+        if (lat != null && lon != null) {
+          final currentLocation = state.valueOrNull?.location;
+          final resolvedAddress = (currentLocation != null && currentLocation.isNotEmpty)
+              ? currentLocation
+              : _lastRequest.address;
+          await loadWeatherByCoordinates(
+            lat,
+            lon,
+            address: resolvedAddress,
+            forceRefresh: true,
+          );
+        } else {
+          await loadCurrentLocationWeather(forceRefresh: true);
+        }
+    }
   }
 
   void clearWeather() {
@@ -138,6 +223,8 @@ class CurrentWeather extends _$CurrentWeather {
 class WeatherForecastNotifier extends _$WeatherForecastNotifier {
   var _requestId = 0;
   var _disposed = false;
+  (double, double)? _lastCoordinates;
+  String? _lastLocation;
 
   @override
   FutureOr<List<WeatherForecast>> build() {
@@ -145,14 +232,19 @@ class WeatherForecastNotifier extends _$WeatherForecastNotifier {
     return const [];
   }
 
-  Future<void> loadForecastByLocation(String location) async {
+  Future<void> loadForecastByLocation(
+    String location, {
+    bool forceRefresh = false,
+  }) async {
+    _lastLocation = location;
+    _lastCoordinates = null;
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getWeatherForecast(location);
+          .getWeatherForecast(location, forceRefresh: forceRefresh);
       if (!_canApply(requestId)) return;
       result.fold(
         (failure) => state = AsyncValue.error(failure, StackTrace.current),
@@ -167,15 +259,22 @@ class WeatherForecastNotifier extends _$WeatherForecastNotifier {
 
   Future<void> loadForecastByCoordinates(
     double latitude,
-    double longitude,
-  ) async {
+    double longitude, {
+    bool forceRefresh = false,
+  }) async {
+    _lastCoordinates = (latitude, longitude);
+    _lastLocation = null;
     final requestId = ++_requestId;
     state = const AsyncValue.loading();
 
     try {
       final result = await ref
           .read(weatherRepositoryProvider)
-          .getWeatherForecastByCoordinates(latitude, longitude);
+          .getWeatherForecastByCoordinates(
+            latitude,
+            longitude,
+            forceRefresh: forceRefresh,
+          );
       if (!_canApply(requestId)) return;
       result.fold(
         (failure) => state = AsyncValue.error(failure, StackTrace.current),
@@ -189,12 +288,27 @@ class WeatherForecastNotifier extends _$WeatherForecastNotifier {
   }
 
   Future<void> refreshForecast() async {
-    final forecast = state.valueOrNull;
-    if (forecast == null || forecast.isEmpty) return;
-
     final weather = ref.read(currentWeatherProvider).valueOrNull;
     if (weather != null) {
-      await loadForecastByCoordinates(weather.latitude, weather.longitude);
+      await loadForecastByCoordinates(
+        weather.latitude,
+        weather.longitude,
+        forceRefresh: true,
+      );
+      return;
+    }
+    final coords = _lastCoordinates;
+    if (coords != null) {
+      await loadForecastByCoordinates(
+        coords.$1,
+        coords.$2,
+        forceRefresh: true,
+      );
+      return;
+    }
+    final loc = _lastLocation;
+    if (loc != null && loc.isNotEmpty) {
+      await loadForecastByLocation(loc, forceRefresh: true);
     }
   }
 

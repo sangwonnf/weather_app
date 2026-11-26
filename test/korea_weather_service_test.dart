@@ -607,6 +607,41 @@ void main() {
   });
 
   group('GAP-01 & RealWeatherService non-SPOF / cache / cooldown', () {
+    test('uses the short forecast condition with its hourly precipitation amount', () {
+      const date = '20261123';
+      final now = DateTime(2026, 11, 23, 8, 24);
+      final short = KoreaWeatherService.parseWeatherData([
+        for (final (time, amount) in [('0900', '1mm 미만'), ('1000', '3.0mm')]) ...[
+          _fcstItem(date, time, 'TMP', '7'),
+          _fcstItem(date, time, 'SKY', '4'),
+          _fcstItem(date, time, 'PTY', '1'),
+          _fcstItem(date, time, 'POP', '60'),
+          _fcstItem(date, time, 'PCP', amount),
+        ],
+      ], now: now);
+      final ultraShort = KoreaWeatherService.parseUltraShortForecast([
+        for (final time in ['0900', '1000']) ...[
+          _fcstItem(date, time, 'T1H', '6'),
+          _fcstItem(date, time, 'SKY', '4'),
+          _fcstItem(date, time, 'PTY', '0'),
+          _fcstItem(date, time, 'RN1', '강수없음'),
+        ],
+      ], now: now);
+
+      final hours = short.mergeUltraShortForecast(ultraShort, now: now).hourlyForecast;
+      expect(hours.map((hour) => hour.condition), ['drizzle', 'rainy']);
+      expect(hours.map((hour) => hour.resolvedCondition), [
+        WeatherConditionType.drizzle,
+        WeatherConditionType.rain,
+      ]);
+      expect(hours.map((hour) => hour.precipitationTypeCode), [1, 1]);
+      expect(hours.map((hour) => hour.precipitationType), ['rain', 'rain']);
+      expect(hours.map((hour) => hour.precipitationAmount), ['1mm 미만', '3.0mm']);
+      expect(hours.map((hour) => hour.precipitationMm), [0.5, 3.0]);
+      expect(hours.map((hour) => hour.precipitationProbability), [60, 60]);
+      expect(hours.map((hour) => hour.temperature), [6.0, 6.0]);
+    });
+
     test(
       'merges getUltraSrtNcst > getUltraSrtFcst (SKY, LGT) > getVilageFcst without ASOS',
       () async {

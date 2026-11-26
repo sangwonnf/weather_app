@@ -21,6 +21,7 @@ import 'package:weather_app/features/weather/presentation/background/weather_eff
 import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
 import 'package:weather_app/features/weather/presentation/pages/weather_page_new.dart';
 import 'package:weather_app/features/weather/presentation/widgets/air_quality_card.dart';
+import 'package:weather_app/features/weather/presentation/widgets/card_precipitation_cap.dart';
 import 'package:weather_app/features/weather/presentation/widgets/forecast_card.dart';
 import 'package:weather_app/features/weather/presentation/widgets/glass_card.dart';
 import 'package:weather_app/features/weather/presentation/widgets/hourly_forecast_card.dart';
@@ -33,29 +34,36 @@ class _FakeWeatherRepository implements WeatherRepository {
   _FakeWeatherRepository({required this.weather});
 
   @override
-  Future<Either<Failure, Weather>> getCurrentWeather(String location) async =>
-      Right(weather);
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async => Right(weather);
 
   @override
-  Future<Either<Failure, Weather>> getCurrentLocationWeather() async => Right(weather);
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async => Right(weather);
 
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
     double lon, {
     String? address,
+    bool forceRefresh = false,
   }) async => Right(weather);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
-    String location,
-  ) async => const Right([]);
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) async => const Right([]);
+    double lon, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 }
 
 Weather _sampleWeather({
@@ -461,7 +469,7 @@ void main() {
       // All GlassCards drop BackdropFilter (sigma=0 fallback)
       expect(find.byType(BackdropFilter), findsNothing);
 
-      // Scroll to WeatherDetailsCard -> strongWindBadge active & UV forecastDerived has NO 추정 badge
+      // Scroll to WeatherDetailsCard -> strongWindBadge active & no 추정 badge
       await tester.scrollUntilVisible(
         find.byType(WeatherDetailsCard),
         300,
@@ -469,8 +477,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text(AppStrings.strongWindBadge), findsOneWidget);
-      // Only visibility has heuristicEstimated ('추정'), UV is forecastDerived
-      expect(find.text(AppStrings.estimatedBadge), findsOneWidget);
+      expect(find.text('추정'), findsNothing);
     },
   );
 
@@ -489,6 +496,94 @@ void main() {
         band: TimeOfDayBand.day,
       );
       expect(stack.windSpeed, greaterThanOrEqualTo(10.5));
+    },
+  );
+
+  test('resolveCardPrecipitationProfile caps snow heights and enables rain splashes', () {
+    final none = resolveCardPrecipitationProfile(PrecipitationKind.none);
+    expect(none.isActive, isFalse);
+
+    final snow = resolveCardPrecipitationProfile(PrecipitationKind.snow);
+    final snowHeavy = resolveCardPrecipitationProfile(PrecipitationKind.snowHeavy);
+    expect(snow.hasSnow, isTrue);
+    expect(snow.hasRain, isFalse);
+    expect(snow.maxSnowHeight, inInclusiveRange(4.0, 12.0));
+    expect(snowHeavy.maxSnowHeight, greaterThan(snow.maxSnowHeight));
+    expect(snowHeavy.maxSnowHeight, lessThanOrEqualTo(12.0));
+
+    final rain = resolveCardPrecipitationProfile(PrecipitationKind.rain);
+    final rainHeavy = resolveCardPrecipitationProfile(PrecipitationKind.rainHeavy);
+    expect(rain.hasRain, isTrue);
+    expect(rain.hasSnow, isFalse);
+    expect(rainHeavy.splashRatePerSec, greaterThan(rain.splashRatePerSec));
+
+    final sleet = resolveCardPrecipitationProfile(PrecipitationKind.sleet);
+    expect(sleet.hasSnow, isTrue);
+    expect(sleet.hasRain, isTrue);
+  });
+
+  testWidgets(
+    'HourlyForecastCard CardPrecipitationCap skips paint on none, animates snow/rain, and pauses on lifecycle',
+    (tester) async {
+      final fg = SceneForeground.of(WeatherScene.snow, TimeOfDayBand.night);
+      final forecast = [
+        HourlyWeather(
+          time: DateTime(2026, 7, 15, 23, 0),
+          temperature: -2,
+          condition: 'snow',
+          precipitationProbability: 80,
+        ),
+      ];
+
+      // 1) PrecipitationKind.none renders no cap CustomPaint
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HourlyForecastCard(
+              forecast: forecast,
+              fg: fg,
+              precipitationKind: PrecipitationKind.none,
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('card_precipitation_cap_paint')), findsNothing);
+
+      // 2) Snow renders cap paint and advances frames cleanly without exceptions
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HourlyForecastCard(
+              forecast: forecast,
+              fg: fg,
+              precipitationKind: PrecipitationKind.snow,
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('card_precipitation_cap_paint')), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+
+      // 3) Rain renders splash paint and stops scheduling frames when paused
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HourlyForecastCard(
+              forecast: forecast,
+              fg: fg,
+              precipitationKind: PrecipitationKind.rainHeavy,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     },
   );
 }

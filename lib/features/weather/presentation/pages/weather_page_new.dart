@@ -54,6 +54,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   WeatherPreviewConfig _previewConfig = WeatherPreviewConfig.none;
   Timer? _sceneDebounceTimer;
   Timer? _boundaryTimer;
+  Timer? _minuteTickTimer;
 
   String get _activeLocationKey => _locationKeyFor(widget.routeArgs);
 
@@ -66,6 +67,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _startMinuteTickTimer();
     LoggerUtils.info(
       '날씨 화면 initState: 현재 날씨 조회 예약',
       tag: 'WEATHER_PAGE',
@@ -104,7 +106,13 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || !mounted) return;
+    if (state != AppLifecycleState.resumed) {
+      _minuteTickTimer?.cancel();
+      _minuteTickTimer = null;
+      return;
+    }
+    if (!mounted) return;
+    _startMinuteTickTimer();
     final activeWeather = _lastWeatherByKey[_activeLocationKey];
     if (activeWeather != null) {
       setState(() {});
@@ -121,7 +129,18 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     WidgetsBinding.instance.removeObserver(this);
     _sceneDebounceTimer?.cancel();
     _boundaryTimer?.cancel();
+    _minuteTickTimer?.cancel();
     super.dispose();
+  }
+
+  void _startMinuteTickTimer() {
+    _minuteTickTimer?.cancel();
+    _minuteTickTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      if (_lastWeatherByKey[_activeLocationKey] != null) {
+        setState(() {});
+      }
+    });
   }
 
   void _scheduleWeatherLoad() {
@@ -296,6 +315,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     final scene =
         _previewConfig.sceneOverride ?? _effectiveScene ?? resolveScene(displayWeather);
     final band = _previewConfig.bandOverride ?? resolveTimeOfDay(displayWeather);
+    final precipitationKind = resolvePrecipitationKind(displayWeather, scene);
     final fg = SceneForeground.of(
       scene,
       band,
@@ -311,13 +331,20 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               weather: displayWeather,
               scene: scene,
               band: band,
+              moonAgeOverride: _previewConfig.moonAgeOverride,
+              powerSave: ref.watch(powerSaveGlassProvider),
             ),
           ),
           WeatherIconStyleScope(
             style: _previewConfig.iconStyle,
             child: SafeArea(
               bottom: false,
-              child: _buildResponsiveContent(displayWeather, fg, forecast),
+              child: _buildResponsiveContent(
+                displayWeather,
+                fg,
+                forecast,
+                precipitationKind: precipitationKind,
+              ),
             ),
           ),
         ],
@@ -328,8 +355,9 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   Widget _buildResponsiveContent(
     Weather weather,
     SceneForeground fg,
-    List<WeatherForecast> forecast,
-  ) {
+    List<WeatherForecast> forecast, {
+    required PrecipitationKind precipitationKind,
+  }) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isLandscapeCompact =
@@ -340,10 +368,20 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             constraints.maxHeight >= 500;
 
         if (isLandscapeCompact) {
-          return _buildLandscapeCompactLayout(weather, fg, forecast);
+          return _buildLandscapeCompactLayout(
+            weather,
+            fg,
+            forecast,
+            precipitationKind: precipitationKind,
+          );
         }
 
-        final content = _buildContent(weather, fg, forecast);
+        final content = _buildContent(
+          weather,
+          fg,
+          forecast,
+          precipitationKind: precipitationKind,
+        );
         if (!isTablet) return content;
 
         return Center(
@@ -359,8 +397,13 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   Widget _buildLandscapeCompactLayout(
     Weather weather,
     SceneForeground fg,
-    List<WeatherForecast> forecast,
-  ) {
+    List<WeatherForecast> forecast, {
+    required PrecipitationKind precipitationKind,
+  }) {
+    final topSpacing = precipitationKind != PrecipitationKind.none
+        ? 28.0
+        : AppSizes.spaceM;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -388,10 +431,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSizes.spaceM),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: topSpacing),
                 ),
-                ..._buildCardSlivers(weather, fg, forecast),
+                ..._buildCardSlivers(
+                  weather,
+                  fg,
+                  forecast,
+                  precipitationKind: precipitationKind,
+                ),
               ],
             ),
           ),
@@ -484,8 +532,9 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   Widget _buildContent(
     Weather weather,
     SceneForeground fg,
-    List<WeatherForecast> forecast,
-  ) {
+    List<WeatherForecast> forecast, {
+    required PrecipitationKind precipitationKind,
+  }) {
     return RefreshIndicator(
       color: fg.accentButter,
       backgroundColor: fg.isDark ? AppColors.smokedSurface : AppColors.lightGlassSurface,
@@ -498,7 +547,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSizes.spaceXL + AppSizes.spaceM * 2),
           ),
-          ..._buildCardSlivers(weather, fg, forecast),
+          ..._buildCardSlivers(
+            weather,
+            fg,
+            forecast,
+            precipitationKind: precipitationKind,
+          ),
         ],
       ),
     );
@@ -507,14 +561,21 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   List<Widget> _buildCardSlivers(
     Weather weather,
     SceneForeground fg,
-    List<WeatherForecast> forecast,
-  ) {
+    List<WeatherForecast> forecast, {
+    required PrecipitationKind precipitationKind,
+  }) {
+    final powerSave = ref.watch(powerSaveGlassProvider);
     return [
       if (weather.hourlyForecast.isNotEmpty) ...[
         SliverToBoxAdapter(
           child: HourlyForecastCard(
             forecast: weather.hourlyForecast,
             fg: fg,
+            precipitationKind: precipitationKind,
+            windSpeed: weather.windSpeed,
+            sunrise: weather.sunrise,
+            sunset: weather.sunset,
+            powerSave: powerSave,
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
@@ -602,6 +663,17 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               ],
             ),
           ),
+          if (widget.routeArgs != null) ...[
+            _circleIconButton(
+              key: const ValueKey('current_location_button'),
+              icon: Icons.my_location_rounded,
+              tooltip: AppStrings.currentLocation,
+              fg: fg,
+              size: buttonSize,
+              onTap: () => context.go(AppRoutePath.home),
+            ),
+            SizedBox(width: buttonGap),
+          ],
           _circleIconButton(
             key: const ValueKey('power_save_toggle'),
             icon: isPowerSave ? Icons.battery_saver_rounded : Icons.blur_on_rounded,
@@ -796,10 +868,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   }
 
   String _displayLocationSubtitle(Weather weather) {
-    if (widget.routeArgs != null &&
-        widget.routeArgs!.address.trim().isNotEmpty &&
-        widget.routeArgs!.address.trim() != weather.location.trim()) {
-      return widget.routeArgs!.address.trim();
+    if (widget.routeArgs != null) {
+      final routeAddr = widget.routeArgs!.address.trim();
+      if (routeAddr.isNotEmpty && routeAddr != weather.location.trim()) {
+        return routeAddr;
+      }
+      return AppStrings.selectedLocationSubtitle;
     }
     return AppStrings.currentLocationSubtitle;
   }

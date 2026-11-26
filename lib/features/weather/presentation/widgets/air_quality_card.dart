@@ -10,6 +10,18 @@ import '../../domain/entities/air_quality.dart';
 import '../background/scene_foreground.dart';
 import 'glass_card.dart';
 
+// Local blue-key glass tokens for AirQualityCard inner surfaces and arcs.
+const Color _lightPillFill = Color(0x99E8F3FF);
+const Color _darkPillFill = Color(0x2B3B82F6);
+const Color _lightTileFill = Color(0x66EDF5FF);
+const Color _darkTileFill = Color(0x1C60A5FA);
+const Color _lightTileBorder = Color(0x473B82F6);
+const Color _darkTileBorder = Color(0x3660A5FA);
+const Color _lightRingTrack = Color(0x212563EB);
+const Color _darkRingTrack = Color(0x2660A5FA);
+const Color _lightInnerRing = Color(0xFF93C5FD);
+const Color _darkInnerRing = Color(0xB8BAE6FD);
+
 /// Hero pill badge summarizing overall Ministry of Environment air quality grade.
 class AirQualityBadge extends StatelessWidget {
   final AirQuality? airQuality;
@@ -24,7 +36,7 @@ class AirQualityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grade = airQuality?.overallGrade ?? AirQualityGrade.unavailable;
-    final gradeColor = _accentColorForGrade(grade, fg);
+    final gradeColor = _ringColorForGrade(grade, fg);
     final label = grade == AirQualityGrade.unavailable
         ? AppStrings.airQualitySummaryUnavailable
         : '${AppStrings.airQuality} ${_labelForGrade(grade)}';
@@ -82,7 +94,12 @@ class AirQualityCard extends StatelessWidget {
     final aq = airQuality ?? const AirQuality.unavailable();
     final overallGrade = aq.overallGrade;
     final overallColor = _accentColorForGrade(overallGrade, fg);
+    final overallRingColor = _ringColorForGrade(overallGrade, fg);
     final overallLabel = _labelForGrade(overallGrade);
+    final pm10RingColor = _ringColorForGrade(aq.pm10Grade, fg);
+    final pm25RingColor = aq.pm25 != null && aq.pm25Grade == aq.pm10Grade
+        ? _secondaryRingColorForGrade(aq.pm25Grade, fg)
+        : _ringColorForGrade(aq.pm25Grade, fg);
     final pm10Progress = aq.pm10 == null
         ? 0.0
         : (aq.pm10! / 150).clamp(0.06, 1.0).toDouble();
@@ -144,10 +161,12 @@ class AirQualityCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: overallColor.withValues(alpha: 0.14),
+                    color: fg.isDark ? _darkPillFill : _lightPillFill,
                     borderRadius: BorderRadius.circular(AppSizes.radiusFull),
                     border: Border.all(
-                      color: overallColor.withValues(alpha: 0.34),
+                      color: overallRingColor.withValues(
+                        alpha: fg.isDark ? 0.45 : 0.36,
+                      ),
                     ),
                   ),
                   child: Row(
@@ -157,7 +176,7 @@ class AirQualityCard extends StatelessWidget {
                         width: 6,
                         height: 6,
                         decoration: BoxDecoration(
-                          color: overallColor,
+                          color: overallRingColor,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -187,14 +206,10 @@ class AirQualityCard extends StatelessWidget {
                         outerProgress: pm10Progress,
                         middleProgress: pm25Progress,
                         innerProgress: purityProgress,
-                        outerColor: aq.pm10 == null
-                            ? fg.accentButter.withValues(alpha: 0.25)
-                            : _pm10RingColor(aq.pm10Grade, fg),
-                        middleColor: aq.pm25 == null
-                            ? fg.accentSage.withValues(alpha: 0.25)
-                            : _pm25RingColor(aq.pm25Grade, fg),
-                        innerColor: fg.capsuleMuted,
-                        trackColor: fg.trackColor,
+                        outerColor: pm10RingColor,
+                        middleColor: pm25RingColor,
+                        innerColor: fg.isDark ? _darkInnerRing : _lightInnerRing,
+                        trackColor: fg.isDark ? _darkRingTrack : _lightRingTrack,
                       ),
                       child: Center(
                         child: Padding(
@@ -214,7 +229,7 @@ class AirQualityCard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'AQI',
+                                  AppStrings.airQualityIndexShort,
                                   style: AppTextStyles.overline.copyWith(
                                     fontSize: 9,
                                     letterSpacing: 0.8,
@@ -236,7 +251,7 @@ class AirQualityCard extends StatelessWidget {
                     children: [
                       _AirQualityDotLegendRow(
                         fg: fg,
-                        dotColor: _pm10RingColor(aq.pm10Grade, fg),
+                        dotColor: pm10RingColor,
                         label: AppStrings.pm10Label,
                         value: aq.pm10,
                         grade: aq.pm10Grade,
@@ -244,7 +259,7 @@ class AirQualityCard extends StatelessWidget {
                       const SizedBox(height: 12),
                       _AirQualityDotLegendRow(
                         fg: fg,
-                        dotColor: _pm25RingColor(aq.pm25Grade, fg),
+                        dotColor: pm25RingColor,
                         label: AppStrings.pm25Label,
                         value: aq.pm25,
                         grade: aq.pm25Grade,
@@ -361,7 +376,8 @@ class _ConcentricAirRingsPainter extends CustomPainter {
         oldDelegate.innerProgress != innerProgress ||
         oldDelegate.outerColor != outerColor ||
         oldDelegate.middleColor != middleColor ||
-        oldDelegate.innerColor != innerColor;
+        oldDelegate.innerColor != innerColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }
 
@@ -388,9 +404,11 @@ class _AirQualityDotLegendRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
       decoration: BoxDecoration(
-        color: fg.tileFill,
+        color: fg.isDark ? _darkTileFill : _lightTileFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: fg.tileBorder),
+        border: Border.all(
+          color: fg.isDark ? _darkTileBorder : _lightTileBorder,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,42 +468,55 @@ class _AirQualityDotLegendRow extends StatelessWidget {
   }
 }
 
-Color _pm10RingColor(AirQualityGrade grade, SceneForeground fg) {
-  switch (grade) {
-    case AirQualityGrade.bad:
-    case AirQualityGrade.veryBad:
-      return fg.accentCoral;
-    case AirQualityGrade.good:
-    case AirQualityGrade.moderate:
-    case AirQualityGrade.unavailable:
-      return fg.accentButter;
-  }
-}
-
-Color _pm25RingColor(AirQualityGrade grade, SceneForeground fg) {
-  switch (grade) {
-    case AirQualityGrade.bad:
-    case AirQualityGrade.veryBad:
-      return fg.accentCoral;
-    case AirQualityGrade.good:
-    case AirQualityGrade.moderate:
-    case AirQualityGrade.unavailable:
-      return fg.accentSage;
-  }
-}
-
+// High-contrast blue text accents calibrated for WCAG AA on light/dark glass.
 Color _accentColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   switch (grade) {
     case AirQualityGrade.good:
-      return fg.accentSage;
+      return fg.isDark ? AppColors.airQualityGoodOnDark : AppColors.airQualityGood;
     case AirQualityGrade.moderate:
-      return fg.accentButter;
+      return fg.isDark
+          ? AppColors.airQualityModerateOnDark
+          : AppColors.airQualityModerate;
     case AirQualityGrade.bad:
-      return fg.accentCoral;
+      return fg.isDark ? AppColors.airQualityBadOnDark : AppColors.airQualityBad;
     case AirQualityGrade.veryBad:
-      return AppColors.error;
+      return fg.isDark ? AppColors.airQualityVeryBadOnDark : AppColors.airQualityVeryBad;
     case AirQualityGrade.unavailable:
-      return fg.textTertiary;
+      return fg.isDark
+          ? AppColors.airQualityUnavailableOnDark
+          : AppColors.airQualityUnavailable;
+  }
+}
+
+// Vibrant blue key colors for non-text concentric arcs and indicator dots.
+Color _ringColorForGrade(AirQualityGrade grade, SceneForeground fg) {
+  switch (grade) {
+    case AirQualityGrade.good:
+      return fg.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0EA5E9);
+    case AirQualityGrade.moderate:
+      return fg.isDark ? const Color(0xFF60A5FA) : AppColors.primary;
+    case AirQualityGrade.bad:
+      return fg.isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB);
+    case AirQualityGrade.veryBad:
+      return fg.isDark ? const Color(0xFF81A8FF) : const Color(0xFF1D4ED8);
+    case AirQualityGrade.unavailable:
+      return fg.isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
+  }
+}
+
+// Lighter companion blue so PM2.5 stays distinct from PM10 when grades match.
+Color _secondaryRingColorForGrade(AirQualityGrade grade, SceneForeground fg) {
+  switch (grade) {
+    case AirQualityGrade.good:
+      return fg.isDark ? const Color(0xFF7DD3FC) : const Color(0xFF38BDF8);
+    case AirQualityGrade.moderate:
+      return fg.isDark ? const Color(0xFF93C5FD) : const Color(0xFF60A5FA);
+    case AirQualityGrade.bad:
+      return fg.isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6);
+    case AirQualityGrade.veryBad:
+      return fg.isDark ? const Color(0xFFA5C4FF) : const Color(0xFF2563EB);
+    case AirQualityGrade.unavailable:
+      return fg.isDark ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1);
   }
 }
 

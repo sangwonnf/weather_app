@@ -20,18 +20,22 @@ class LoggerUtils {
 
   static bool _isInitialized = false;
   static LogLevel _logLevel = LogLevel.info;
-  static bool _enableFileLogging = true;
+  static bool _enableFileLogging = kDebugMode;
   static bool _enableConsoleLogging = true;
   static final DateFormat _dateFormat = DateFormat('yyyy-MM-dd HH:mm:ss.SSS');
+  static final RegExp _sensitiveParamPattern = RegExp(
+    r'(serviceKey|authKey|apiKey|key|token|password|secret)=([^&\s]+)',
+    caseSensitive: false,
+  );
 
   ///
   static Future<void> init({
     LogLevel logLevel = LogLevel.info,
-    bool enableFileLogging = true,
+    bool? enableFileLogging,
     bool enableConsoleLogging = true,
   }) async {
     _logLevel = logLevel;
-    _enableFileLogging = enableFileLogging;
+    _enableFileLogging = enableFileLogging ?? kDebugMode;
     _enableConsoleLogging = enableConsoleLogging;
     _isInitialized = true;
 
@@ -40,7 +44,7 @@ class LoggerUtils {
     }
 
     info(
-      'Logger initialized - Level: ${logLevel.name}, File: $enableFileLogging, Console: $enableConsoleLogging',
+      'Logger initialized - Level: ${logLevel.name}, File: $_enableFileLogging, Console: $enableConsoleLogging',
     );
   }
 
@@ -317,6 +321,13 @@ class LoggerUtils {
     _log(level, message, tag: 'SECURITY', data: securityData);
   }
 
+  static String _redactSensitive(String input) {
+    return input.replaceAllMapped(
+      _sensitiveParamPattern,
+      (match) => '${match.group(1)}=***',
+    );
+  }
+
   ///
   static void _log(
     LogLevel level,
@@ -337,19 +348,21 @@ class LoggerUtils {
 
     final timestamp = _dateFormat.format(DateTime.now());
     final logTag = tag ?? _getCallerInfo();
+    final safeMessage = _redactSensitive(message);
 
-    String logMessage = '[$timestamp] [${level.name.toUpperCase()}] [$logTag] $message';
+    String logMessage =
+        '[$timestamp] [${level.name.toUpperCase()}] [$logTag] $safeMessage';
 
     if (data != null && data.isNotEmpty) {
       logMessage += '\nData: ${_formatData(data)}';
     }
 
     if (error != null) {
-      logMessage += '\nError: $error';
+      logMessage += '\nError: ${_redactSensitive(error.toString())}';
     }
 
     if (stackTrace != null) {
-      logMessage += '\nStackTrace: $stackTrace';
+      logMessage += '\nStackTrace: ${_redactSensitive(stackTrace.toString())}';
     }
 
     //
@@ -488,10 +501,11 @@ class LoggerUtils {
 
     data.forEach((key, value) {
       buffer.write('$key: ');
-      if (value is String && value.length > 200) {
-        buffer.write('${value.substring(0, 200)}...');
+      final redacted = _redactSensitive(value.toString());
+      if (redacted.length > 200) {
+        buffer.write('${redacted.substring(0, 200)}...');
       } else {
-        buffer.write(value.toString());
+        buffer.write(redacted);
       }
       buffer.write(', ');
     });

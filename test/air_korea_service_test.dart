@@ -484,5 +484,74 @@ void main() {
         expect(afterStale.isAvailable, isFalse);
       },
     );
+
+    test(
+      'skips inspection rows in single-station lookup and attributes primaryStationName to first contributing station',
+      () async {
+        final now = DateTime(2026, 8, 13, 14, 25);
+        final client = MockClient((request) async {
+          if (request.url.path.endsWith('/getNearbyMsrstnList')) {
+            return _airKoreaSuccessResponse([
+              {'stationName': '중구', 'tm': '0.3'},
+              {'stationName': '종로구', 'tm': '1.1'},
+            ]);
+          }
+          if (request.url.path.endsWith('/getMsrstnAcctoRltmMesureDnsty')) {
+            final station = request.url.queryParameters['stationName'];
+            if (station == '중구') {
+              // All rows under inspection -> should not cache empty reading or attribute stationName
+              return _airKoreaSuccessResponse([
+                {
+                  'stationName': '중구',
+                  'pm10Value': '-',
+                  'pm25Value': '-',
+                  'pm10Flag': '점검및교정',
+                  'pm25Flag': '점검및교정',
+                  'dataTime': '2026-08-13 14:00',
+                },
+              ]);
+            }
+            if (station == '종로구') {
+              // First row under inspection, second row valid -> rescued from row 2
+              return _airKoreaSuccessResponse([
+                {
+                  'stationName': '종로구',
+                  'pm10Value': '-',
+                  'pm25Value': '-',
+                  'pm10Flag': '점검및교정',
+                  'pm25Flag': '점검및교정',
+                  'dataTime': '2026-08-13 14:00',
+                },
+                {
+                  'stationName': '종로구',
+                  'pm10Value': '32',
+                  'pm25Value': '16',
+                  'dataTime': '2026-08-13 13:00',
+                },
+              ]);
+            }
+          }
+          return http.Response('unexpected', 404);
+        });
+
+        final service = AirKoreaService(
+          client: client,
+          apiKey: 'dummy_airkorea_key',
+          nowProvider: () => now,
+        );
+
+        final aq = await service.getAirQuality(
+          latitude: 37.5665,
+          longitude: 126.9780,
+          address: null,
+        );
+
+        expect(aq.isAvailable, isTrue);
+        expect(aq.stationName, '종로구');
+        expect(aq.pm10, 32);
+        expect(aq.pm25, 16);
+        expect(aq.measuredAt, DateTime(2026, 8, 13, 13, 0));
+      },
+    );
   });
 }

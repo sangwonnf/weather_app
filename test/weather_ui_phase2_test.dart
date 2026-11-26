@@ -17,6 +17,7 @@ import 'package:weather_app/features/weather/domain/entities/weather_forecast.da
 import 'package:weather_app/features/weather/domain/entities/weather_warning.dart';
 import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
+import 'package:weather_app/features/weather/presentation/background/scene_palette.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_background.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
 import 'package:weather_app/features/weather/presentation/pages/weather_page_new.dart';
@@ -218,10 +219,44 @@ void main() {
     expect(find.text(AppStrings.threeHourInterval), findsOneWidget);
     expect(find.text(AppStrings.currentTime), findsNothing);
     expect(find.text('15시'), findsOneWidget);
+
+    // 3) Day rollover shows 내일 / 모레 boundary dividers while preserving 23시 & 00시 labels
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HourlyForecastCard(
+          now: DateTime(2026, 6, 15, 22, 0),
+          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.night),
+          forecast: [
+            HourlyWeather(
+              time: DateTime(2026, 6, 15, 23, 0),
+              temperature: 18,
+              condition: 'sunny',
+              precipitationProbability: 0,
+            ),
+            HourlyWeather(
+              time: DateTime(2026, 6, 16, 0, 0),
+              temperature: 17,
+              condition: 'sunny',
+              precipitationProbability: 0,
+            ),
+            HourlyWeather(
+              time: DateTime(2026, 6, 17, 0, 0),
+              temperature: 16,
+              condition: 'sunny',
+              precipitationProbability: 10,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('23시'), findsOneWidget);
+    expect(find.text('00시'), findsNWidgets(2));
+    expect(find.text(AppStrings.tomorrow), findsOneWidget);
+    expect(find.text(AppStrings.dayAfterTomorrow), findsOneWidget);
   });
 
   testWidgets(
-    'UI-06: WeatherDetailsCard renders 16-dir wind, 강풍, 추정 provenance, precip amount, feelsLike gauge',
+    'UI-06: WeatherDetailsCard renders 16-dir wind, 강풍, precip amount, feelsLike gauge without 추정 badge',
     (tester) async {
       final weather = _sampleWeather(
         precipitation: 12.5,
@@ -257,7 +292,7 @@ void main() {
 
       expect(find.text('북서 10.4 m/s'), findsOneWidget);
       expect(find.text(AppStrings.strongWindBadge), findsOneWidget);
-      expect(find.text(AppStrings.estimatedBadge), findsNWidgets(2));
+      expect(find.text('추정'), findsNothing);
       expect(find.text('강수량 12.5 mm'), findsOneWidget);
       expect(find.text('12.5 mm'), findsOneWidget);
 
@@ -296,7 +331,70 @@ void main() {
     expect(find.text('95 µg/m³'), findsOneWidget);
     expect(find.text('28 µg/m³'), findsOneWidget);
     expect(find.text('보통'), findsOneWidget);
+
+    final badge = tester.element(find.text('대기질 나쁨'));
+    final container = badge.findAncestorWidgetOfExactType<Container>()!;
+    final decoration = container.decoration! as BoxDecoration;
+    expect(decoration.color, fg.glassTint);
+    expect(decoration.border, Border.all(color: fg.glassBorder));
   });
+
+  testWidgets(
+    'every air quality grade has distinct readable colors on day and night glass',
+    (
+      tester,
+    ) async {
+      const samples = [
+        (AppStrings.airQualityGood, 18, 8),
+        (AppStrings.airQualityModerate, 52, 24),
+        (AppStrings.airQualityBad, 110, 55),
+        (AppStrings.airQualityVeryBad, 160, 80),
+        (AppStrings.airQualityUnavailable, null, null),
+      ];
+
+      for (final band in [TimeOfDayBand.day, TimeOfDayBand.night]) {
+        const scene = WeatherScene.overcast;
+        final fg = SceneForeground.of(scene, band);
+        final sky = paletteFor(scene, band).skyGradient;
+        final accents = <Color>{};
+        for (final (label, pm10, pm25) in samples) {
+          final airQuality = AirQuality.fromMeasurements(pm10: pm10, pm25: pm25);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: AirQualityCard(airQuality: airQuality, fg: fg),
+            ),
+          );
+
+          final glass = tester.widget<GlassCard>(find.byType(GlassCard));
+          expect(glass.tint, fg.glassTint);
+          expect(glass.borderColor, fg.glassBorder);
+          final surface = Color.alphaBlend(
+            glass.tint,
+            fg.isDark ? sky.last : sky.first,
+          );
+          final labels = find.text(label);
+          expect(labels, findsNWidgets(4));
+          final accent = tester.widget<Text>(labels.first).style!.color!;
+          expect(accents.add(accent), isTrue, reason: '$label in $band');
+
+          // Check the badge label and the two measurement labels.
+          for (final gradeLabel in [labels.first, labels.at(2), labels.at(3)]) {
+            final text = tester.widget<Text>(gradeLabel);
+            final container = tester
+                .element(gradeLabel)
+                .findAncestorWidgetOfExactType<Container>()!;
+            final fill = (container.decoration! as BoxDecoration).color!;
+            final foreground = text.style!.color!.computeLuminance();
+            final background = Color.alphaBlend(fill, surface).computeLuminance();
+            final contrast = foreground > background
+                ? (foreground + 0.05) / (background + 0.05)
+                : (background + 0.05) / (foreground + 0.05);
+            expect(contrast, greaterThanOrEqualTo(4.5), reason: '$label in $band');
+          }
+        }
+      }
+    },
+  );
 
   testWidgets(
     'WeatherPageNew: UI-04 no Seoul hardcoding, CR-09 bright hero text, stale banner, warning pill',
@@ -606,18 +704,22 @@ class _SwitchableWeatherRepository implements WeatherRepository {
   }) : currentWeatherResult = Right(initialWeather);
 
   @override
-  Future<Either<Failure, Weather>> getCurrentLocationWeather() async =>
-      currentWeatherResult;
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async => currentWeatherResult;
 
   @override
-  Future<Either<Failure, Weather>> getCurrentWeather(String location) async =>
-      currentWeatherResult;
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async => currentWeatherResult;
 
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
     double lon, {
     String? address,
+    bool forceRefresh = false,
   }) async {
     _calls++;
     if (_calls > 1 && nextLocationFuture != null) {
@@ -628,12 +730,14 @@ class _SwitchableWeatherRepository implements WeatherRepository {
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
-    String location,
-  ) async => const Right([]);
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) async => const Right([]);
+    double lon, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 }

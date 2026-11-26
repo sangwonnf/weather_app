@@ -24,6 +24,47 @@ class KoreaWeatherService {
   static const int _pageSize = 1000;
   static const int _maxPages = 10;
 
+  /// Normalizes [dt] to Korea Standard Time (UTC+9) wall-clock components.
+  static DateTime toKst(DateTime dt) {
+    if (!dt.isUtc && dt.timeZoneOffset == const Duration(hours: 9)) {
+      return DateTime(
+        dt.year,
+        dt.month,
+        dt.day,
+        dt.hour,
+        dt.minute,
+        dt.second,
+        dt.millisecond,
+        dt.microsecond,
+      );
+    }
+    final u = dt.toUtc().add(const Duration(hours: 9));
+    return DateTime(
+      u.year,
+      u.month,
+      u.day,
+      u.hour,
+      u.minute,
+      u.second,
+      u.millisecond,
+      u.microsecond,
+    );
+  }
+
+  static String _decodeBodyText(http.Response response) {
+    final bodyText = utf8.decode(response.bodyBytes, allowMalformed: true);
+    if (bodyText.trimLeft().startsWith('<')) {
+      if (bodyText.contains('<returnReasonCode>22</returnReasonCode>') ||
+          bodyText.contains('<resultCode>22</resultCode>')) {
+        throw const ServerException(
+          message: 'KMA API rate limit exceeded (code 22)',
+          statusCode: 429,
+        );
+      }
+    }
+    return bodyText;
+  }
+
   /// KMA short-term village forecast (`getVilageFcst`), with `pageNo`
   /// pagination when `totalCount > pageNo * 1000` (BUG-06).
   static Future<KoreaWeatherData> getWeatherForecast({
@@ -110,7 +151,8 @@ class KoreaWeatherService {
           );
         }
 
-        final jsonData = json.decode(response.body);
+        final bodyText = _decodeBodyText(response);
+        final jsonData = json.decode(bodyText);
         if (jsonData is! Map<String, dynamic>) {
           throw const FormatException('Invalid KMA forecast JSON payload');
         }
@@ -281,7 +323,8 @@ class KoreaWeatherService {
         );
       }
 
-      final jsonData = json.decode(response.body) as Map<String, dynamic>;
+      final bodyText = _decodeBodyText(response);
+      final jsonData = json.decode(bodyText) as Map<String, dynamic>;
       final header = jsonData['response']['header'] as Map<String, dynamic>;
       final resultCode = header['resultCode']?.toString();
       LoggerUtils.info(
@@ -312,7 +355,7 @@ class KoreaWeatherService {
         tag: 'KMA',
         data: {'itemCount': items.length},
       );
-      return KoreaObservationData.fromDecoded(parseCurrentObservation(items));
+      return parseCurrentObservationData(items);
     } catch (error, stackTrace) {
       LoggerUtils.error(
         'KMA 초단기실황 요청 실패',
@@ -343,7 +386,7 @@ class KoreaWeatherService {
     DateTime? now,
   }) async {
     final stopwatch = Stopwatch()..start();
-    final currentNow = now ?? DateTime.now();
+    final currentNow = toKst(now ?? DateTime.now());
     final resolvedBase = baseDate != null && baseTime != null
         ? {'baseDate': baseDate, 'baseTime': baseTime}
         : getCurrentUltraShortForecastBaseTime(now: currentNow);
@@ -398,7 +441,8 @@ class KoreaWeatherService {
         );
       }
 
-      final jsonData = json.decode(response.body) as Map<String, dynamic>;
+      final bodyText = _decodeBodyText(response);
+      final jsonData = json.decode(bodyText) as Map<String, dynamic>;
       final header = jsonData['response']?['header'] as Map<String, dynamic>?;
       final resultCode = header?['resultCode']?.toString();
       if (resultCode == '22') {
@@ -440,7 +484,7 @@ class KoreaWeatherService {
     List<dynamic> items, {
     DateTime? now,
   }) {
-    final currentNow = now ?? DateTime.now();
+    final currentNow = toKst(now ?? DateTime.now());
     final timeData = <String, Map<String, dynamic>>{};
 
     for (final rawItem in items) {
@@ -525,12 +569,11 @@ class KoreaWeatherService {
           time: slot.key,
           temperature: temp,
           condition: cond,
-          precipitationProbability:
-              DerivedWeatherMetrics.precipitationProbability(
-                precipitation: slotRn1,
-                precipitationType: slotPty ?? 'unknown',
-                skyCondition: slotSky ?? 'unknown',
-              ),
+          precipitationProbability: DerivedWeatherMetrics.precipitationProbability(
+            precipitation: slotRn1,
+            precipitationType: slotPty ?? 'unknown',
+            skyCondition: slotSky ?? 'unknown',
+          ),
           precipitationAmount: slotRn1Text,
           windSpeed: slotWsd,
           windDirection: slotVec,
@@ -587,7 +630,7 @@ class KoreaWeatherService {
       }
 
       final station = nearestAsosStation(latitude, longitude);
-      final current = now ?? DateTime.now();
+      final current = toKst(now ?? DateTime.now());
       for (final window in _asosWindows(current)) {
         final observation = await _fetchAsosObservation(
           stationId: station.id,
@@ -626,11 +669,12 @@ class KoreaWeatherService {
   }
 
   static List<(DateTime, DateTime)> _asosWindows(DateTime now) {
-    final yesterday = DateTime(now.year, now.month, now.day).subtract(
+    final kstNow = toKst(now);
+    final yesterday = DateTime(kstNow.year, kstNow.month, kstNow.day).subtract(
       const Duration(days: 1),
     );
     return [
-      (now.subtract(const Duration(hours: 6)), now),
+      (kstNow.subtract(const Duration(hours: 6)), kstNow),
       (yesterday, yesterday.add(const Duration(hours: 23))),
     ];
   }
@@ -660,7 +704,8 @@ class KoreaWeatherService {
       final response = await http.get(uri).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return null;
 
-      final jsonData = json.decode(response.body);
+      final bodyText = _decodeBodyText(response);
+      final jsonData = json.decode(bodyText);
       if (jsonData is! Map<String, dynamic>) return null;
       final header = jsonData['response']?['header'] as Map<String, dynamic>?;
       if (header?['resultCode']?.toString() != '00') return null;
@@ -713,48 +758,78 @@ class KoreaWeatherService {
     return sanitized.length > 200 ? '${sanitized.substring(0, 200)}...' : sanitized;
   }
 
-  /// Parses `getUltraSrtNcst` items with `±900` sentinel filtering (BUG-08).
-  static Map<String, dynamic> parseCurrentObservation(List items) {
-    final data = <String, dynamic>{};
+  /// Parses `getUltraSrtNcst` items into [KoreaObservationData] with `±900`
+  /// sentinel filtering (BUG-08).
+  static KoreaObservationData parseCurrentObservationData(List items) {
+    double? temperature;
+    int? humidity;
+    double? windSpeed;
+    int? windDirection;
+    double? precipitation;
+    String? precipitationType;
+    int? precipitationTypeCode;
+
     for (final rawItem in items) {
       if (rawItem is! Map<String, dynamic>) continue;
       final category = rawItem['category']?.toString();
       final value = rawItem['obsrValue']?.toString();
       switch (category) {
         case 'T1H':
-          final temperature = parseDouble(value);
-          if (temperature != null) data['temperature'] = temperature;
+          final parsed = parseDouble(value);
+          if (parsed != null) temperature = parsed;
           break;
         case 'REH':
-          final humidity = parseInt(value);
-          if (humidity != null) data['humidity'] = humidity;
+          final parsed = parseInt(value);
+          if (parsed != null) humidity = parsed;
           break;
         case 'WSD':
-          final windSpeed = parseDouble(value);
-          if (windSpeed != null) data['windSpeed'] = windSpeed;
+          final parsed = parseDouble(value);
+          if (parsed != null) windSpeed = parsed;
           break;
         case 'VEC':
-          final windDirection = parseInt(value);
-          if (windDirection != null) data['windDirection'] = windDirection;
+          final parsed = parseInt(value);
+          if (parsed != null) windDirection = parsed;
           break;
         case 'RN1':
-          final precipitation = parseRainfall(
+          final parsed = parseRainfall(
             value,
             allowQualitativeCode: false,
           );
-          if (precipitation != null) data['precipitation'] = precipitation;
+          if (parsed != null) precipitation = parsed;
           break;
         case 'PTY':
           final code = parseInt(value);
-          final precipitationType = parseRainType(value);
-          if (code != null) data['precipitationTypeCode'] = code;
-          if (precipitationType != null) {
-            data['precipitationType'] = precipitationType;
-          }
+          final type = parseRainType(value);
+          if (code != null) precipitationTypeCode = code;
+          if (type != null) precipitationType = type;
           break;
       }
     }
-    return data;
+
+    return KoreaObservationData(
+      temperature: temperature,
+      humidity: humidity,
+      windSpeed: windSpeed,
+      windDirection: windDirection,
+      precipitation: precipitation,
+      precipitationType: precipitationType,
+      precipitationTypeCode: precipitationTypeCode,
+    );
+  }
+
+  /// Parses `getUltraSrtNcst` items with `±900` sentinel filtering (BUG-08).
+  static Map<String, dynamic> parseCurrentObservation(List items) {
+    final parsed = parseCurrentObservationData(items);
+    return <String, dynamic>{
+      if (parsed.temperature != null) 'temperature': parsed.temperature,
+      if (parsed.humidity != null) 'humidity': parsed.humidity,
+      if (parsed.windSpeed != null) 'windSpeed': parsed.windSpeed,
+      if (parsed.windDirection != null) 'windDirection': parsed.windDirection,
+      if (parsed.precipitation != null) 'precipitation': parsed.precipitation,
+      if (parsed.precipitationTypeCode != null)
+        'precipitationTypeCode': parsed.precipitationTypeCode,
+      if (parsed.precipitationType != null) 'precipitationType': parsed.precipitationType,
+    };
   }
 
   /// Coordinate-based KMA short-term forecast (daily summary).
@@ -786,30 +861,23 @@ class KoreaWeatherService {
     DateTime? now,
     DateTime? baseDateTime,
   }) {
-    final weatherData = <String, dynamic>{
-      'temperature': null,
-      'maxTemp': null,
-      'minTemp': null,
-      'humidity': null,
-      'precipitation': null,
-      'precipitationType': null,
-      'precipitationTypeCode': null,
-      'pop': null,
-      'windSpeed': null,
-      'windDirection': null,
-      'windSpeedLabel': null,
-      'skyCondition': null,
-      'skyCode': null,
-      'snowDepthCm': null,
-      'visibility': null,
-      'uvIndex': null,
-      'sunrise': null,
-      'sunset': null,
-      'pressure': null,
-      'feelsLike': null,
-    };
+    double? temperature;
+    double? maxTemp;
+    double? minTemp;
+    int? humidity;
+    double? precipitation;
+    String? precipitationType;
+    int? precipitationTypeCode;
+    int? pop;
+    double? windSpeed;
+    int? windDirection;
+    String? windSpeedLabel;
+    String? skyCondition;
+    int? skyCode;
+    double? snowDepthCm;
+    double? feelsLike;
 
-    final currentNow = now ?? DateTime.now();
+    final currentNow = toKst(now ?? DateTime.now());
     final Map<String, Map<String, dynamic>> timeData = {};
 
     for (final rawItem in items) {
@@ -825,12 +893,12 @@ class KoreaWeatherService {
       timeData.putIfAbsent(timeKey, () => {})[category] = fcstValue;
     }
 
-    weatherData['hourlyForecast'] = _buildHourlyForecast(
+    final hourlyForecast = _buildHourlyForecast(
       timeData,
       currentNow,
       baseDateTime: baseDateTime,
     );
-    weatherData['dailyForecast'] = _buildDailyForecast(
+    final dailyForecast = _buildDailyForecast(
       timeData,
       currentNow,
       baseDateTime: baseDateTime,
@@ -854,13 +922,13 @@ class KoreaWeatherService {
     }
 
     if (todayMaxCandidates.isNotEmpty || todayTemperatures.isNotEmpty) {
-      weatherData['maxTemp'] = [
+      maxTemp = [
         ...todayMaxCandidates,
         ...todayTemperatures,
       ].reduce(math.max);
     }
     if (todayMinCandidates.isNotEmpty || todayTemperatures.isNotEmpty) {
-      weatherData['minTemp'] = [
+      minTemp = [
         ...todayMinCandidates,
         ...todayTemperatures,
       ].reduce(math.min);
@@ -896,84 +964,86 @@ class KoreaWeatherService {
         switch (category) {
           case 'TMP':
             final temp = parseDouble(fcstValue);
-            if (temp != null) weatherData['temperature'] = temp;
+            if (temp != null) temperature = temp;
             break;
           case 'REH':
-            final humidity = parseInt(fcstValue);
-            if (humidity != null) weatherData['humidity'] = humidity;
+            final parsedHumidity = parseInt(fcstValue);
+            if (parsedHumidity != null) humidity = parsedHumidity;
             break;
           case 'WSD':
             final wind = parseWindSpeed(fcstValue, isExtendedSlot: isExtended);
-            if (wind.speedMs != null) weatherData['windSpeed'] = wind.speedMs;
-            if (wind.label != null) weatherData['windSpeedLabel'] = wind.label;
+            if (wind.speedMs != null) windSpeed = wind.speedMs;
+            if (wind.label != null) windSpeedLabel = wind.label;
             break;
           case 'VEC':
-            final windDirection = parseInt(fcstValue);
-            if (windDirection != null) {
-              weatherData['windDirection'] = windDirection;
-            }
+            final parsedVec = parseInt(fcstValue);
+            if (parsedVec != null) windDirection = parsedVec;
             break;
           case 'PCP':
-            final precipitation = parseRainfall(
+            final parsedPcp = parseRainfall(
               fcstValue,
-              allowQualitativeCode:
-                  isExtended || _isQualitativeCode(fcstValue, maxCode: 3),
+              allowQualitativeCode: isExtended,
             );
-            if (precipitation != null) {
-              weatherData['precipitation'] = precipitation;
-            }
+            if (parsedPcp != null) precipitation = parsedPcp;
             break;
           case 'SNO':
-            final snow = parseSnowfall(
+            final parsedSnow = parseSnowfall(
               fcstValue,
-              allowQualitativeCode:
-                  isExtended || _isQualitativeCode(fcstValue, maxCode: 2),
+              allowQualitativeCode: isExtended,
             );
-            if (snow != null) weatherData['snowDepthCm'] = snow;
+            if (parsedSnow != null) snowDepthCm = parsedSnow;
             break;
           case 'PTY':
             final code = parseInt(fcstValue);
-            final precipitationType = parseRainType(fcstValue);
-            if (code != null) weatherData['precipitationTypeCode'] = code;
-            if (precipitationType != null) {
-              weatherData['precipitationType'] = precipitationType;
-            }
+            final type = parseRainType(fcstValue);
+            if (code != null) precipitationTypeCode = code;
+            if (type != null) precipitationType = type;
             break;
           case 'SKY':
             final code = parseInt(fcstValue);
-            final skyCondition = parseSkyCondition(fcstValue);
-            if (code != null) weatherData['skyCode'] = code;
-            if (skyCondition != null) {
-              weatherData['skyCondition'] = skyCondition;
-            }
+            final sky = parseSkyCondition(fcstValue);
+            if (code != null) skyCode = code;
+            if (sky != null) skyCondition = sky;
             break;
           case 'POP':
-            final pop = parseInt(fcstValue);
-            if (pop != null) weatherData['pop'] = pop;
+            final parsedPop = parseInt(fcstValue);
+            if (parsedPop != null) pop = parsedPop;
             break;
         }
       });
 
-      final temp = (weatherData['temperature'] as num?)?.toDouble();
+      final temp = temperature;
       if (temp != null) {
-        final existingMax = (weatherData['maxTemp'] as num?)?.toDouble();
-        final existingMin = (weatherData['minTemp'] as num?)?.toDouble();
-        weatherData['maxTemp'] = existingMax == null
-            ? temp
-            : math.max(existingMax, temp);
-        weatherData['minTemp'] = existingMin == null
-            ? temp
-            : math.min(existingMin, temp);
-        weatherData['feelsLike'] = DerivedWeatherMetrics.feelsLike(
+        maxTemp = maxTemp == null ? temp : math.max(maxTemp, temp);
+        minTemp = minTemp == null ? temp : math.min(minTemp, temp);
+        feelsLike = DerivedWeatherMetrics.feelsLike(
           temperatureC: temp,
           month: currentNow.month,
-          humidity: (weatherData['humidity'] as num?)?.toInt(),
-          windSpeedMs: (weatherData['windSpeed'] as num?)?.toDouble(),
+          humidity: humidity,
+          windSpeedMs: windSpeed,
         );
       }
     }
 
-    return KoreaWeatherData.fromDecoded(weatherData);
+    return KoreaWeatherData(
+      temperature: temperature,
+      maxTemperature: maxTemp,
+      minTemperature: minTemp,
+      humidity: humidity,
+      precipitation: precipitation,
+      precipitationType: precipitationType,
+      precipitationTypeCode: precipitationTypeCode,
+      precipitationProbability: pop,
+      windSpeed: windSpeed,
+      windDirection: windDirection,
+      windSpeedLabel: windSpeedLabel,
+      skyCondition: skyCondition,
+      skyCode: skyCode,
+      snowDepthCm: snowDepthCm,
+      feelsLike: feelsLike,
+      hourlyForecast: hourlyForecast,
+      dailyForecast: dailyForecast,
+    );
   }
 
   static List<HourlyWeather> _buildHourlyForecast(
@@ -1049,7 +1119,12 @@ class KoreaWeatherService {
             humidity: _firstInt(values, 'REH'),
             windSpeed: firstWind.speedMs,
             windSpeedLabel: firstWind.label,
-            precipitationAmount: _dailyPrecipitationAmount(values, condition),
+            precipitationAmount: _dailyPrecipitationAmount(
+              slots,
+              condition,
+              now,
+              baseDateTime: baseDateTime,
+            ),
             icon: condition,
             normalizedCondition: norm,
             hourlyForecast: slots
@@ -1136,11 +1211,11 @@ class KoreaWeatherService {
     final snoRaw = values['SNO']?.toString();
     final pcpMm = parseRainfall(
       pcpRaw,
-      allowQualitativeCode: isExtended || _isQualitativeCode(pcpRaw, maxCode: 3),
+      allowQualitativeCode: isExtended,
     );
     final snoCm = parseSnowfall(
       snoRaw,
-      allowQualitativeCode: isExtended || _isQualitativeCode(snoRaw, maxCode: 2),
+      allowQualitativeCode: isExtended,
     );
     final wind = parseWindSpeed(values['WSD'], isExtendedSlot: isExtended);
     final windDirection = parseInt(values['VEC']);
@@ -1171,7 +1246,11 @@ class KoreaWeatherService {
             precipitationType: precipitationType ?? 'unknown',
             skyCondition: skyCondition ?? 'unknown',
           ),
-      precipitationAmount: _precipitationAmount(values, condition),
+      precipitationAmount: _precipitationAmount(
+        values,
+        condition,
+        isExtendedSlot: isExtended,
+      ),
       windSpeed: wind.speedMs,
       windDirection: windDirection,
       windSpeedLabel: wind.label,
@@ -1217,8 +1296,9 @@ class KoreaWeatherService {
 
   static String? _precipitationAmount(
     Map<String, dynamic> values,
-    String condition,
-  ) {
+    String condition, {
+    bool isExtendedSlot = false,
+  }) {
     final isSnow =
         condition == 'snowy' ||
         condition == 'snow_light' ||
@@ -1238,20 +1318,34 @@ class KoreaWeatherService {
     return normalizePrecipitationAmount(
           values[primaryCategory],
           primaryCategory,
+          isExtendedSlot: isExtendedSlot,
         ) ??
         normalizePrecipitationAmount(
           values[secondaryCategory],
           secondaryCategory,
+          isExtendedSlot: isExtendedSlot,
         );
   }
 
   static String? _dailyPrecipitationAmount(
-    List<Map<String, dynamic>> values,
+    List<MapEntry<DateTime, Map<String, dynamic>>> slots,
     String condition,
-  ) {
+    DateTime now, {
+    DateTime? baseDateTime,
+  }) {
     String? largest;
-    for (final value in values) {
-      final candidate = _precipitationAmount(value, condition);
+    for (final slot in slots) {
+      final isExtended = _isExtendedQualitativeSlot(
+        slot.value,
+        slot.key,
+        now,
+        baseDateTime: baseDateTime,
+      );
+      final candidate = _precipitationAmount(
+        slot.value,
+        condition,
+        isExtendedSlot: isExtended,
+      );
       if (candidate == null) continue;
 
       if (largest == null ||
@@ -1266,8 +1360,9 @@ class KoreaWeatherService {
   /// Normalizes KMA `PCP`, `SNO`, `RN1` strings for UI display (BUG-07).
   static String? normalizePrecipitationAmount(
     Object? rawValue,
-    String category,
-  ) {
+    String category, {
+    bool isExtendedSlot = true,
+  }) {
     final value = rawValue?.toString().trim();
     if (value == null ||
         value.isEmpty ||
@@ -1283,25 +1378,27 @@ class KoreaWeatherService {
       return null;
     }
 
-    if (category == 'PCP') {
-      switch (value) {
-        case '0':
-          return null;
-        case '1':
-          return '3mm 미만';
-        case '2':
-          return '3~15mm';
-        case '3':
-          return '15mm 이상';
-      }
-    } else if (category == 'SNO') {
-      switch (value) {
-        case '0':
-          return null;
-        case '1':
-          return '1cm 미만';
-        case '2':
-          return '1cm 이상';
+    if (isExtendedSlot) {
+      if (category == 'PCP') {
+        switch (value) {
+          case '0':
+            return null;
+          case '1':
+            return '3mm 미만';
+          case '2':
+            return '3~15mm';
+          case '3':
+            return '15mm 이상';
+        }
+      } else if (category == 'SNO') {
+        switch (value) {
+          case '0':
+            return null;
+          case '1':
+            return '1cm 미만';
+          case '2':
+            return '1cm 이상';
+        }
       }
     }
 
@@ -1380,11 +1477,11 @@ class KoreaWeatherService {
         parseRainType(values['PTY']?.toString()),
         precipitationMm: parseRainfall(
           pcpRaw,
-          allowQualitativeCode: isExtended || _isQualitativeCode(pcpRaw, maxCode: 3),
+          allowQualitativeCode: isExtended,
         ),
         snowDepthCm: parseSnowfall(
           snoRaw,
-          allowQualitativeCode: isExtended || _isQualitativeCode(snoRaw, maxCode: 2),
+          allowQualitativeCode: isExtended,
         ),
       );
       final rank = rankFor(current);
@@ -1690,6 +1787,14 @@ class KoreaWeatherService {
     DateTime now, {
     DateTime? baseDateTime,
   }) {
+    final reference = baseDateTime ?? now;
+    if (slotTime.difference(reference).inHours < 72 ||
+        values['UUU'] != null ||
+        values['VVV'] != null ||
+        values['WAV'] != null) {
+      return false;
+    }
+
     final pcp = values['PCP']?.toString().trim();
     if (_isQualitativeCode(pcp, maxCode: 3)) return true;
 
@@ -1697,14 +1802,7 @@ class KoreaWeatherService {
     if (_isQualitativeCode(sno, maxCode: 2)) return true;
 
     final wsd = values['WSD']?.toString().trim();
-    final hasQualitativeWsd = wsd == '1' || wsd == '2' || wsd == '3';
-    final reference = baseDateTime ?? now;
-    if (hasQualitativeWsd &&
-        values['UUU'] == null &&
-        values['VVV'] == null &&
-        slotTime.difference(reference).inHours >= 72) {
-      return true;
-    }
+    if (_isQualitativeCode(wsd, maxCode: 3) && wsd != '0') return true;
 
     return false;
   }
@@ -1811,7 +1909,7 @@ class KoreaWeatherService {
 
   /// KMA `getVilageFcst` base time (02, 05, 08, 11, 14, 17, 20, 23 + 10m buffer; BUG-05).
   static Map<String, String> getCurrentBaseTime({DateTime? now}) {
-    final current = now ?? DateTime.now();
+    final current = toKst(now ?? DateTime.now());
     const baseHours = [23, 20, 17, 14, 11, 8, 5, 2];
 
     for (final hour in baseHours) {
@@ -1839,7 +1937,7 @@ class KoreaWeatherService {
 
   /// KMA `getUltraSrtNcst` base time (`HH00` after +10m buffer; BUG-04).
   static Map<String, String> getCurrentObservationBaseTime({DateTime? now}) {
-    final current = (now ?? DateTime.now()).subtract(
+    final current = toKst(now ?? DateTime.now()).subtract(
       const Duration(minutes: 10),
     );
     return {
@@ -1852,7 +1950,7 @@ class KoreaWeatherService {
   static Map<String, String> getCurrentUltraShortForecastBaseTime({
     DateTime? now,
   }) {
-    final current = (now ?? DateTime.now()).subtract(
+    final current = toKst(now ?? DateTime.now()).subtract(
       const Duration(minutes: 45),
     );
     return {

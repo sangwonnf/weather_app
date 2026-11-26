@@ -39,6 +39,15 @@ double clampRainSlantDx(double rawDx) {
   return rawDx.clamp(-kMaxRainSlantDx, kMaxRainSlantDx).toDouble();
 }
 
+/// Computes horizontal-to-vertical rain fall slope (`dx / dy`) from [windFactor].
+///
+/// Calm to light breeze (`<= 4.5 m/s`, `windFactor <= 0.30`) falls straight down;
+/// stronger wind introduces a subtle, physically consistent lean (max ~11°).
+double computeRainWindSlope(double windFactor) {
+  final excess = ((windFactor.clamp(0.0, 1.0) - 0.30) / 0.70).clamp(0.0, 1.0);
+  return -excess * 0.20;
+}
+
 /// Clamps snow sine drift amplitude (`CR-07`, `<= 0.09`).
 double clampSnowDrift(double rawDrift) {
   return rawDrift.clamp(0.0, kMaxSnowDrift).toDouble();
@@ -159,11 +168,11 @@ class PrecipitationVisualConfig {
 
   const PrecipitationVisualConfig({
     this.rainCount = 0,
-    this.rainPeriodMs = 1450,
-    this.rainMinLen = 12.0,
-    this.rainMaxLen = 18.0,
-    this.rainStrokeWidth = 1.4,
-    this.rainSlantDx = -2.5,
+    this.rainPeriodMs = 860,
+    this.rainMinLen = 14.0,
+    this.rainMaxLen = 22.0,
+    this.rainStrokeWidth = 1.15,
+    this.rainSlantDx = 0.0,
     this.rainAlpha = 0.0,
     this.snowCount = 0,
     this.snowPeriodMs = 9000,
@@ -183,37 +192,38 @@ PrecipitationVisualConfig resolvePrecipitationVisualConfig(
   double windFactor,
 ) {
   final isNight = band == TimeOfDayBand.night;
+  final slope = computeRainWindSlope(windFactor);
   switch (kind) {
     case PrecipitationKind.none:
       return const PrecipitationVisualConfig();
     case PrecipitationKind.drizzle:
       return PrecipitationVisualConfig(
         rainCount: 35,
-        rainPeriodMs: 2100,
-        rainMinLen: 6.0,
-        rainMaxLen: 10.0,
-        rainStrokeWidth: 1.0,
-        rainSlantDx: clampRainSlantDx(-1.5 - windFactor * 3.5),
+        rainPeriodMs: 1350,
+        rainMinLen: 8.0,
+        rainMaxLen: 13.0,
+        rainStrokeWidth: 0.9,
+        rainSlantDx: clampRainSlantDx(slope * 10.5),
         rainAlpha: isNight ? 0.40 : 0.34,
       );
     case PrecipitationKind.rain:
       return PrecipitationVisualConfig(
         rainCount: 80,
-        rainPeriodMs: 1450,
-        rainMinLen: 12.0,
-        rainMaxLen: 18.0,
-        rainStrokeWidth: 1.4,
-        rainSlantDx: clampRainSlantDx(-2.5 - windFactor * 7.0),
+        rainPeriodMs: 860,
+        rainMinLen: 14.0,
+        rainMaxLen: 22.0,
+        rainStrokeWidth: 1.15,
+        rainSlantDx: clampRainSlantDx(slope * 18.0),
         rainAlpha: isNight ? 0.55 : 0.50,
       );
     case PrecipitationKind.rainHeavy:
       return PrecipitationVisualConfig(
         rainCount: 120,
-        rainPeriodMs: 1100,
-        rainMinLen: 16.0,
-        rainMaxLen: 24.0,
-        rainStrokeWidth: 1.7,
-        rainSlantDx: clampRainSlantDx(-3.0 - windFactor * 9.0),
+        rainPeriodMs: 640,
+        rainMinLen: 18.0,
+        rainMaxLen: 28.0,
+        rainStrokeWidth: 1.35,
+        rainSlantDx: clampRainSlantDx(slope * 23.0),
         rainAlpha: isNight ? 0.66 : 0.62,
       );
     case PrecipitationKind.snowLight:
@@ -246,11 +256,11 @@ PrecipitationVisualConfig resolvePrecipitationVisualConfig(
     case PrecipitationKind.sleet:
       return PrecipitationVisualConfig(
         rainCount: 45,
-        rainPeriodMs: 1500,
-        rainMinLen: 9.0,
-        rainMaxLen: 13.0,
-        rainStrokeWidth: 1.2,
-        rainSlantDx: clampRainSlantDx(-3.0 - windFactor * 6.0),
+        rainPeriodMs: 960,
+        rainMinLen: 11.0,
+        rainMaxLen: 16.0,
+        rainStrokeWidth: 1.05,
+        rainSlantDx: clampRainSlantDx(slope * 13.5),
         rainAlpha: 0.45,
         snowCount: 35,
         snowPeriodMs: 6500,
@@ -399,6 +409,7 @@ class WeatherEffectOverlay extends StatefulWidget {
   final AirQualityGrade airQualityGrade;
   final ObservationProvenance visibilityProvenance;
   final double? visibilityKm;
+  final bool powerSave;
 
   const WeatherEffectOverlay({
     super.key,
@@ -409,6 +420,7 @@ class WeatherEffectOverlay extends StatefulWidget {
     this.airQualityGrade = AirQualityGrade.unavailable,
     this.visibilityProvenance = ObservationProvenance.unavailable,
     this.visibilityKm,
+    this.powerSave = false,
   });
 
   @override
@@ -519,7 +531,7 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
     super.didChangeDependencies();
     _isTickerModeEnabled = TickerMode.valuesOf(context).enabled;
     _disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (_disableAnimations) {
+    if (_disableAnimations || widget.powerSave) {
       _cloudPhase = 0.35;
       _rainPhase = 0.35;
       _snowPhase = 0.35;
@@ -532,10 +544,13 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
   @override
   void didUpdateWidget(covariant WeatherEffectOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncActivePrecipitationConfigs(immediate: _disableAnimations);
-    if (widget.scene != WeatherScene.thunderstorm) {
+    _syncActivePrecipitationConfigs(immediate: _disableAnimations || widget.powerSave);
+    if (widget.scene != WeatherScene.thunderstorm || widget.powerSave) {
       _lightningAlpha = 0.0;
       _lightningTimer = 0.0;
+    }
+    if (oldWidget.powerSave != widget.powerSave) {
+      _updateTickerRunning();
     }
   }
 
@@ -638,7 +653,8 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
   }
 
   void _updateTickerRunning() {
-    final shouldRun = _isAppActive && _isTickerModeEnabled && !_disableAnimations;
+    final shouldRun =
+        _isAppActive && _isTickerModeEnabled && !_disableAnimations && !widget.powerSave;
     if (shouldRun && !_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _ticker.start();
@@ -909,22 +925,33 @@ class _WeatherEffectPainter extends CustomPainter {
   void _paintRain(Canvas canvas, Size size, double weight) {
     final phase = rainPhaseReader();
     final count = math.min(rainConfig.rainCount, pool.length);
-    rainPaint.color = const Color(0xFFC2CEE0).withValues(
-      alpha: (rainConfig.rainAlpha * weight).clamp(0.0, 1.0),
-    );
-    rainPaint.strokeWidth = rainConfig.rainStrokeWidth;
-
+    final baseAlpha = (rainConfig.rainAlpha * weight).clamp(0.0, 1.0);
     final minLen = rainConfig.rainMinLen;
     final lenSpan = rainConfig.rainMaxLen - minLen;
-    final dx = rainConfig.rainSlantDx;
+    final avgLen = minLen + lenSpan * 0.5;
+    final slope = avgLen > 0 ? rainConfig.rainSlantDx / avgLen : 0.0;
+    final wrapWidth = size.width + 32.0;
 
     for (var i = 0; i < count; i++) {
       final p = pool[i];
-      final len = minLen + p.sizeFactor * lenSpan;
-      final t = (p.phase + phase * p.speedScale) % 1.0;
+      // Depth parallax: near drops (depth -> 1) are longer, faster, and crisper.
+      final depth = p.sizeFactor;
+      final len = minLen + depth * lenSpan;
+      final dropDx = len * slope;
+      final speed = p.speedScale * (0.76 + depth * 0.48);
+      final t = (p.phase + phase * speed) % 1.0;
       final y = t * (size.height + len) - len;
-      final x = p.x * size.width;
-      canvas.drawLine(Offset(x, y), Offset(x + dx, y + len), rainPaint);
+      final rawX = p.x * size.width + (y + len) * slope;
+      final x = slope == 0.0
+          ? p.x * size.width
+          : (((rawX + 16.0) % wrapWidth + wrapWidth) % wrapWidth) - 16.0;
+
+      rainPaint
+        ..color = const Color(0xFFC2CEE0).withValues(
+          alpha: (baseAlpha * (0.50 + depth * 0.50)).clamp(0.0, 1.0),
+        )
+        ..strokeWidth = rainConfig.rainStrokeWidth * (0.75 + depth * 0.35);
+      canvas.drawLine(Offset(x, y), Offset(x + dropDx, y + len), rainPaint);
     }
   }
 

@@ -153,6 +153,15 @@ void main() {
               windSpeed: 1.2,
               precipitationAmount: '5.0~9.9mm',
               icon: 'rainy',
+              hourlyForecast: [
+                HourlyWeather(
+                  time: DateTime(2026, 8, 31, 12),
+                  temperature: 27,
+                  condition: 'rainy',
+                  precipitationProbability: 60,
+                  precipitationAmount: '5.0~9.9mm',
+                ),
+              ],
             ),
           ],
           fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
@@ -160,10 +169,11 @@ void main() {
       ),
     );
 
-    final icon = tester.widget<Icon>(find.byType(Icon));
+    final icon = tester.widget<Icon>(find.byType(Icon).first);
     expect(icon.icon, CupertinoIcons.cloud_rain_fill);
     expect(icon.color, AppColors.rainy);
-    expect(find.text('5.0~9.9mm'), findsOneWidget);
+    expect(find.text('강수 확률 60%'), findsOneWidget);
+    expect(find.textContaining('5.0~9.9mm'), findsNothing);
   });
 
   testWidgets('shows precipitation amount in hourly forecasts', (tester) async {
@@ -303,18 +313,22 @@ class _RecordingWeatherRepository implements WeatherRepository {
   final addresses = <String>[];
 
   @override
-  Future<Either<Failure, Weather>> getCurrentLocationWeather() async =>
-      const Left(NetworkFailure());
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async => const Left(NetworkFailure());
 
   @override
-  Future<Either<Failure, Weather>> getCurrentWeather(String location) async =>
-      const Left(NetworkFailure());
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Left(NetworkFailure());
 
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
     double lon, {
     String? address,
+    bool forceRefresh = false,
   }) async {
     final resolvedAddress = address ?? '';
     addresses.add(resolvedAddress);
@@ -349,14 +363,16 @@ class _RecordingWeatherRepository implements WeatherRepository {
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
-    String location,
-  ) async => const Right([]);
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) async => const Right([]);
+    double lon, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 }
 
 class _DelayedForecastWeatherRepository extends _RecordingWeatherRepository {
@@ -365,8 +381,9 @@ class _DelayedForecastWeatherRepository extends _RecordingWeatherRepository {
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) => _forecastCompleter.future;
+    double lon, {
+    bool forceRefresh = false,
+  }) => _forecastCompleter.future;
 
   void completeForecast() {
     _forecastCompleter.complete(

@@ -64,7 +64,8 @@ void main() {
     expect(results.single.address, isNot(contains('2647010200')));
   });
 
-  test('검색 결과를 최대 20개까지 반환한다', () async {
+  test('검색 결과를 최대 20개까지 반환하고 직접 추출 가능한 후보에 대해 역지오코딩 N+1을 생략한다', () async {
+    var reverseGeocodeCalls = 0;
     final client = MockClient((request) async {
       if (request.url.path == '/req/search') {
         expect(request.url.queryParameters['size'], '20');
@@ -77,7 +78,10 @@ void main() {
                   'items': List.generate(
                     22,
                     (index) => {
-                      'address': {'road': '부산광역시 연제구 검색로 $index'},
+                      'address': {
+                        'road': '부산광역시 연제구 검색로 $index',
+                        'parcel': '부산광역시 연제구 연산제${index + 1}동 100-$index',
+                      },
                       'point': {'x': '129.$index', 'y': '35.$index'},
                     },
                   ),
@@ -90,8 +94,53 @@ void main() {
         );
       }
 
-      final longitude = request.url.queryParameters['point']!.split(',').first;
-      final index = longitude.split('.').last;
+      reverseGeocodeCalls++;
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'response': {'status': 'NOT_FOUND'},
+          }),
+        ),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final service = LocationService(client: client, apiKey: 'test-key');
+
+    final results = await service.searchAddresses('연산동');
+
+    expect(results, hasLength(20));
+    expect(results.first.address, '부산광역시 연제구 연산제1동');
+    expect(reverseGeocodeCalls, 0);
+  });
+
+  test('을지로1가·리 등 가/리 행정 주소를 보존하고 역지오코딩 폴백을 최대 5회로 제한한다', () async {
+    var reverseGeocodeCalls = 0;
+    final client = MockClient((request) async {
+      if (request.url.path == '/req/search') {
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'response': {
+                'status': 'OK',
+                'result': {
+                  'items': List.generate(
+                    10,
+                    (index) => {
+                      'address': {'road': '서울특별시 중구 을지로 ${index + 10}'},
+                      'point': {'x': '126.98$index', 'y': '37.56$index'},
+                    },
+                  ),
+                },
+              },
+            }),
+          ),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }
+
+      reverseGeocodeCalls++;
       return http.Response.bytes(
         utf8.encode(
           jsonEncode({
@@ -100,9 +149,11 @@ void main() {
               'result': [
                 {
                   'structure': {
-                    'level1': '부산광역시',
-                    'level2': '연제구',
-                    'level4A': '연산제${int.parse(index) + 1}동',
+                    'level1': '서울특별시',
+                    'level2': '중구',
+                    'level3': '',
+                    'level4A': '',
+                    'level4L': '을지로1가',
                   },
                 },
               ],
@@ -115,8 +166,10 @@ void main() {
     });
     final service = LocationService(client: client, apiKey: 'test-key');
 
-    final results = await service.searchAddresses('연산동');
+    final results = await service.searchAddresses('을지로');
 
-    expect(results, hasLength(20));
+    expect(results, hasLength(1));
+    expect(results.single.address, '서울특별시 중구 을지로1가');
+    expect(reverseGeocodeCalls, 5);
   });
 }

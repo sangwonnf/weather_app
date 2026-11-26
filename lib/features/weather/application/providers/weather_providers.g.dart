@@ -6,80 +6,78 @@ part of 'weather_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$currentWeatherHash() => r'3602c8aa6dbe16dca70455e2096c23440a9d29c5';
+String _$currentWeatherHash() => r'6d96c47b80e3551fa4bdfe26cd4fc8f05e0b6473';
 
 /// See also [CurrentWeather].
 @ProviderFor(CurrentWeather)
 final currentWeatherProvider =
     AutoDisposeAsyncNotifierProvider<CurrentWeather, Weather?>.internal(
-  CurrentWeather.new,
-  name: r'currentWeatherProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currentWeatherHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      CurrentWeather.new,
+      name: r'currentWeatherProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$currentWeatherHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$CurrentWeather = AutoDisposeAsyncNotifier<Weather?>;
-String _$weatherForecastNotifierHash() =>
-    r'5ccb083f5c120501fbf586e0e739b37bcf92eda4';
+String _$weatherForecastNotifierHash() => r'bb6a9a7a270398aedce343fdd688396bbb153018';
 
 /// See also [WeatherForecastNotifier].
 @ProviderFor(WeatherForecastNotifier)
-final weatherForecastNotifierProvider = AutoDisposeAsyncNotifierProvider<
-    WeatherForecastNotifier, List<WeatherForecast>>.internal(
-  WeatherForecastNotifier.new,
-  name: r'weatherForecastNotifierProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$weatherForecastNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final weatherForecastNotifierProvider =
+    AutoDisposeAsyncNotifierProvider<
+      WeatherForecastNotifier,
+      List<WeatherForecast>
+    >.internal(
+      WeatherForecastNotifier.new,
+      name: r'weatherForecastNotifierProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$weatherForecastNotifierHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
-typedef _$WeatherForecastNotifier
-    = AutoDisposeAsyncNotifier<List<WeatherForecast>>;
-String _$weatherSearchHistoryHash() =>
-    r'b51f7fc0fa1f231d9eaa23443794c4201783af8f';
+typedef _$WeatherForecastNotifier = AutoDisposeAsyncNotifier<List<WeatherForecast>>;
+String _$weatherSearchHistoryHash() => r'b51f7fc0fa1f231d9eaa23443794c4201783af8f';
 
 /// See also [WeatherSearchHistory].
 @ProviderFor(WeatherSearchHistory)
 final weatherSearchHistoryProvider =
     AutoDisposeNotifierProvider<WeatherSearchHistory, List<String>>.internal(
-  WeatherSearchHistory.new,
-  name: r'weatherSearchHistoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$weatherSearchHistoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      WeatherSearchHistory.new,
+      name: r'weatherSearchHistoryProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$weatherSearchHistoryHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$WeatherSearchHistory = AutoDisposeNotifier<List<String>>;
-String _$weatherUnitPreferencesHash() =>
-    r'ec097a2475cdac3844d1b71c108850d193153465';
+String _$weatherUnitPreferencesHash() => r'ec097a2475cdac3844d1b71c108850d193153465';
 
 /// See also [WeatherUnitPreferences].
 @ProviderFor(WeatherUnitPreferences)
 final weatherUnitPreferencesProvider =
     AutoDisposeNotifierProvider<WeatherUnitPreferences, WeatherUnits>.internal(
-  WeatherUnitPreferences.new,
-  name: r'weatherUnitPreferencesProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$weatherUnitPreferencesHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      WeatherUnitPreferences.new,
+      name: r'weatherUnitPreferencesProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$weatherUnitPreferencesHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$WeatherUnitPreferences = AutoDisposeNotifier<WeatherUnits>;
 String _$powerSaveGlassHash() => r'21e6a3b15b3ea591631ff574ed762317da9d62d8';
 
 /// See also [PowerSaveGlass].
 @ProviderFor(PowerSaveGlass)
-final powerSaveGlassProvider =
-    AutoDisposeNotifierProvider<PowerSaveGlass, bool>.internal(
+final powerSaveGlassProvider = AutoDisposeNotifierProvider<PowerSaveGlass, bool>.internal(
   PowerSaveGlass.new,
   name: r'powerSaveGlassProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')

@@ -13,6 +13,7 @@ import '../../../../shared/location/location.dart';
 class LocationService {
   static const _searchResultLimit = 20;
   static const _searchCandidateLimit = _searchResultLimit * 2;
+  static const _maxReverseGeocodeFallbacks = 5;
 
   final http.Client _client;
   final bool _ownsClient;
@@ -237,7 +238,9 @@ class LocationService {
         return null;
       }
 
-      final decoded = json.decode(response.body);
+      final decoded = json.decode(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
       if (decoded is! Map<String, dynamic>) return null;
       final responseData = decoded['response'];
       if (responseData is! Map<String, dynamic>) {
@@ -317,7 +320,7 @@ class LocationService {
     if (trimmedQuery.isEmpty || _apiKey.isEmpty) return const [];
 
     try {
-      Future<List<LocationSearchResult>> search({
+      Future<List<({LocationSearchResult candidate, String? directAddress})>> search({
         required String type,
         String? category,
       }) async {
@@ -340,7 +343,9 @@ class LocationService {
             .timeout(const Duration(seconds: 10));
         if (response.statusCode != 200) return const [];
 
-        final decoded = json.decode(response.body);
+        final decoded = json.decode(
+          utf8.decode(response.bodyBytes, allowMalformed: true),
+        );
         if (decoded is! Map<String, dynamic>) return const [];
         final responseData = decoded['response'];
         if (responseData is! Map<String, dynamic> || responseData['status'] != 'OK') {
@@ -354,7 +359,7 @@ class LocationService {
         return [
           for (final item in items)
             if (item is Map<String, dynamic>)
-              if (_mapSearchResult(item) case final mapped?) mapped,
+              if (_mapSearchCandidate(item) case final mapped?) mapped,
         ];
       }
 
@@ -363,30 +368,65 @@ class LocationService {
         search(type: 'address', category: 'parcel'),
         search(type: 'place'),
       ]);
-      final candidates = <String, LocationSearchResult>{};
-      for (final result in groupedResults.expand((items) => items)) {
-        final key = '${result.latitude},${result.longitude}';
-        candidates[key] = result;
+      final candidates =
+          <String, ({LocationSearchResult candidate, String? directAddress})>{};
+      for (final item in groupedResults.expand((items) => items)) {
+        final key = '${item.candidate.latitude},${item.candidate.longitude}';
+        final existing = candidates[key];
+        if (existing == null ||
+            (existing.directAddress == null && item.directAddress != null)) {
+          candidates[key] = item;
+        }
       }
-
-      final resolved = await Future.wait(
-        candidates.values.take(_searchCandidateLimit).map((candidate) async {
-          final address = await getAddressFromCoordinates(
-            latitude: candidate.latitude,
-            longitude: candidate.longitude,
-          );
-          if (!_isEupmyeondong(address)) return null;
-          return LocationSearchResult(
-            address: address!,
-            coordinates: candidate.coordinates,
-          );
-        }),
-      );
 
       final uniqueAddresses = <String, LocationSearchResult>{};
-      for (final result in resolved.whereType<LocationSearchResult>()) {
-        uniqueAddresses.putIfAbsent(result.address, () => result);
+      final fallbackCandidates = <LocationSearchResult>[];
+      final seenFallbackKeys = <String>{};
+
+      for (final entry in candidates.values.take(_searchCandidateLimit)) {
+        final direct = entry.directAddress;
+        if (direct != null && _isEupmyeondong(direct)) {
+          uniqueAddresses.putIfAbsent(
+            direct,
+            () => LocationSearchResult(
+              address: direct,
+              coordinates: entry.candidate.coordinates,
+            ),
+          );
+          if (uniqueAddresses.length >= _searchResultLimit) {
+            return uniqueAddresses.values.take(_searchResultLimit).toList();
+          }
+        } else {
+          final coordKey =
+              '${entry.candidate.latitude.toStringAsFixed(5)},${entry.candidate.longitude.toStringAsFixed(5)}';
+          if (seenFallbackKeys.add(coordKey)) {
+            fallbackCandidates.add(entry.candidate);
+          }
+        }
       }
+
+      if (fallbackCandidates.isNotEmpty && uniqueAddresses.length < _searchResultLimit) {
+        final resolved = await Future.wait(
+          fallbackCandidates.take(_maxReverseGeocodeFallbacks).map((
+            candidate,
+          ) async {
+            final address = await getAddressFromCoordinates(
+              latitude: candidate.latitude,
+              longitude: candidate.longitude,
+            );
+            if (!_isEupmyeondong(address)) return null;
+            return LocationSearchResult(
+              address: address!,
+              coordinates: candidate.coordinates,
+            );
+          }),
+        );
+
+        for (final result in resolved.whereType<LocationSearchResult>()) {
+          uniqueAddresses.putIfAbsent(result.address, () => result);
+        }
+      }
+
       return uniqueAddresses.values.take(_searchResultLimit).toList();
     } catch (_) {
       return const [];
@@ -398,7 +438,9 @@ class LocationService {
     return results.isEmpty ? null : results.first;
   }
 
-  LocationSearchResult? _mapSearchResult(Map<String, dynamic> item) {
+  ({LocationSearchResult candidate, String? directAddress})? _mapSearchCandidate(
+    Map<String, dynamic> item,
+  ) {
     final point = item['point'];
     if (point is! Map<String, dynamic>) return null;
 
@@ -407,23 +449,116 @@ class LocationService {
     if (latitude == null || longitude == null) return null;
 
     final addressData = item['address'];
-    final address = addressData is Map<String, dynamic>
-        ? addressData['road']?.toString() ?? addressData['parcel']?.toString()
-        : item['title']?.toString();
-    if (address == null || address.isEmpty) return null;
+    final road = addressData is Map<String, dynamic>
+        ? addressData['road']?.toString().trim()
+        : null;
+    final parcel = addressData is Map<String, dynamic>
+        ? addressData['parcel']?.toString().trim()
+        : null;
+    final title = item['title']?.toString().trim();
 
-    return LocationSearchResult(
-      address: address,
-      coordinates: LocationCoordinates(
-        latitude: latitude,
-        longitude: longitude,
+    final rawAddress = (road != null && road.isNotEmpty)
+        ? road
+        : (parcel != null && parcel.isNotEmpty)
+        ? parcel
+        : title;
+    if (rawAddress == null || rawAddress.isEmpty) return null;
+
+    final directAddress =
+        _extractNormalizedAdminAddress(parcel) ??
+        _extractNormalizedAdminAddress(road) ??
+        _extractNormalizedAdminAddress(title);
+
+    return (
+      candidate: LocationSearchResult(
+        address: directAddress ?? rawAddress,
+        coordinates: LocationCoordinates(
+          latitude: latitude,
+          longitude: longitude,
+        ),
       ),
+      directAddress: directAddress,
     );
+  }
+
+  String? _extractNormalizedAdminAddress(String? rawText) {
+    if (rawText == null || rawText.trim().isEmpty) return null;
+    final cleaned = rawText
+        .replaceAll(RegExp(r'<[^>]*>'), ' ')
+        .replaceAll(RegExp(r'[(),]'), ' ')
+        .trim();
+    if (cleaned.isEmpty) return null;
+
+    final tokens = cleaned
+        .split(RegExp(r'\s+'))
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.length < 2) return null;
+
+    final first = tokens[0];
+    final isSido =
+        first.endsWith('특별시') ||
+        first.endsWith('광역시') ||
+        first.endsWith('특별자치시') ||
+        first.endsWith('특별자치도') ||
+        first.endsWith('도') ||
+        const {
+          '서울',
+          '부산',
+          '대구',
+          '인천',
+          '광주',
+          '대전',
+          '울산',
+          '세종',
+          '경기',
+          '강원',
+          '충북',
+          '충남',
+          '전북',
+          '전남',
+          '경북',
+          '경남',
+          '제주',
+        }.contains(first);
+    if (!isSido) return null;
+
+    final adminParts = <String>[first];
+    for (var i = 1; i < tokens.length; i++) {
+      final token = tokens[i];
+      // Reject pure numbers or building/jibun numbers
+      if (RegExp(r'^\d+(-\d+)?$').hasMatch(token)) continue;
+      if (_isEupmyeondongToken(token)) {
+        adminParts.add(token);
+        return adminParts.join(' ');
+      }
+      if ((token.endsWith('시') || token.endsWith('군') || token.endsWith('구')) &&
+          adminParts.length < 3) {
+        adminParts.add(token);
+      }
+    }
+    return null;
+  }
+
+  bool _isEupmyeondongToken(String token) {
+    if (token.length < 2) return false;
+    // Exclude road names like '...로', '...길', '...번길'
+    if (token.endsWith('로') || token.endsWith('길')) return false;
+    // Exclude pure numeric prefix + '가'/'동' without a Korean place name
+    if (!RegExp(r'[가-힣]').hasMatch(token.substring(0, token.length - 1))) {
+      return false;
+    }
+    return token.endsWith('읍') ||
+        token.endsWith('면') ||
+        token.endsWith('동') ||
+        token.endsWith('가') ||
+        token.endsWith('리');
   }
 
   bool _isEupmyeondong(String? address) {
     if (address == null || address.trim().isEmpty) return false;
     final lastPart = address.trim().split(RegExp(r'\s+')).last;
-    return lastPart.endsWith('읍') || lastPart.endsWith('면') || lastPart.endsWith('동');
+    return _isEupmyeondongToken(lastPart);
   }
 }

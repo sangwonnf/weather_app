@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../domain/derived_weather_metrics.dart';
 import '../../domain/entities/hourly_weather.dart';
+import '../../domain/entities/weather_condition_type.dart';
 import '../../domain/entities/weather_forecast.dart';
 
 /// Typed result produced by the KMA forecast adapter.
@@ -107,7 +108,11 @@ class KoreaWeatherData {
     final mergedTemp = forecast.temperature ?? temperature;
     final mergedHumidity = forecast.humidity ?? humidity;
     final mergedWindSpeed = forecast.windSpeed ?? windSpeed;
-    final mergedHourly = _mergeHourlySlots(forecast.hourlyForecast, hourlyForecast);
+    final mergedHourly = _mergeHourlySlots(
+      forecast.hourlyForecast,
+      hourlyForecast,
+      now: now,
+    );
     final mergedBounds = _resolveTodayTemperatureBounds(
       now: currentNow,
       currentTemp: mergedTemp,
@@ -153,6 +158,29 @@ class KoreaWeatherData {
     );
   }
 
+  /// Merges another [KoreaWeatherData] representing ultra-short forecast data.
+  KoreaWeatherData mergeWithUltraShortForecast({
+    required KoreaWeatherData ultraShortForecast,
+    DateTime? now,
+  }) {
+    return mergeUltraShortForecast(
+      KoreaUltraShortForecastData(
+        temperature: ultraShortForecast.temperature,
+        humidity: ultraShortForecast.humidity,
+        windSpeed: ultraShortForecast.windSpeed,
+        windDirection: ultraShortForecast.windDirection,
+        precipitation: ultraShortForecast.precipitation,
+        precipitationType: ultraShortForecast.precipitationType,
+        precipitationTypeCode: ultraShortForecast.precipitationTypeCode,
+        skyCondition: ultraShortForecast.skyCondition,
+        skyCode: ultraShortForecast.skyCode,
+        lightningStrength: ultraShortForecast.lightningStrength,
+        hourlyForecast: ultraShortForecast.hourlyForecast,
+      ),
+      now: now,
+    );
+  }
+
   /// Merges `getUltraSrtNcst` (1st priority realtime observation) and
   /// always recalculates KMA seasonal feels-like temperature (BUG-12).
   KoreaWeatherData mergeObservation(
@@ -180,8 +208,7 @@ class KoreaWeatherData {
           );
 
     final isExplicitNoPrecip =
-        observation.precipitationTypeCode == 0 ||
-        observation.precipitationType == 'none';
+        observation.precipitationTypeCode == 0 || observation.precipitationType == 'none';
     final mergedPrecipitation = isExplicitNoPrecip
         ? (observation.precipitation ?? 0.0)
         : (observation.precipitation ?? precipitation);
@@ -317,10 +344,17 @@ class KoreaWeatherData {
 
   static List<HourlyWeather> _mergeHourlySlots(
     List<HourlyWeather> primary,
-    List<HourlyWeather> fallback,
-  ) {
-    if (primary.isEmpty) return fallback;
-    if (fallback.isEmpty) return primary;
+    List<HourlyWeather> fallback, {
+    DateTime? now,
+  }) {
+    final cutoff = now == null ? null : DateTime(now.year, now.month, now.day, now.hour);
+    List<HourlyWeather> filterPast(List<HourlyWeather> slots) {
+      if (cutoff == null) return slots;
+      return slots.where((slot) => !slot.time.isBefore(cutoff)).toList();
+    }
+
+    if (primary.isEmpty) return filterPast(fallback).take(24).toList();
+    if (fallback.isEmpty) return filterPast(primary).take(24).toList();
 
     final byHour = <DateTime, HourlyWeather>{};
     for (final slot in fallback) {
@@ -345,14 +379,20 @@ class KoreaWeatherData {
         continue;
       }
 
+      // Keep the condition tied to the forecast that supplied the displayed amount.
+      final precipitationSlot =
+          slot.precipitationAmount == null && existing.precipitationAmount != null
+          ? existing
+          : slot;
+      final conditionSlot = slot.condition == 'thunderstorm' ? slot : precipitationSlot;
       final resolvedSkyCondition = slot.skyCondition ?? existing.skyCondition;
       final resolvedPrecipitationType =
-          slot.precipitationType ?? existing.precipitationType;
+          precipitationSlot.precipitationType ?? existing.precipitationType;
       final resolvedPrecipitationMm =
-          slot.precipitationMm ?? existing.precipitationMm;
+          precipitationSlot.precipitationMm ?? existing.precipitationMm;
       final resolvedCondition =
-          slot.condition != 'unknown' && slot.condition.isNotEmpty
-          ? slot.condition
+          conditionSlot.condition != 'unknown' && conditionSlot.condition.isNotEmpty
+          ? conditionSlot.condition
           : existing.condition;
       final resolvedPop =
           existing.precipitationProbability ??
@@ -362,31 +402,35 @@ class KoreaWeatherData {
             precipitationType: resolvedPrecipitationType ?? 'unknown',
             skyCondition: resolvedSkyCondition ?? 'unknown',
           );
+      final resolvedNormalizedCondition =
+          (conditionSlot.normalizedCondition != null &&
+              conditionSlot.normalizedCondition != WeatherConditionType.unknown)
+          ? conditionSlot.normalizedCondition
+          : existing.normalizedCondition ?? conditionSlot.normalizedCondition;
 
       byHour[key] = HourlyWeather(
         time: slot.time,
         temperature: slot.temperature,
         condition: resolvedCondition,
         precipitationProbability: resolvedPop,
-        precipitationAmount:
-            slot.precipitationAmount ?? existing.precipitationAmount,
+        precipitationAmount: precipitationSlot.precipitationAmount,
         windSpeed: slot.windSpeed ?? existing.windSpeed,
         windDirection: slot.windDirection ?? existing.windDirection,
         windSpeedLabel: slot.windSpeedLabel ?? existing.windSpeedLabel,
         precipitationType: resolvedPrecipitationType,
         precipitationTypeCode:
-            slot.precipitationTypeCode ?? existing.precipitationTypeCode,
+            precipitationSlot.precipitationTypeCode ?? existing.precipitationTypeCode,
         skyCondition: resolvedSkyCondition,
         skyCode: slot.skyCode ?? existing.skyCode,
         precipitationMm: resolvedPrecipitationMm,
-        snowDepthCm: slot.snowDepthCm ?? existing.snowDepthCm,
+        snowDepthCm: precipitationSlot.snowDepthCm ?? existing.snowDepthCm,
         lightningStrength: slot.lightningStrength ?? existing.lightningStrength,
-        normalizedCondition:
-            slot.normalizedCondition ?? existing.normalizedCondition,
+        normalizedCondition: resolvedNormalizedCondition,
       );
     }
 
-    final merged = byHour.values.toList()..sort((a, b) => a.time.compareTo(b.time));
+    final merged = filterPast(byHour.values.toList())
+      ..sort((a, b) => a.time.compareTo(b.time));
     return merged.take(24).toList();
   }
 }

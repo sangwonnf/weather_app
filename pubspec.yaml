@@ -41,18 +41,10 @@ dependencies:
   equatable: ^2.0.5
   
   # Network
-  dio: ^5.7.0
   http: ^1.1.0
   
   # Permissions & Location
-  permission_handler: ^11.3.1
   geolocator: ^10.1.0
-  
-  # Async Operations & State Management
-  async: ^2.11.0
-  
-  # JSON Annotation
-  json_annotation: ^4.9.0
   
   # Functional Programming
   dartz: ^0.10.1
@@ -85,7 +77,6 @@ dev_dependencies:
   
   # Code Generation
   build_runner: ^2.4.13
-  json_serializable: ^6.8.0
   isar_generator: ^3.1.0+1
   riverpod_generator: ^2.4.0
 
@@ -102,7 +93,6 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/data/
     - assets/images/
     - assets/images/weather/
 

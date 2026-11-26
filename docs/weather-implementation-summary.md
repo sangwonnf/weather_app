@@ -19,7 +19,7 @@
 ### 2.1 Phase 1A — 기상청 API 결함 수정, 도메인 확장, 에어코리아 미세먼지 연동
 
 1. **도메인 엔티티 및 포트 확장 (`Clean Architecture Lite` 경계 준수)**
-   - `ObservationProvenance` (`realtimeObserved`, `forecastDerived`, `heuristicEstimated`, `unavailable`): 가시거리·자외선·기압 데이터의 출처 구분 및 추정치 `"추정"` 배지 표기 근거 제공 (`lib/features/weather/domain/entities/observation_provenance.dart`)
+   - `ObservationProvenance` (`realtimeObserved`, `forecastDerived`, `heuristicEstimated`, `unavailable`): 가시거리·자외선·기압 데이터의 출처 구분 및 안개/UI 판정 근거 제공 (`lib/features/weather/domain/entities/observation_provenance.dart`)
    - `AirQuality` / `AirQualityGrade` (`good`, `moderate`, `bad`, `veryBad`, `unavailable`): 환경부 1시간 등급 기준(`PM10: 0~30/31~80/81~150/151+`, `PM2.5: 0~15/16~35/36~75/76+`) 및 유효 측정값 중 최악 등급(`overallGrade`) 산출 (`lib/features/weather/domain/entities/air_quality.dart`)
    - `WeatherConditionType` (13종 정규 상태 enum) 및 `WeatherWarning` / `WeatherWarningKind` (`heavyRain`, `heavySnow`, `strongWind`, `typhoon` 등) 추가
    - `AirQualityPort`: Application 계층 caller-owned 포트 정의 (`lib/features/weather/application/ports/air_quality_port.dart`) 및 `lib/app/bootstrap/app_provider_overrides.dart` 단일 Composition Root 바인딩
@@ -27,7 +27,7 @@
 2. **기상청 파서·시각·네트워크 버그 13건(`BUG-01~13`) 및 `GAP-01` 해결**
    - `BUG-01`: `KoreaWeatherData.getWeatherCondition()`에서 `'clear' -> 'sunny'` 매핑 누락으로 맑은 날 `'unknown'`이 반환되던 버그 수정
    - `BUG-02`: `POP == null`일 때 `SKY=1(맑음)`도 강수확률 `20%`로 고정되던 문제를 하늘상태/강수형태 기반 합리적 기본값(`SKY=1 -> 0%`, `SKY=3 -> 20%`, `SKY=4 -> 30%`)으로 개선
-   - `BUG-03 / BUG-04`: 가시거리·자외선을 기상청 실측인 것처럼 허위 표기하던 문제를 `ObservationProvenance.heuristicEstimated`로 분리하고 UI `"추정"` 배지 부착 (`KoreaSurfaceObservation` 10m 단위 `vs / 100.0 -> km` 변환 버그 동시 수정)
+   - `BUG-03 / BUG-04`: 가시거리·자외선을 기상청 실측인 것처럼 허위 표기하던 문제를 `ObservationProvenance.heuristicEstimated`로 분리 (`KoreaSurfaceObservation` 10m 단위 `vs / 100.0 -> km` 변환 버그 동시에 수정)
    - `BUG-05 / BUG-06 / BUG-13`:
      - 초단기실황(`getUltraSrtNcst`): 매시 `+10분` 버퍼(`minute < 10` 시 이전 시각, `00:00~00:09` 전일 `2300` 롤오버)
      - 초단기예보(`getUltraSrtFcst`): 매시 `30분` 발표 `+15분` 버퍼(`minute < 45` 시 이전 시각 `HH30`) 전용 헬퍼 분리
@@ -70,7 +70,7 @@
 3. **UI 결함(`UI-01~06`) 수정 및 신규 위젯**
    - `UI-01`: `WeatherIcon` 비/소나기/이슬비/강한비/진눈깨비/뇌우/안개/눈날림/결측 아이콘 및 `AppColors.rainy` 적용, `PTY=4` 소나기가 강한 비 씬으로 승격되어도 텍스트 라벨은 `'소나기'` 보존(`localizedWeatherConditionFor`)
    - `UI-02 / CR-08`: 야간·어두운 배경에서 상세 카드(`WeatherDetailsCard`) 내부 타일이 밝은 흰색으로 떠 보이던 문제를 `fg.tileFill`/`fg.tileBorder` 다크 글래스 토큰으로 통일
-   - `UI-03 / UI-04 / UI-06`: 시간별 예보 강수량 배지(`0.5mm`), 일별 예보 비/눈 확률·강수량 병기, 풍향 16방위(`북북동 3.2m/s`)·강풍(`>=9m/s` / `>=14m/s`) 배지·가시거리/자외선 `"추정"` 배지 표기
+   - `UI-03 / UI-04 / UI-06`: 시간별 예보 강수량 배지(`0.5mm`), 일별 예보 비/눈 확률·강수량 병기, 풍향 16방위(`북북동 3.2m/s`)·강풍(`>=9m/s` / `>=14m/s`) 배지·체감온도 게이지 표기
    - `UI-05`: 시간별 예보 1시간/1~3시간/3시간 동적 간격 라벨 및 `±30분` 이내 슬롯만 `'지금'` 표시
    - `AirQualityBadge` & `AirQualityCard`: 히어로 요약 배지(`대기질 좋음`) 및 하단 미세먼지(`PM10`)/초미세먼지(`PM2.5`) 농도·등급·측정소 카드 구현
    - 위치 전환 격리(`_lastWeatherByKey`, `_lastForecastByKey`) 및 `unknownFallback`/stale 전환 시 `300ms` 디바운스 적용

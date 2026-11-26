@@ -264,34 +264,29 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     );
 
     if (widget.isThumbnail && widget.onOpenDetails != null) {
-      return SizedBox(
-        width: double.infinity,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            title,
-            Positioned(
-              top: -12,
-              right: 0,
-              child: Semantics(
-                button: true,
-                label: AppStrings.radarDetails,
-                child: TextButton(
-                  onPressed: widget.onOpenDetails,
-                  style: TextButton.styleFrom(
-                    foregroundColor: widget.fg.accentButter,
-                    minimumSize: const Size(
-                      64,
-                      AppSizes.listItemDenseHeight,
-                    ),
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: const Text(AppStrings.radarDetails),
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: title),
+          Semantics(
+            button: true,
+            label: AppStrings.radarDetails,
+            child: TextButton(
+              onPressed: widget.onOpenDetails,
+              style: TextButton.styleFrom(
+                foregroundColor: widget.fg.accentButter,
+                minimumSize: const Size(
+                  64,
+                  AppSizes.listItemDenseHeight,
                 ),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
               ),
+              child: const Text(AppStrings.radarDetails),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -365,7 +360,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
       ],
     );
 
-    return ClipRRect(
+    final radarBox = ClipRRect(
       borderRadius: BorderRadius.circular(AppSizes.radiusL),
       child: ColoredBox(
         color: widget.fg.isDark
@@ -377,6 +372,16 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
         ),
       ),
     );
+
+    if (widget.isThumbnail && widget.onOpenDetails != null) {
+      return GestureDetector(
+        onTap: widget.onOpenDetails,
+        behavior: HitTestBehavior.opaque,
+        child: radarBox,
+      );
+    }
+
+    return radarBox;
   }
 
   Widget _buildFullScreenData(
@@ -644,8 +649,14 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
     });
     _playTimer = Timer.periodic(const Duration(milliseconds: 700), (_) {
       if (!mounted) return;
+      final currentCount =
+          ref.read(weatherRadarFramesProvider).valueOrNull?.length ?? frameCount;
+      if (currentCount < 2) {
+        setState(_stopPlayback);
+        return;
+      }
       setState(() {
-        _selectedIndex = (_selectedIndex + 1) % frameCount;
+        _selectedIndex = (_selectedIndex + 1) % currentCount;
       });
     });
   }

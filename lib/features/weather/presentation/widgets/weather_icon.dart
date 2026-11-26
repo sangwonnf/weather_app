@@ -64,6 +64,7 @@ class WeatherIcon extends StatelessWidget {
   final double size;
   final Color? color;
   final WeatherIconStyle? styleOverride;
+  final bool isNight;
 
   const WeatherIcon({
     super.key,
@@ -71,6 +72,7 @@ class WeatherIcon extends StatelessWidget {
     this.size = AppSizes.weatherIconSize,
     this.color,
     this.styleOverride,
+    this.isNight = false,
   });
 
   // Apple iOS Weather semantic palette (for style 3)
@@ -128,6 +130,7 @@ class WeatherIcon extends StatelessWidget {
           painter: _MatteClayWeatherPainter(
             condition: condition.toLowerCase(),
             showTileBadge: false,
+            isNight: isNight,
           ),
         );
       case WeatherIconStyle.glassGradient:
@@ -136,6 +139,7 @@ class WeatherIcon extends StatelessWidget {
           painter: _MatteClayWeatherPainter(
             condition: condition.toLowerCase(),
             showTileBadge: true,
+            isNight: isNight,
           ),
         );
       case WeatherIconStyle.soft3d:
@@ -149,10 +153,62 @@ class WeatherIcon extends StatelessWidget {
     }
   }
 
+  bool _isClearNight(String cond) {
+    if (cond == 'clear_night') return true;
+    return isNight && (cond == 'sunny' || cond == 'clear' || cond == '맑음');
+  }
+
+  bool _isPartlyCloudyNight(String cond) {
+    if (cond == 'partly_cloudy_night') return true;
+    return isNight &&
+        (cond == 'partly_cloudy' ||
+            cond == 'partly_cloudy_day' ||
+            cond == '구름조금' ||
+            cond == '구름 조금');
+  }
+
   Widget _buildSfMulticolorGlyph(String cond) {
+    if (_isClearNight(cond)) {
+      return Icon(
+        CupertinoIcons.moon_stars_fill,
+        size: size,
+        color: _iosSunYellow,
+      );
+    }
+    if (_isPartlyCloudyNight(cond)) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              child: Icon(
+                CupertinoIcons.moon_fill,
+                size: size * 0.66,
+                color: _iosSunYellow,
+              ),
+            ),
+            Positioned(
+              right: 0,
+              bottom: size * 0.02,
+              child: Icon(
+                CupertinoIcons.cloud_fill,
+                size: size * 0.78,
+                color: _iosCloudWhite,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     switch (cond) {
       case 'sunny':
       case 'clear':
+      case '맑음':
         return Icon(
           CupertinoIcons.sun_max_fill,
           size: size,
@@ -160,6 +216,8 @@ class WeatherIcon extends StatelessWidget {
         );
       case 'partly_cloudy':
       case 'partly_cloudy_day':
+      case '구름조금':
+      case '구름 조금':
         return SizedBox(
           width: size,
           height: size,
@@ -299,12 +357,23 @@ class WeatherIcon extends StatelessWidget {
   }
 
   IconData _getIconData(String condition) {
-    switch (condition.toLowerCase()) {
+    final cond = condition.toLowerCase();
+    if (_isClearNight(cond)) {
+      return CupertinoIcons.moon_stars_fill;
+    }
+    if (_isPartlyCloudyNight(cond)) {
+      return CupertinoIcons.cloud_moon_fill;
+    }
+
+    switch (cond) {
       case 'sunny':
       case 'clear':
+      case '맑음':
         return CupertinoIcons.sun_max_fill;
       case 'partly_cloudy':
       case 'partly_cloudy_day':
+      case '구름조금':
+      case '구름 조금':
         return CupertinoIcons.cloud_sun_fill;
       case 'cloudy':
       case 'overcast':
@@ -344,12 +413,23 @@ class WeatherIcon extends StatelessWidget {
   }
 
   Color _getIconColor(String condition) {
-    switch (condition.toLowerCase()) {
+    final cond = condition.toLowerCase();
+    if (_isClearNight(cond)) {
+      return AppColors.sunny;
+    }
+    if (_isPartlyCloudyNight(cond)) {
+      return AppColors.cloudy;
+    }
+
+    switch (cond) {
       case 'sunny':
       case 'clear':
+      case '맑음':
         return AppColors.sunny;
       case 'partly_cloudy':
       case 'partly_cloudy_day':
+      case '구름조금':
+      case '구름 조금':
       case 'cloudy':
       case 'overcast':
         return AppColors.cloudy;
@@ -412,10 +492,12 @@ class _UpperCloudClipper extends CustomClipper<Rect> {
 class _MatteClayWeatherPainter extends CustomPainter {
   final String condition;
   final bool showTileBadge;
+  final bool isNight;
 
   const _MatteClayWeatherPainter({
     required this.condition,
     required this.showTileBadge,
+    this.isNight = false,
   });
 
   // Optional pastel tile palette (for style 2)
@@ -479,6 +561,20 @@ class _MatteClayWeatherPainter extends CustomPainter {
   static const Color _boltGoldTop = Color(0xFFFFD86B);
   static const Color _boltGoldEdge = Color(0xFFDF9E30);
 
+  bool get _isClearNight {
+    if (condition == 'clear_night') return true;
+    return isNight && (condition == 'sunny' || condition == 'clear' || condition == '맑음');
+  }
+
+  bool get _isPartlyCloudyNight {
+    if (condition == 'partly_cloudy_night') return true;
+    return isNight &&
+        (condition == 'partly_cloudy' ||
+            condition == 'partly_cloudy_day' ||
+            condition == '구름조금' ||
+            condition == '구름 조금');
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 32.0;
@@ -494,9 +590,40 @@ class _MatteClayWeatherPainter extends CustomPainter {
       canvas.translate(-16.0, -16.0);
     }
 
+    if (_isClearNight) {
+      _drawClayCrescentMoon(
+        canvas,
+        center: const Offset(15.6, 15.6),
+        radius: 10.6,
+        topColor: _sunInnerGoldTop,
+        edgeColor: _sunInnerGoldEdge,
+      );
+      canvas.restore();
+      return;
+    }
+
+    if (_isPartlyCloudyNight) {
+      _drawClayCrescentMoon(
+        canvas,
+        center: const Offset(11.0, 10.6),
+        radius: 7.4,
+        topColor: _sunInnerGoldTop,
+        edgeColor: _sunInnerGoldEdge,
+      );
+      _drawClayCloud(
+        canvas,
+        bounds: const Rect.fromLTWH(4.6, 11.0, 23.6, 15.0),
+        topColor: _creamCloudTop,
+        edgeColor: _creamCloudEdge,
+      );
+      canvas.restore();
+      return;
+    }
+
     switch (condition) {
       case 'sunny':
       case 'clear':
+      case '맑음':
         _drawClayToothedSun(
           canvas,
           center: const Offset(15.6, 15.4),
@@ -512,6 +639,8 @@ class _MatteClayWeatherPainter extends CustomPainter {
 
       case 'partly_cloudy':
       case 'partly_cloudy_day':
+      case '구름조금':
+      case '구름 조금':
         _drawClayToothedSun(
           canvas,
           center: const Offset(10.6, 10.6),
@@ -1228,6 +1357,36 @@ class _MatteClayWeatherPainter extends CustomPainter {
     );
   }
 
+  void _drawClayCrescentMoon(
+    Canvas canvas, {
+    required Offset center,
+    required double radius,
+    required Color topColor,
+    required Color edgeColor,
+  }) {
+    final outerCircle = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
+    final cutoutCircle = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: center + Offset(radius * 0.42, -radius * 0.28),
+          radius: radius * 0.82,
+        ),
+      );
+    final crescentPath = Path.combine(
+      PathOperation.difference,
+      outerCircle,
+      cutoutCircle,
+    );
+
+    _drawExtrudedPath(
+      canvas,
+      crescentPath,
+      topColor: topColor,
+      edgeColor: edgeColor,
+      extrudeOffset: const Offset(1.0, 1.5),
+    );
+  }
+
   void _drawExtrudedPath(
     Canvas canvas,
     Path path, {
@@ -1259,7 +1418,8 @@ class _MatteClayWeatherPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MatteClayWeatherPainter oldDelegate) {
     return oldDelegate.condition != condition ||
-        oldDelegate.showTileBadge != showTileBadge;
+        oldDelegate.showTileBadge != showTileBadge ||
+        oldDelegate.isNight != isNight;
   }
 }
 

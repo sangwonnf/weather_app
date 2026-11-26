@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/observation_provenance.dart';
 import '../../domain/entities/weather.dart';
 import '../../domain/entities/weather_warning.dart';
 import '../background/scene_foreground.dart';
@@ -36,7 +35,8 @@ class WeatherDetailsCard extends StatelessWidget {
         ((weather.precipitation != null && weather.precipitation! > 0) ||
             (weather.precipitationTypeCode != null &&
                 weather.precipitationTypeCode != 0) ||
-            (weather.precipitationType != 'none' &&
+            (weather.precipitationType.isNotEmpty &&
+                weather.precipitationType != 'none' &&
                 weather.precipitationType != 'unknown'));
     final precipitationText = hasPrecipitation && weather.precipitation != null
         ? '${weather.precipitation!.toStringAsFixed(1)} mm'
@@ -137,13 +137,6 @@ class WeatherDetailsCard extends StatelessWidget {
                           value: weather.pressure == null
                               ? '-'
                               : '${weather.pressure!.toStringAsFixed(0)} hPa',
-                          badge:
-                              weather.pressure != null &&
-                                  weather.pressureProvenance ==
-                                      ObservationProvenance.heuristicEstimated
-                              ? AppStrings.estimatedBadge
-                              : null,
-                          badgeColor: fg.accentButter,
                           progress: null,
                         ),
                       ),
@@ -165,13 +158,6 @@ class WeatherDetailsCard extends StatelessWidget {
                           value: weather.visibility == null
                               ? '-'
                               : '${weather.visibility!.toStringAsFixed(1)} km',
-                          badge:
-                              weather.visibility != null &&
-                                  weather.visibilityProvenance ==
-                                      ObservationProvenance.heuristicEstimated
-                              ? AppStrings.estimatedBadge
-                              : null,
-                          badgeColor: fg.accentButter,
                           progress: weather.visibility == null
                               ? null
                               : weather.visibility! / 20,
@@ -186,13 +172,6 @@ class WeatherDetailsCard extends StatelessWidget {
                           accentColor: fg.accentButter,
                           label: AppStrings.uvIndex,
                           value: weather.uvIndex == null ? '-' : '${weather.uvIndex}',
-                          badge:
-                              weather.uvIndex != null &&
-                                  weather.uvProvenance ==
-                                      ObservationProvenance.heuristicEstimated
-                              ? AppStrings.estimatedBadge
-                              : null,
-                          badgeColor: fg.accentButter,
                           progress: weather.uvIndex == null
                               ? null
                               : weather.uvIndex! / 11,

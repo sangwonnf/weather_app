@@ -20,8 +20,14 @@ final locationSearchPortProvider = Provider<LocationSearchPort>((ref) {
 
 @Riverpod()
 class FavoritesList extends _$FavoritesList {
+  bool _disposed = false;
+
   @override
-  FutureOr<List<FavoriteLocation>> build() => _loadFavorites();
+  FutureOr<List<FavoriteLocation>> build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
+    return _loadFavorites();
+  }
 
   Future<List<FavoriteLocation>> _loadFavorites() async {
     final repository = await ref.read(favoritesRepositoryProvider.future);
@@ -30,10 +36,14 @@ class FavoritesList extends _$FavoritesList {
   }
 
   Future<void> refreshFavorites() async {
+    if (_disposed) return;
     state = const AsyncValue.loading();
     try {
-      state = AsyncValue.data(await _loadFavorites());
+      final loaded = await _loadFavorites();
+      if (_disposed) return;
+      state = AsyncValue.data(loaded);
     } catch (error, stackTrace) {
+      if (_disposed) return;
       state = AsyncValue.error(error, stackTrace);
     }
   }
@@ -45,18 +55,20 @@ class FavoritesList extends _$FavoritesList {
     required double longitude,
   }) async {
     final existingLoaded = state.valueOrNull;
+    final normalizedName = name.trim();
     try {
       final currentFavorites = existingLoaded ?? await _loadFavorites();
       final isDuplicate = currentFavorites.any(
         (favorite) =>
-            (favorite.latitude - latitude).abs() < 0.001 &&
-            (favorite.longitude - longitude).abs() < 0.001,
+            favorite.name.trim() == normalizedName ||
+            ((favorite.latitude - latitude).abs() < 0.001 &&
+                (favorite.longitude - longitude).abs() < 0.001),
       );
       if (isDuplicate) return false;
 
       final repository = await ref.read(favoritesRepositoryProvider.future);
       final result = await repository.addFavorite(
-        name: name,
+        name: normalizedName,
         country: country,
         latitude: latitude,
         longitude: longitude,
@@ -67,12 +79,14 @@ class FavoritesList extends _$FavoritesList {
           throw failure;
         },
         (newFavorite) {
-          state = AsyncValue.data([newFavorite, ...currentFavorites]);
+          if (!_disposed) {
+            state = AsyncValue.data([newFavorite, ...currentFavorites]);
+          }
           return true;
         },
       );
     } catch (error, stackTrace) {
-      if (existingLoaded == null) {
+      if (existingLoaded == null && !_disposed) {
         state = AsyncValue.error(error, stackTrace);
       }
       return false;
@@ -90,14 +104,16 @@ class FavoritesList extends _$FavoritesList {
           throw failure;
         },
         (_) {
-          state = AsyncValue.data(
-            currentFavorites.where((favorite) => favorite.id != id).toList(),
-          );
+          if (!_disposed) {
+            state = AsyncValue.data(
+              currentFavorites.where((favorite) => favorite.id != id).toList(),
+            );
+          }
           return true;
         },
       );
     } catch (error, stackTrace) {
-      if (existingLoaded == null) {
+      if (existingLoaded == null && !_disposed) {
         state = AsyncValue.error(error, stackTrace);
       }
       return false;
@@ -120,6 +136,7 @@ class FavoritesList extends _$FavoritesList {
     result.fold(
       (failure) => throw failure,
       (updatedFavorite) {
+        if (_disposed) return;
         final currentFavorites = state.valueOrNull ?? const [];
         state = AsyncValue.data([
           for (final favorite in currentFavorites)

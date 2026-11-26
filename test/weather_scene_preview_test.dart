@@ -24,29 +24,36 @@ class _FakePreviewWeatherRepository implements WeatherRepository {
   const _FakePreviewWeatherRepository(this.weather);
 
   @override
-  Future<Either<Failure, Weather>> getCurrentWeather(String location) async =>
-      Right(weather);
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async => Right(weather);
 
   @override
-  Future<Either<Failure, Weather>> getCurrentLocationWeather() async => Right(weather);
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async => Right(weather);
 
   @override
   Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
     double lat,
     double lon, {
     String? address,
+    bool forceRefresh = false,
   }) async => Right(weather);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
-    String location,
-  ) async => const Right([]);
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) async => const Right([]);
+    double lon, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
 }
 
 Weather _baseLiveWeather() {

@@ -7,6 +7,7 @@ import 'package:weather_app/features/weather/domain/entities/observation_provena
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_condition_type.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_warning.dart';
+import 'package:weather_app/features/weather/domain/solar_times.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_palette.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_effect_overlay.dart';
@@ -453,11 +454,19 @@ void main() {
       expect(extremeWind, 1.0);
       expect(computeCloudSpeedMultiplier(extremeWind), closeTo(2.4, 0.001));
 
+      final calmRain = resolvePrecipitationVisualConfig(
+        PrecipitationKind.rain,
+        TimeOfDayBand.day,
+        computeWindFactor(3.0),
+      );
+      expect(calmRain.rainSlantDx, 0.0);
+
       final heavyRain = resolvePrecipitationVisualConfig(
         PrecipitationKind.rainHeavy,
         TimeOfDayBand.day,
         extremeWind,
       );
+      expect(heavyRain.rainSlantDx, lessThan(0.0));
       expect(heavyRain.rainSlantDx.abs(), lessThanOrEqualTo(12.0));
       expect(heavyRain.rainCount, 120);
 
@@ -562,5 +571,132 @@ void main() {
       );
       expect(snowWithWarning.resolvedCondition, WeatherConditionType.snowHeavy);
     });
+  });
+
+  group('Celestial position & detailed lunar phase geometry', () {
+    test('MoonPhaseInfo computes continuous phaseFraction and illumination', () {
+      expect(moonPhaseForAge(0.0).illumination, closeTo(0.0, 0.01));
+      expect(moonPhaseForAge(7.38).illumination, closeTo(0.5, 0.02));
+      expect(moonPhaseForAge(14.765).illumination, closeTo(1.0, 0.01));
+      expect(moonPhaseForAge(22.15).illumination, closeTo(0.5, 0.02));
+    });
+
+    test(
+      'resolveSunPosition traces East -> high South -> West arc and seasonal height',
+      () {
+        final summerSr = DateTime(2026, 6, 21, 5, 11);
+        final summerSs = DateTime(2026, 6, 21, 19, 57);
+        final summerNoon = DateTime(2026, 6, 21, 12, 34);
+
+        final atSunrise = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: summerSr,
+          sunrise: summerSr,
+          sunset: summerSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final atNoon = resolveSunPosition(
+          band: TimeOfDayBand.day,
+          now: summerNoon,
+          sunrise: summerSr,
+          sunset: summerSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final atSunset = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: summerSs,
+          sunrise: summerSr,
+          sunset: summerSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+
+        expect(atSunrise.alignment.x, lessThan(-0.65));
+        expect(atNoon.alignment.x.abs(), lessThan(0.05));
+        expect(atSunset.alignment.x, greaterThan(0.65));
+        expect(atNoon.alignment.y, lessThan(atSunrise.alignment.y));
+        expect(atNoon.alignment.y, lessThan(atSunset.alignment.y));
+
+        final winterSr = DateTime(2026, 12, 21, 7, 44);
+        final winterSs = DateTime(2026, 12, 21, 17, 17);
+        final winterNoon = DateTime(2026, 12, 21, 12, 30);
+        final winterAtNoon = resolveSunPosition(
+          band: TimeOfDayBand.day,
+          now: winterNoon,
+          sunrise: winterSr,
+          sunset: winterSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        expect(atNoon.alignment.y, lessThan(winterAtNoon.alignment.y));
+      },
+    );
+
+    test(
+      'resolveMoonPosition places waxing/full/waning phases in astronomically coherent quadrants',
+      () {
+        final midnight = DateTime(2026, 6, 16, 0, 0);
+        final sr = DateTime(2026, 6, 16, 5, 10);
+        final ss = DateTime(2026, 6, 16, 19, 55);
+
+        final fullAtMidnight = resolveMoonPosition(
+          moonPhase: moonPhaseForAge(14.765),
+          now: midnight,
+          sunrise: sr,
+          sunset: ss,
+          useLiveAstronomy: false,
+        );
+        final waxingCrescent = resolveMoonPosition(
+          moonPhase: moonPhaseForAge(3.7),
+          now: midnight,
+          sunrise: sr,
+          sunset: ss,
+          useLiveAstronomy: false,
+        );
+        final waningCrescent = resolveMoonPosition(
+          moonPhase: moonPhaseForAge(25.8),
+          now: midnight,
+          sunrise: sr,
+          sunset: ss,
+          useLiveAstronomy: false,
+        );
+
+        // Full moon culminates high near South at midnight
+        expect(fullAtMidnight.alignment.x.abs(), lessThan(0.12));
+        expect(fullAtMidnight.alignment.y, lessThan(-0.70));
+
+        // Waxing crescent sits in the western sky (+x) with positive clockwise tilt
+        expect(waxingCrescent.alignment.x, greaterThan(0.35));
+        expect(waxingCrescent.tiltRadians, greaterThan(0.0));
+
+        // Waning crescent sits in the eastern sky (-x) with negative tilt
+        expect(waningCrescent.alignment.x, lessThan(-0.35));
+        expect(waningCrescent.tiltRadians, lessThan(0.0));
+      },
+    );
+
+    test(
+      'SolarTimes.sunPosition and moonPosition return finite horizontal coordinates',
+      () {
+        final sunNoon = SolarTimes.sunPosition(
+          time: DateTime.utc(2026, 6, 21, 3, 30), // ~12:30 KST in Seoul
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        expect(sunNoon.altitudeRadians, greaterThan(1.0));
+        expect(sunNoon.azimuthRadians.abs(), lessThan(0.3));
+
+        final moon = SolarTimes.moonPosition(
+          time: DateTime.utc(2026, 6, 21, 15, 0),
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        expect(moon.altitudeRadians.isFinite, isTrue);
+        expect(moon.azimuthRadians.isFinite, isTrue);
+        expect(moon.parallacticAngleRadians.isFinite, isTrue);
+      },
+    );
   });
 }

@@ -5,8 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/utils/logger_utils.dart';
-import '../../application/ports/air_quality_port.dart';
 import '../../domain/entities/air_quality.dart';
+import '../../domain/ports/air_quality_port.dart';
 import 'geo_datum_converter.dart';
 import 'sido_name_mapper.dart';
 
@@ -106,6 +106,7 @@ class AirKoreaService implements AirQualityPort {
   static const Duration _measurementStaleTtl = Duration(hours: 3);
   static const Duration _rateLimitCooldown = Duration(minutes: 20);
   static const Duration _requestTimeout = Duration(seconds: 10);
+  static const int _maxMemoryCacheEntries = 32;
 
   final http.Client _client;
   final bool _ownsClient;
@@ -124,6 +125,32 @@ class AirKoreaService implements AirQualityPort {
   final Map<String, ({DateTime cachedAt, _StationReading reading})>
   _stationReadingMemoryCache = {};
   final Map<String, Future<Object?>> _inFlight = {};
+
+  static void _putBoundedCache<V>(
+    Map<String, V> cache,
+    String key,
+    V value,
+    DateTime Function(V) cachedAtOf, {
+    required DateTime now,
+    required Duration ttl,
+  }) {
+    cache.remove(key);
+    cache.removeWhere((_, entry) => now.difference(cachedAtOf(entry)) >= ttl);
+    while (cache.length >= _maxMemoryCacheEntries && cache.isNotEmpty) {
+      String? oldestKey;
+      DateTime? oldestTime;
+      for (final entry in cache.entries) {
+        final ts = cachedAtOf(entry.value);
+        if (oldestTime == null || ts.isBefore(oldestTime)) {
+          oldestTime = ts;
+          oldestKey = entry.key;
+        }
+      }
+      if (oldestKey == null) break;
+      cache.remove(oldestKey);
+    }
+    cache[key] = value;
+  }
 
   AirKoreaService({
     http.Client? client,
@@ -227,7 +254,14 @@ class AirKoreaService implements AirQualityPort {
     final prefs = await _getPrefs();
     final persisted = _readPersistedStations(prefs, cacheKey);
     if (persisted != null && now.difference(persisted.cachedAt) < _stationFreshTtl) {
-      _stationMemoryCache[cacheKey] = persisted;
+      _putBoundedCache(
+        _stationMemoryCache,
+        cacheKey,
+        persisted,
+        (e) => e.cachedAt,
+        now: now,
+        ttl: _stationStaleTtl,
+      );
       return persisted.stations;
     }
 
@@ -271,7 +305,14 @@ class AirKoreaService implements AirQualityPort {
         final topStations = stations.take(3).toList();
         if (topStations.isNotEmpty) {
           final entry = (cachedAt: now, stations: topStations);
-          _stationMemoryCache[cacheKey] = entry;
+          _putBoundedCache(
+            _stationMemoryCache,
+            cacheKey,
+            entry,
+            (e) => e.cachedAt,
+            now: now,
+            ttl: _stationStaleTtl,
+          );
           await _writePersistedStations(prefs, cacheKey, entry);
         }
         return topStations;
@@ -307,7 +348,14 @@ class AirKoreaService implements AirQualityPort {
     final prefs = await _getPrefs();
     final persisted = _readPersistedSido(prefs, cacheKey);
     if (persisted != null && now.difference(persisted.cachedAt) < _measurementFreshTtl) {
-      _sidoMemoryCache[cacheKey] = persisted;
+      _putBoundedCache(
+        _sidoMemoryCache,
+        cacheKey,
+        persisted,
+        (e) => e.cachedAt,
+        now: now,
+        ttl: _measurementStaleTtl,
+      );
       return _assembleFromReadings(
         stations: stations,
         readingsByStation: persisted.readings,
@@ -376,7 +424,14 @@ class AirKoreaService implements AirQualityPort {
         }
         if (readings.isNotEmpty) {
           final entry = (cachedAt: now, readings: readings);
-          _sidoMemoryCache[cacheKey] = entry;
+          _putBoundedCache(
+            _sidoMemoryCache,
+            cacheKey,
+            entry,
+            (e) => e.cachedAt,
+            now: now,
+            ttl: _measurementStaleTtl,
+          );
           await _writePersistedSido(prefs, cacheKey, entry);
         }
         return readings;
@@ -428,18 +483,23 @@ class AirKoreaService implements AirQualityPort {
       );
       final reading = result.reading;
       if (reading == null) continue;
-      if (result.isStale) anyStale = true;
 
-      primaryStationName ??= reading.stationName;
-      measuredAt ??= reading.measuredAt;
-
+      var contributed = false;
       if (pm10 == null && reading.pm10 != null) {
         pm10 = reading.pm10;
         pm10Grade1h = reading.pm10Grade1h;
+        contributed = true;
       }
       if (pm25 == null && reading.pm25 != null) {
         pm25 = reading.pm25;
         pm25Grade1h = reading.pm25Grade1h;
+        contributed = true;
+      }
+
+      if (contributed) {
+        if (result.isStale) anyStale = true;
+        primaryStationName ??= reading.stationName;
+        measuredAt ??= reading.measuredAt;
       }
 
       if (pm10 != null && pm25 != null) break;
@@ -473,7 +533,14 @@ class AirKoreaService implements AirQualityPort {
     final prefs = await _getPrefs();
     final persisted = _readPersistedSingleStation(prefs, cacheKey);
     if (persisted != null && now.difference(persisted.cachedAt) < _measurementFreshTtl) {
-      _stationReadingMemoryCache[cacheKey] = persisted;
+      _putBoundedCache(
+        _stationReadingMemoryCache,
+        cacheKey,
+        persisted,
+        (e) => e.cachedAt,
+        now: now,
+        ttl: _measurementStaleTtl,
+      );
       return (reading: persisted.reading, isStale: false);
     }
 
@@ -516,7 +583,14 @@ class AirKoreaService implements AirQualityPort {
           );
           if (parsed != null) {
             final entry = (cachedAt: now, reading: parsed);
-            _stationReadingMemoryCache[cacheKey] = entry;
+            _putBoundedCache(
+              _stationReadingMemoryCache,
+              cacheKey,
+              entry,
+              (e) => e.cachedAt,
+              now: now,
+              ttl: _measurementStaleTtl,
+            );
             await _writePersistedSingleStation(prefs, cacheKey, entry);
             return parsed;
           }
@@ -554,16 +628,21 @@ class AirKoreaService implements AirQualityPort {
       final reading = readingsByStation[station.stationName];
       if (reading == null) continue;
 
-      primaryStationName ??= reading.stationName;
-      measuredAt ??= reading.measuredAt;
-
+      var contributed = false;
       if (pm10 == null && reading.pm10 != null) {
         pm10 = reading.pm10;
         pm10Grade1h = reading.pm10Grade1h;
+        contributed = true;
       }
       if (pm25 == null && reading.pm25 != null) {
         pm25 = reading.pm25;
         pm25Grade1h = reading.pm25Grade1h;
+        contributed = true;
+      }
+
+      if (contributed) {
+        primaryStationName ??= reading.stationName;
+        measuredAt ??= reading.measuredAt;
       }
 
       if (pm10 != null && pm25 != null) break;
@@ -655,6 +734,7 @@ class AirKoreaService implements AirQualityPort {
       item['pm25Value']?.toString(),
       item['pm25Flag']?.toString(),
     );
+    if (pm10 == null && pm25 == null) return null;
 
     final pm10Grade1h = item['pm10Grade1h']?.toString().trim();
     final pm25Grade1h = item['pm25Grade1h']?.toString().trim();

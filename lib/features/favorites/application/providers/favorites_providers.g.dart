@@ -25,8 +25,7 @@ String _$filteredFavoritesHash() => r'78364b42facbffe8176789816a9606d0b2c34d0a';
 
 /// See also [filteredFavorites].
 @ProviderFor(filteredFavorites)
-final filteredFavoritesProvider =
-    AutoDisposeProvider<List<FavoriteLocation>>.internal(
+final filteredFavoritesProvider = AutoDisposeProvider<List<FavoriteLocation>>.internal(
   filteredFavorites,
   name: r'filteredFavoritesProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -41,24 +40,22 @@ String _$topFavoritesHash() => r'8b1c9c55483614a4d9a7269084910c46b49f2392';
 
 /// See also [topFavorites].
 @ProviderFor(topFavorites)
-final topFavoritesProvider =
-    AutoDisposeProvider<List<FavoriteLocation>>.internal(
+final topFavoritesProvider = AutoDisposeProvider<List<FavoriteLocation>>.internal(
   topFavorites,
   name: r'topFavoritesProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$topFavoritesHash,
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$topFavoritesHash,
   dependencies: null,
   allTransitiveDependencies: null,
 );
 
 typedef TopFavoritesRef = AutoDisposeProviderRef<List<FavoriteLocation>>;
-String _$favoritesWithWeatherHash() =>
-    r'f196a38c243210f254d4f8a2bd4393dc101c57ea';
+String _$favoritesWithWeatherHash() => r'f196a38c243210f254d4f8a2bd4393dc101c57ea';
 
 /// See also [favoritesWithWeather].
 @ProviderFor(favoritesWithWeather)
-final favoritesWithWeatherProvider =
-    AutoDisposeProvider<List<FavoriteLocation>>.internal(
+final favoritesWithWeatherProvider = AutoDisposeProvider<List<FavoriteLocation>>.internal(
   favoritesWithWeather,
   name: r'favoritesWithWeatherProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -68,22 +65,21 @@ final favoritesWithWeatherProvider =
   allTransitiveDependencies: null,
 );
 
-typedef FavoritesWithWeatherRef
-    = AutoDisposeProviderRef<List<FavoriteLocation>>;
-String _$favoritesListHash() => r'8eaba812f070b45710d614ac017a508068e28d50';
+typedef FavoritesWithWeatherRef = AutoDisposeProviderRef<List<FavoriteLocation>>;
+String _$favoritesListHash() => r'545ede5c8709d9998300918a53a50bbea802d942';
 
 /// See also [FavoritesList].
 @ProviderFor(FavoritesList)
-final favoritesListProvider = AutoDisposeAsyncNotifierProvider<FavoritesList,
-    List<FavoriteLocation>>.internal(
-  FavoritesList.new,
-  name: r'favoritesListProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$favoritesListHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final favoritesListProvider =
+    AutoDisposeAsyncNotifierProvider<FavoritesList, List<FavoriteLocation>>.internal(
+      FavoritesList.new,
+      name: r'favoritesListProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$favoritesListHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$FavoritesList = AutoDisposeAsyncNotifier<List<FavoriteLocation>>;
 String _$favoritesSearchHash() => r'c2fcf3a03de25680e459ef9f042f2b060bb7d512';
@@ -92,14 +88,14 @@ String _$favoritesSearchHash() => r'c2fcf3a03de25680e459ef9f042f2b060bb7d512';
 @ProviderFor(FavoritesSearch)
 final favoritesSearchProvider =
     AutoDisposeNotifierProvider<FavoritesSearch, String>.internal(
-  FavoritesSearch.new,
-  name: r'favoritesSearchProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$favoritesSearchHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+      FavoritesSearch.new,
+      name: r'favoritesSearchProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$favoritesSearchHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
 
 typedef _$FavoritesSearch = AutoDisposeNotifier<String>;
 // ignore_for_file: type=lint

@@ -22,6 +22,7 @@ class AppStrings {
   static const String iconStyleClassicFont = '4. 쿠퍼티노 단색';
   static const String weatherPreviewSectionScene = '날씨 상태 (13종)';
   static const String weatherPreviewSectionTimeBand = '시간대 (3종)';
+  static const String weatherPreviewSectionMoonPhase = '달 위상 (8종)';
   static const String weatherPreviewSectionAirQuality = '미세먼지 등급';
   static const String weatherPreviewLiveDefault = '실시간';
   static const String weatherPreviewReset = '실시간 복귀';
@@ -29,6 +30,14 @@ class AppStrings {
   static const String timeBandDay = '낮';
   static const String timeBandSunset = '석양';
   static const String timeBandNight = '밤';
+  static const String moonPhaseNew = '삭';
+  static const String moonPhaseWaxingCrescent = '초승달';
+  static const String moonPhaseFirstQuarter = '상현달';
+  static const String moonPhaseWaxingGibbous = '상현망간';
+  static const String moonPhaseFull = '보름달';
+  static const String moonPhaseWaningGibbous = '망하현간';
+  static const String moonPhaseLastQuarter = '하현달';
+  static const String moonPhaseWaningCrescent = '그믐달';
   static const String hourlyForecast = '시간별 예보';
   static const String oneHourInterval = '1시간 간격';
   static const String oneToThreeHourInterval = '1~3시간 간격';
@@ -59,7 +68,6 @@ class AppStrings {
   static const String visibility = '가시거리';
   static const String uvIndex = '자외선';
   static const String feelsLike = '체감온도';
-  static const String estimatedBadge = '추정';
   static const String sunrise = '일출';
   static const String sunset = '일몰';
   static const String staleLastUpdatedPrefix = '마지막 업데이트 ';
@@ -67,6 +75,7 @@ class AppStrings {
 
   // Air Quality
   static const String airQuality = '대기질';
+  static const String airQualityIndexShort = '통합대기';
   static const String pm10Label = '미세먼지 (PM10)';
   static const String pm25Label = '초미세먼지 (PM2.5)';
   static const String airQualityGood = '좋음';
@@ -109,7 +118,8 @@ class AppStrings {
   static const String currentLocation = '현재 위치';
   static const String seoul = '서울';
   static const String seoulKorea = 'Seoul, Korea';
-  static const String currentLocationSubtitle = 'Current location';
+  static const String currentLocationSubtitle = '현재 위치';
+  static const String selectedLocationSubtitle = '선택한 지역';
   static const String countryKorea = '대한민국';
   static const String searchLocation = '위치 검색';
   static const String favoriteLocations = '즐겨찾기';
@@ -167,6 +177,7 @@ class AppStrings {
   // Time
   static const String today = '오늘';
   static const String tomorrow = '내일';
+  static const String dayAfterTomorrow = '모레';
   static const String yesterday = '어제';
   static const String thisWeek = '이번 주';
   static const String nextWeek = '다음 주';

@@ -106,15 +106,16 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
   }
 
   Future<void> _toggleFavorite(LocationSearchResult result) async {
-    final address = result.address;
+    final address = result.address.trim();
     final latitude = result.latitude;
     final longitude = result.longitude;
     final favorites = ref.read(favoritesListProvider).valueOrNull ?? const [];
     final existing = favorites
         .where(
           (favorite) =>
-              (favorite.latitude - latitude).abs() < 0.001 &&
-              (favorite.longitude - longitude).abs() < 0.001,
+              favorite.name.trim() == address ||
+              ((favorite.latitude - latitude).abs() < 0.001 &&
+                  (favorite.longitude - longitude).abs() < 0.001),
         )
         .firstOrNull;
 
@@ -320,13 +321,14 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     List<FavoriteLocation> favorites,
     bool isDarkTheme,
   ) {
-    final address = result.address;
+    final address = result.address.trim();
     final latitude = result.latitude;
     final longitude = result.longitude;
     final isFavorite = favorites.any(
       (favorite) =>
-          (favorite.latitude - latitude).abs() < 0.001 &&
-          (favorite.longitude - longitude).abs() < 0.001,
+          favorite.name.trim() == address ||
+          ((favorite.latitude - latitude).abs() < 0.001 &&
+              (favorite.longitude - longitude).abs() < 0.001),
     );
     final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
     final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;

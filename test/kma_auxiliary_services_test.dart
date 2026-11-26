@@ -154,6 +154,88 @@ void main() {
       expect(await service.getActiveWarnings(address: '서울특별시 중구'), isEmpty);
       expect(httpCalls, 1);
     });
+
+    test(
+      'matches Seoul 4 zones accurately, excludes marine zones, preserves 1-char districts without false positives, and handles XML code 22',
+      () async {
+        final now = DateTime(2026, 11, 17, 12, 0);
+        var returnXmlRateLimit = false;
+        final client = MockClient((_) async {
+          if (returnXmlRateLimit) {
+            return http.Response(
+              '<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>22</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>',
+              200,
+            );
+          }
+          return _jsonResponse({
+            'response': {
+              'header': {'resultCode': '00', 'resultMsg': 'NORMAL_SERVICE'},
+              'body': {
+                'items': {
+                  'item': [
+                    {
+                      'tmFc': '202611171130',
+                      't6':
+                          'o 한파주의보 : 서울(동남권)\n'
+                          'o 풍랑주의보 : 인천경기남부앞바다, 서해중부먼바다, 제주도해상\n'
+                          'o 건조주의보 : 대구(동구, 중구)',
+                    },
+                  ],
+                },
+              },
+            },
+          });
+        });
+
+        final service = KmaWarningService(
+          client: client,
+          apiKey: 'dummy_kma_key',
+          nowProvider: () => now,
+        );
+
+        // Gangnam is in 동남권 -> matches 한파주의보
+        final gangnam = await service.getActiveWarnings(
+          address: '서울특별시 강남구 역삼동',
+        );
+        expect(gangnam.map((w) => w.kind), [WeatherWarningKind.coldWave]);
+
+        // Jongno is in 서북권 -> must not match 서울(동남권)
+        final jongno = await service.getActiveWarnings(
+          address: '서울특별시 종로구 세종로',
+        );
+        expect(jongno, isEmpty);
+
+        // Marine warnings must not match Incheon or Jeju land addresses
+        final incheon = await service.getActiveWarnings(
+          address: '인천광역시 연수구 송도동',
+        );
+        expect(incheon, isEmpty);
+
+        // 1-char district '동구' in Daegu matches 대구(동구, 중구), while '달서구' does not
+        final daeguDongGu = await service.getActiveWarnings(
+          address: '대구광역시 동구 신천동',
+        );
+        expect(daeguDongGu.map((w) => w.kind), [WeatherWarningKind.dry]);
+
+        final daeguDalseo = await service.getActiveWarnings(
+          address: '대구광역시 달서구 월성동',
+        );
+        expect(daeguDalseo, isEmpty);
+
+        // XML rate-limit response engages cooldown
+        final xmlService = KmaWarningService(
+          client: client,
+          apiKey: 'dummy_kma_key',
+          nowProvider: () => now,
+        );
+        returnXmlRateLimit = true;
+        expect(
+          await xmlService.getActiveWarnings(address: '서울특별시 강남구'),
+          isEmpty,
+        );
+        expect(xmlService.isInRateLimitCooldown, isTrue);
+      },
+    );
   });
 
   group('KmaUvIndexService (GAP-03 LivingWthrIdxServiceV5)', () {

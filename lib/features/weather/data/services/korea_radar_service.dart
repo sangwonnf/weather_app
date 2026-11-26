@@ -5,8 +5,8 @@ import 'package:dartz/dartz.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../shared/errors/failures.dart';
-import '../../application/ports/weather_radar_port.dart';
 import '../../domain/entities/weather_radar_frame.dart';
+import '../../domain/ports/weather_radar_port.dart';
 
 typedef RadarImageFetcher = Future<http.Response> Function(Uri uri);
 
@@ -16,6 +16,7 @@ class KoreaRadarService implements WeatherRadarPort {
   static const _generationDelay = Duration(minutes: 5);
   static const _cacheTtl = Duration(minutes: 10);
   static const _forecastMinutes = [0, 10, 20, 30, 40, 50, 60];
+  static const int _maxCachedBaseTimes = 2;
 
   final String _apiKey;
   final RadarImageFetcher _fetch;
@@ -70,7 +71,11 @@ class KoreaRadarService implements WeatherRadarPort {
         }
 
         final immutableFrames = List<WeatherRadarFrame>.unmodifiable(frames);
-        _tmCache[tmKey] = (fetchedAt: currentNow, frames: immutableFrames);
+        _putTmCache(
+          tmKey,
+          (fetchedAt: currentNow, frames: immutableFrames),
+          now: currentNow,
+        );
         return Right<Failure, List<WeatherRadarFrame>>(immutableFrames);
       } finally {
         _inFlight.remove(tmKey);
@@ -79,6 +84,28 @@ class KoreaRadarService implements WeatherRadarPort {
 
     _inFlight[tmKey] = future;
     return future;
+  }
+
+  void _putTmCache(
+    String tmKey,
+    ({DateTime fetchedAt, List<WeatherRadarFrame> frames}) entry, {
+    required DateTime now,
+  }) {
+    _tmCache.remove(tmKey);
+    _tmCache.removeWhere((_, v) => now.difference(v.fetchedAt) >= _cacheTtl);
+    while (_tmCache.length >= _maxCachedBaseTimes && _tmCache.isNotEmpty) {
+      String? oldestKey;
+      DateTime? oldestTime;
+      for (final item in _tmCache.entries) {
+        if (oldestTime == null || item.value.fetchedAt.isBefore(oldestTime)) {
+          oldestTime = item.value.fetchedAt;
+          oldestKey = item.key;
+        }
+      }
+      if (oldestKey == null) break;
+      _tmCache.remove(oldestKey);
+    }
+    _tmCache[tmKey] = entry;
   }
 
   Future<WeatherRadarFrame?> _fetchFrame(
@@ -117,10 +144,11 @@ class KoreaRadarService implements WeatherRadarPort {
     }
   }
 
-  /// Applies a `-5m` generation delay before flooring to the latest 10m interval
-  /// so newly published radar frames do not fail with HTTP 404.
+  /// Applies a `-5m` generation delay in KST (UTC+9) before flooring to the
+  /// latest 10m interval so newly published radar frames do not fail with HTTP 404.
   static DateTime computeBaseTime(DateTime now) {
-    final adjusted = now.subtract(_generationDelay);
+    final kstNow = now.toUtc().add(const Duration(hours: 9));
+    final adjusted = kstNow.subtract(_generationDelay);
     return DateTime(
       adjusted.year,
       adjusted.month,

@@ -43,54 +43,162 @@ class FavoritesListPage extends ConsumerWidget {
         ),
         title: const Text(AppStrings.favoriteLocations),
       ),
-      body: favorites.when(
-        loading: () => Center(
-          child: CircularProgressIndicator(color: accent),
-        ),
-        error: (_, __) => _EmptyState(
-          icon: Icons.error_outline_rounded,
-          title: AppStrings.favoritesLoadFailed,
-          message: AppStrings.tryAgainLater,
-          actionLabel: AppStrings.retry,
-          onAction: () => ref.read(favoritesListProvider.notifier).refreshFavorites(),
-        ),
-        data: (items) => items.isEmpty
-            ? const _EmptyState(
-                icon: Icons.star_border_rounded,
-                title: AppStrings.noSavedLocations,
-                message: AppStrings.saveLocationHint,
-              )
-            : RefreshIndicator(
-                color: accent,
-                backgroundColor: surface,
-                onRefresh: () =>
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.screenPaddingH,
+              AppSizes.spaceM,
+              AppSizes.screenPaddingH,
+              AppSizes.spaceXS,
+            ),
+            child: _CurrentLocationTile(
+              onTap: () => context.go(AppRoutePath.home),
+            ),
+          ),
+          Expanded(
+            child: favorites.when(
+              loading: () => Center(
+                child: CircularProgressIndicator(color: accent),
+              ),
+              error: (_, __) => _EmptyState(
+                icon: Icons.error_outline_rounded,
+                title: AppStrings.favoritesLoadFailed,
+                message: AppStrings.tryAgainLater,
+                actionLabel: AppStrings.retry,
+                onAction: () =>
                     ref.read(favoritesListProvider.notifier).refreshFavorites(),
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSizes.screenPaddingH,
-                    AppSizes.spaceM,
-                    AppSizes.screenPaddingH,
-                    AppSizes.spaceXXL,
-                  ),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceS),
-                  itemBuilder: (context, index) => _FavoriteTile(
-                    favorite: items[index],
-                    onTap: () => context.go(
-                      AppRoutePath.home,
-                      extra: WeatherRouteArgs(
-                        latitude: items[index].latitude,
-                        longitude: items[index].longitude,
-                        address: items[index].name,
+              ),
+              data: (items) => items.isEmpty
+                  ? const _EmptyState(
+                      icon: Icons.star_border_rounded,
+                      title: AppStrings.noSavedLocations,
+                      message: AppStrings.saveLocationHint,
+                    )
+                  : RefreshIndicator(
+                      color: accent,
+                      backgroundColor: surface,
+                      onRefresh: () =>
+                          ref.read(favoritesListProvider.notifier).refreshFavorites(),
+                      child: ListView.separated(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSizes.screenPaddingH,
+                          AppSizes.spaceS,
+                          AppSizes.screenPaddingH,
+                          AppSizes.spaceXXL,
+                        ),
+                        itemCount: items.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSizes.spaceS),
+                        itemBuilder: (context, index) => _FavoriteTile(
+                          favorite: items[index],
+                          onTap: () => context.go(
+                            AppRoutePath.home,
+                            extra: WeatherRouteArgs(
+                              latitude: items[index].latitude,
+                              longitude: items[index].longitude,
+                              address: items[index].name,
+                            ),
+                          ),
+                          onRemove: () => ref
+                              .read(favoritesListProvider.notifier)
+                              .removeFavorite(items[index].id),
+                        ),
                       ),
                     ),
-                    onRemove: () => ref
-                        .read(favoritesListProvider.notifier)
-                        .removeFavorite(items[index].id),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CurrentLocationTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _CurrentLocationTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
+    final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
+    final accent = isDarkTheme ? AppColors.accentButter : AppColors.lightAccentButter;
+    final textPrimary = isDarkTheme
+        ? AppColors.smokedTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDarkTheme
+        ? AppColors.smokedTextSecondary
+        : AppColors.lightTextSecondary;
+    final textTertiary = isDarkTheme
+        ? AppColors.smokedTextTertiary
+        : AppColors.lightTextTertiary;
+
+    return Material(
+      key: const ValueKey('favorites_current_location_tile'),
+      color: surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.radiusL),
+        side: BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.paddingM,
+            AppSizes.paddingM,
+            AppSizes.paddingS,
+            AppSizes.paddingM,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.35),
                   ),
                 ),
+                child: Icon(
+                  Icons.my_location_rounded,
+                  color: accent,
+                  size: 20,
+                ),
               ),
+              const SizedBox(width: AppSizes.spaceM),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${AppStrings.currentLocation} (GPS)',
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      AppStrings.currentLocationSubtitle,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: textTertiary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

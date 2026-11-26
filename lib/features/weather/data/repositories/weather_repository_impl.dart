@@ -22,6 +22,28 @@ class WeatherRepositoryImpl implements WeatherRepository {
     required this.weatherService,
   });
 
+  static Failure _mapExceptionToFailure(Object error) {
+    if (error is PermissionException) {
+      return PermissionFailure(message: error.message);
+    }
+    if (error is LocationException) {
+      return LocationFailure(message: error.message);
+    }
+    if (error is ValidationException) {
+      return ValidationFailure(message: error.message, errors: error.errors);
+    }
+    if (error is CacheException) {
+      return CacheFailure(message: error.message);
+    }
+    if (error is ServerException) {
+      return ServerFailure(message: error.message, statusCode: error.statusCode);
+    }
+    if (error is NetworkException) {
+      return NetworkFailure(message: error.message);
+    }
+    return const UnknownFailure();
+  }
+
   /// 지역명으로 현재 날씨 조회
   ///
   /// [location] 조회할 지역명 (예: "서울", "부산")
@@ -29,56 +51,46 @@ class WeatherRepositoryImpl implements WeatherRepository {
   /// 로컬 데이터 소스에서 날씨 정보를 가져옵니다.
   /// 실패 시 적절한 Failure 타입을 반환합니다.
   @override
-  Future<Either<Failure, Weather>> getCurrentWeather(String location) async {
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async {
     try {
-      LoggerUtils.info('지역별 날씨 조회 시작: $location');
+      LoggerUtils.info(
+        '지역별 날씨 조회 시작',
+        data: {
+          'hasLocation': location.trim().isNotEmpty,
+          'forceRefresh': forceRefresh,
+        },
+      );
 
-      final AddressedLocation? locationInfo = location.trim().isEmpty
+      final isCurrentLocationQuery = location.trim().isEmpty;
+      final AddressedLocation? locationInfo = isCurrentLocationQuery
           ? await locationService.getCurrentLocationInfo()
           : await locationService.getCoordinatesFromAddress(location);
       if (locationInfo == null) {
-        return const Left(NetworkFailure());
+        return const Left(LocationFailure());
       }
 
       final weather = await weatherService.getWeatherForCoordinates(
         latitude: locationInfo.latitude,
         longitude: locationInfo.longitude,
         address: locationInfo.address,
+        forceRefresh: forceRefresh,
       );
       if (weather == null) {
         return const Left(NetworkFailure());
       }
 
-      LoggerUtils.info('지역별 날씨 조회 성공: $location');
+      LoggerUtils.info('지역별 날씨 조회 성공');
       return Right(weather);
-    } on CacheException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '캐시 에러 발생: $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(CacheFailure(message: e.message));
-    } on NetworkException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '네트워크 에러 발생: $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(NetworkFailure(message: e.message));
-    } on ServerException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '서버 에러 발생: $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e, stackTrace) {
       LoggerUtils.error(
-        '예상치 못한 에러 발생: $location',
+        '지역별 날씨 조회 중 에러 발생',
         error: e,
         stackTrace: stackTrace,
       );
-      return const Left(UnknownFailure());
+      return Left(_mapExceptionToFailure(e));
     }
   }
 
@@ -89,53 +101,43 @@ class WeatherRepositoryImpl implements WeatherRepository {
   /// 5일간의 날씨 예보 정보를 가져옵니다.
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
-    String location,
-  ) async {
+    String location, {
+    bool forceRefresh = false,
+  }) async {
     try {
-      LoggerUtils.info('지역별 날씨 예보 조회 시작: $location');
+      LoggerUtils.info(
+        '지역별 날씨 예보 조회 시작',
+        data: {
+          'hasLocation': location.trim().isNotEmpty,
+          'forceRefresh': forceRefresh,
+        },
+      );
 
       final AddressedLocation? locationInfo = location.trim().isEmpty
           ? await locationService.getCurrentLocationInfo()
           : await locationService.getCoordinatesFromAddress(location);
       if (locationInfo == null) {
-        return const Left(NetworkFailure());
+        return const Left(LocationFailure());
       }
 
       final forecast = await weatherService.getDailyForecastForCoordinates(
         latitude: locationInfo.latitude,
         longitude: locationInfo.longitude,
+        forceRefresh: forceRefresh,
       );
 
-      LoggerUtils.info('지역별 날씨 예보 조회 성공: $location (${forecast.length}일)');
+      LoggerUtils.info(
+        '지역별 날씨 예보 조회 성공',
+        data: {'dayCount': forecast.length},
+      );
       return Right(forecast);
-    } on CacheException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '캐시 에러 발생 (예보): $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(CacheFailure(message: e.message));
-    } on NetworkException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '네트워크 에러 발생 (예보): $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(NetworkFailure(message: e.message));
-    } on ServerException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '서버 에러 발생 (예보): $location',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e, stackTrace) {
       LoggerUtils.error(
-        '예상치 못한 에러 발생 (예보): $location',
+        '지역별 날씨 예보 조회 중 에러 발생',
         error: e,
         stackTrace: stackTrace,
       );
-      return const Left(UnknownFailure());
+      return Left(_mapExceptionToFailure(e));
     }
   }
 
@@ -150,49 +152,36 @@ class WeatherRepositoryImpl implements WeatherRepository {
     double lat,
     double lon, {
     String? address,
+    bool forceRefresh = false,
   }) async {
     try {
-      LoggerUtils.info('좌표별 날씨 조회 시작: ($lat, $lon)');
+      LoggerUtils.info(
+        '좌표별 날씨 조회 시작',
+        data: {
+          'addressProvided': address?.isNotEmpty == true,
+          'forceRefresh': forceRefresh,
+        },
+      );
 
       final weather = await weatherService.getWeatherForCoordinates(
         latitude: lat,
         longitude: lon,
         address: address,
+        forceRefresh: forceRefresh,
       );
       if (weather == null) {
         return const Left(NetworkFailure());
       }
 
-      LoggerUtils.info('좌표별 날씨 조회 성공: ($lat, $lon)');
+      LoggerUtils.info('좌표별 날씨 조회 성공');
       return Right(weather);
-    } on CacheException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '캐시 에러 발생 (좌표): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(CacheFailure(message: e.message));
-    } on NetworkException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '네트워크 에러 발생 (좌표): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(NetworkFailure(message: e.message));
-    } on ServerException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '서버 에러 발생 (좌표): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e, stackTrace) {
       LoggerUtils.error(
-        '예상치 못한 에러 발생 (좌표): ($lat, $lon)',
+        '좌표별 날씨 조회 중 에러 발생',
         error: e,
         stackTrace: stackTrace,
       );
-      return const Left(UnknownFailure());
+      return Left(_mapExceptionToFailure(e));
     }
   }
 
@@ -205,46 +194,33 @@ class WeatherRepositoryImpl implements WeatherRepository {
   @override
   Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
     double lat,
-    double lon,
-  ) async {
+    double lon, {
+    bool forceRefresh = false,
+  }) async {
     try {
-      LoggerUtils.info('좌표별 날씨 예보 조회 시작: ($lat, $lon)');
+      LoggerUtils.info(
+        '좌표별 날씨 예보 조회 시작',
+        data: {'forceRefresh': forceRefresh},
+      );
 
       final forecast = await weatherService.getDailyForecastForCoordinates(
         latitude: lat,
         longitude: lon,
+        forceRefresh: forceRefresh,
       );
 
-      LoggerUtils.info('좌표별 날씨 예보 조회 성공: ($lat, $lon) (${forecast.length}일)');
+      LoggerUtils.info(
+        '좌표별 날씨 예보 조회 성공',
+        data: {'dayCount': forecast.length},
+      );
       return Right(forecast);
-    } on CacheException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '캐시 에러 발생 (좌표 예보): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(CacheFailure(message: e.message));
-    } on NetworkException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '네트워크 에러 발생 (좌표 예보): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(NetworkFailure(message: e.message));
-    } on ServerException catch (e, stackTrace) {
-      LoggerUtils.error(
-        '서버 에러 발생 (좌표 예보): ($lat, $lon)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } catch (e, stackTrace) {
       LoggerUtils.error(
-        '예상치 못한 에러 발생 (좌표 예보): ($lat, $lon)',
+        '좌표별 날씨 예보 조회 중 에러 발생',
         error: e,
         stackTrace: stackTrace,
       );
-      return const Left(UnknownFailure());
+      return Left(_mapExceptionToFailure(e));
     }
   }
 
@@ -253,19 +229,25 @@ class WeatherRepositoryImpl implements WeatherRepository {
   /// 사용자의 현재 위치를 기반으로 실시간 날씨 정보를 가져옵니다.
   /// 위치 권한과 네트워크 연결이 필요합니다.
   @override
-  Future<Either<Failure, Weather>> getCurrentLocationWeather() async {
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async {
     try {
-      LoggerUtils.info('현재 위치 기반 날씨 조회 시작');
+      LoggerUtils.info(
+        '현재 위치 기반 날씨 조회 시작',
+        data: {'forceRefresh': forceRefresh},
+      );
 
-      // 실제 API 호출을 통한 현재 위치 날씨 조회
-      final weather = await weatherService.getCurrentLocationWeather();
+      final weather = await weatherService.getCurrentLocationWeather(
+        forceRefresh: forceRefresh,
+      );
 
       if (weather != null) {
-        LoggerUtils.info('현재 위치 날씨 조회 성공: ${weather.location}');
+        LoggerUtils.info('현재 위치 날씨 조회 성공');
         return Right(weather);
       } else {
         LoggerUtils.warning('현재 위치 날씨 조회 실패: null 반환');
-        return const Left(NetworkFailure());
+        return const Left(LocationFailure());
       }
     } catch (e, stackTrace) {
       LoggerUtils.error(
@@ -273,9 +255,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
         error: e,
         stackTrace: stackTrace,
       );
-      return Left(
-        const NetworkFailure(),
-      );
+      return Left(_mapExceptionToFailure(e));
     }
   }
 }
