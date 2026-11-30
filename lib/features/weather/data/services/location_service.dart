@@ -328,7 +328,9 @@ class LocationService {
               .firstWhere(
                 (value) => _isEupmyeondong(value),
                 orElse: () => '',
-              );
+              )
+              // VWorld writes 종로1.2.3.4가동; the official name uses '·'.
+              .replaceAll('.', '·');
       final parts = [
         structure['level1']?.toString().trim() ?? '',
         structure['level2']?.toString().trim() ?? '',

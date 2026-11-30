@@ -49,6 +49,36 @@ void main() {
     expect(calls, 9);
   });
 
+  test('VWorld 행정동의 \'.\' 구분자를 공식 표기 \'·\'로 바꾼다', () async {
+    final client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'response': {
+              'status': 'OK',
+              'result': [
+                {
+                  'structure': {
+                    'level1': '서울특별시',
+                    'level2': '종로구',
+                    'level4L': '묘동',
+                    'level4A': '종로1.2.3.4가동',
+                  },
+                },
+              ],
+            },
+          }),
+        ),
+        200,
+      ),
+    );
+    final service = LocationService(client: client, apiKey: 'test-key');
+    expect(
+      await service.getAddressFromCoordinates(latitude: 37.57, longitude: 126.99),
+      '서울특별시 종로구 종로1·2·3·4가동',
+    );
+  });
+
   test('읍면동 검색 결과에서 법정동 코드를 제거하고 중복을 합친다', () async {
     final client = MockClient((request) async {
       if (request.url.path == '/req/search') {
