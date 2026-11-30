@@ -37,9 +37,16 @@ class RecordingClient extends http.BaseClient {
   final http.Client _inner = http.Client();
   final bool replay;
   final File diskCacheFile;
-  final Map<String, ({int status, List<int> body})> _runCache = {};
+  final Map<String, ({int status, List<int> body, DateTime at})> _runCache = {};
   final Map<String, String> _disk = {};
   final Duration minGap;
+
+  /// Answers a request locally (e.g. nearby stations computed from the full
+  /// station list) so a quota-limited operation is not called per point.
+  final String? Function(Uri uri)? synthesize;
+
+  /// Set when an API reports its daily quota is spent (HTTP 429 / code 22).
+  bool quotaHit = false;
   DateTime _lastLive = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<RecordedCall> calls = [];
@@ -49,6 +56,7 @@ class RecordingClient extends http.BaseClient {
     required this.replay,
     required this.diskCacheFile,
     this.minGap = const Duration(milliseconds: 120),
+    this.synthesize,
   }) {
     if (diskCacheFile.existsSync()) {
       final decoded = json.decode(diskCacheFile.readAsStringSync());
@@ -96,7 +104,21 @@ class RecordingClient extends http.BaseClient {
     final endpoint = uri.pathSegments.isEmpty ? uri.host : uri.pathSegments.last;
     final sw = Stopwatch()..start();
 
-    final mem = _runCache[key];
+    final synthetic = synthesize?.call(uri);
+    if (synthetic != null) {
+      calls.add(RecordedCall(endpoint, 200, 0, true, 'SYN', key));
+      rawBodies.add(synthetic);
+      return http.StreamedResponse(Stream.value(utf8.encode(synthetic)), 200);
+    }
+    var mem = _runCache[key];
+    // AirKorea readings change hourly; a long sweep must not reuse them forever.
+    if (mem != null &&
+        uri.path.contains('/B552584/') &&
+        !replay &&
+        DateTime.now().difference(mem.at) > const Duration(minutes: 30)) {
+      _runCache.remove(key);
+      mem = null;
+    }
     if (mem != null) {
       final body = utf8.decode(mem.body, allowMalformed: true);
       calls.add(RecordedCall(endpoint, mem.status, 0, true, _resultCode(body), key));
@@ -106,7 +128,7 @@ class RecordingClient extends http.BaseClient {
     if (replay && _diskEligible(uri) && _disk.containsKey(key)) {
       final body = _disk[key]!;
       final bytes = utf8.encode(body);
-      _runCache[key] = (status: 200, body: bytes);
+      _runCache[key] = (status: 200, body: bytes, at: DateTime.now());
       calls.add(RecordedCall(endpoint, 200, 0, true, _resultCode(body), key));
       rawBodies.add(body);
       return http.StreamedResponse(Stream.value(bytes), 200);
@@ -132,9 +154,10 @@ class RecordingClient extends http.BaseClient {
     );
     rawBodies.add(body);
 
+    if (streamed.statusCode == 429 || code == '22') quotaHit = true;
     final ok = streamed.statusCode == 200 && code != '22' && code != '99';
     if (ok) {
-      _runCache[key] = (status: 200, body: bytes);
+      _runCache[key] = (status: 200, body: bytes, at: DateTime.now());
       if (_diskEligible(uri)) _disk[key] = body;
     }
     return http.StreamedResponse(

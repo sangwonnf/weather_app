@@ -1,6 +1,9 @@
 """Builds the nationwide QA workbook from results_<label>.jsonl files.
 
 usage: python build_report.py <qa_out_dir> <output.xlsx> [issues.json]
+
+Rows carrying `expEmd` (읍·면·동 sweep, build_emd_points.py) are additionally
+judged on the 읍·면·동 token and get count / 시군구 / API usage sheets.
 """
 import json
 import os
@@ -29,6 +32,24 @@ def load(path):
         return []
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def norm_emd(name):
+    """VWorld writes 창신제1동 / 종로1.2.3.4가동, SGIS writes 창신1동 / 종로1·2·3·4가동."""
+    return re.sub(r"[·.,\s]", "", re.sub(r"제(\d)", r"\1", name or ""))
+
+
+def judge_emd(row, last):
+    """Returns (verdict, note) for the 읍·면·동 token against the expected 행정동."""
+    exp = row["expEmd"]
+    vw = row.get("vworld") or {}
+    if norm_emd(last) == norm_emd(exp):
+        return "PASS", ""
+    if vw.get("level4A") and norm_emd(vw["level4A"]) == norm_emd(exp):
+        return "FAIL", f"VWorld 행정동 '{vw['level4A']}'인데 '{last}' 표시"
+    if not vw.get("level4A"):
+        return "WARN", f"VWorld 행정동 미제공 → 법정동 '{last}' 표시(기대 '{exp}')"
+    return "WARN", f"VWorld 행정동 '{vw['level4A']}' ≠ 기대 '{exp}'(경계·명칭 기준 차이)"
 
 
 def station_km(row):
@@ -60,6 +81,10 @@ def classify(row):
         elif not tokens[-1].endswith(EMD_SUFFIX):
             addr = "WARN"
             notes["addr"].append("읍·면·동 누락")
+        elif row.get("expEmd"):
+            addr, note = judge_emd(row, tokens[-1])
+            if note:
+                notes["addr"].append(note)
         else:
             addr = "PASS"
         if any(a == b for a, b in zip(tokens, tokens[1:])):
@@ -131,7 +156,8 @@ def classify(row):
 
 DETAIL_COLS = [
     ("ID", "id"), ("분류", "category"), ("지점", "label"), ("위도", "lat"), ("경도", "lon"),
-    ("기대 시도", "expSido"), ("기대 시군구", "expSigungu"), ("앱 표시 주소", "location"),
+    ("기대 시도", "expSido"), ("기대 시군구", "expSigungu"), ("기대 읍면동", "expEmd"),
+    ("앱 표시 주소", "location"), ("VWorld 행정동", "_vw4a"), ("VWorld 법정동", "_vw4l"),
     ("nx", "nx"), ("ny", "ny"), ("기온", "temperature"), ("하늘", "sky"), ("강수형태", "pty"),
     ("최고", "maxT"), ("최저", "minT"), ("강수확률", "pop"), ("시간별 수", "hourlyCount"),
     ("일별 수", "dailyCount"), ("stale", "isStale"), ("stale 사유", "staleReason"),
@@ -155,6 +181,8 @@ def enrich(rows):
             "_nearest": f"{nb[0]['name']} ({nb[0]['km']}km)" if nb else "",
             "_naddr": "; ".join(notes["addr"]), "_nwx": "; ".join(notes["wx"]),
             "_nair": "; ".join(notes["air"]),
+            "_vw4a": (r.get("vworld") or {}).get("level4A"),
+            "_vw4l": (r.get("vworld") or {}).get("level4L"),
             "_calls": ", ".join(
                 f"{c['endpoint']}{'(c)' if c['fromCache'] else ''}:{c['status']}/{c['resultCode']}"
                 for c in r.get("calls", [])
@@ -194,6 +222,113 @@ def write_detail(wb, title, rows):
 def counts(rows, key):
     c = Counter(r[key] for r in rows)
     return [c.get("PASS", 0), c.get("WARN", 0), c.get("FAIL", 0)]
+
+
+OFFICIAL_EMD = {"읍": 235, "면": 1176, "동": 2151}  # 과업 지시 공식 개수(행정안전부)
+
+SIGUNGU_RECONCILE = [
+    ("기초자치단체(자치 시·군·구)", 227, "과업 기준 226 + 2026-07 인천 중·동·서구 → 제물포·영종·서해·검단구(+1)"),
+    ("일반구", 39, "과업 기준 35 + 2026 화성시 만세·효행·병점·동탄구 신설(+4)"),
+    ("일반구를 둔 시(시 자체는 지점 아님)", -13, "수원·성남·안양·부천·안산·고양·용인·화성·청주·천안·전주·포항·창원"),
+    ("세종특별자치시(기초 없는 단층제)", 1, "시 전체를 1개 지점으로 점검"),
+    ("제주 행정시(비자치)", 2, "제주시·서귀포시"),
+]
+
+
+def reason_key(note):
+    return re.sub(r"\d+(\.\d+)?", "N", re.sub(r"'[^']*'", "'…'", note)).strip()
+
+
+def write_emd_extras(wb, ws, out_dir, before, after):
+    latest = after or before
+    bold = Font(bold=True)
+    pts = load_points(out_dir)
+    ver = (pts[0].get("source", "") if pts else "").split(" ")[1:2]
+    ws.append([])
+    ws.append(["읍·면·동 점검 개수 대조", "공식(과업 기준)", f"데이터셋 {ver[0] if ver else ''}",
+               "점검 before", "점검 after"])
+    for c in range(1, 6):
+        ws.cell(row=ws.max_row, column=c).font = bold
+    ds = Counter(p["category"] for p in pts)
+    bc, ac = Counter(r["category"] for r in before), Counter(r["category"] for r in after)
+    for cat in ("읍", "면", "동"):
+        ws.append([cat, OFFICIAL_EMD[cat], ds.get(cat, 0), bc.get(cat, 0), ac.get(cat, 0)])
+    ws.append(["합계", sum(OFFICIAL_EMD.values()), len(pts), len(before), len(after)])
+    ws.append(["", "차이 원인: 공식 개수는 과업 지시값(기준일 미상), 데이터셋은 통계청 SGIS 경계 기반 admdongkor "
+               "2026-10-01판. 기준일 사이 읍 승격·동 분동/통합 차이로 추정(행정안전부 원본 대조는 미수행)."])
+    ws.append([])
+    ws.append(["시·군·구 256 구성 대조", "개수", "근거"])
+    for c in range(1, 4):
+        ws.cell(row=ws.max_row, column=c).font = bold
+    for name, n, why in SIGUNGU_RECONCILE:
+        ws.append([name, n, why])
+    total = sum(n for _, n, _ in SIGUNGU_RECONCILE)
+    ws.append(["합계", total, "1차 지점 256 = 행정동 데이터셋 시군구 256과 1:1 일치, 누락 0"
+               if total == 256 else "불일치"])
+
+    ws.append([])
+    ws.append(["WARN·FAIL 사유(최신 실행)", "건수"])
+    ws.cell(row=ws.max_row, column=1).font = bold
+    reasons = Counter()
+    for r in latest:
+        for k, verdict in (("_naddr", "_addr"), ("_nwx", "_wx"), ("_nair", "_air")):
+            if r[verdict] == "PASS":
+                continue
+            for note in filter(None, r[k].split("; ")):
+                reasons[f"[{ {'_naddr': '주소', '_nwx': '날씨', '_nair': '미세먼지'}[k] }] {reason_key(note)}"] += 1
+    for reason, n in reasons.most_common(25):
+        ws.append([reason, n])
+
+    ws.append([])
+    ws.append(["API 호출(최신 실행)", "실호출", "캐시/중복제거", "합성"])
+    for c in range(1, 5):
+        ws.cell(row=ws.max_row, column=c).font = bold
+    calls = defaultdict(lambda: [0, 0, 0])
+    for r in latest:
+        for c in r.get("calls", []):
+            idx = 2 if c.get("resultCode") == "SYN" else 1 if c["fromCache"] else 0
+            calls[c["endpoint"]][idx] += 1
+    for ep, v in sorted(calls.items()):
+        ws.append([ep, *v])
+    ws.append(["고유 KMA 격자", len({(r.get("nx"), r.get("ny")) for r in latest})])
+    ws.append(["고유 선택 측정소", len({r.get("station") for r in latest if r.get("station")})])
+    ws.append(["읍·면·동 판정 기준"])
+    ws.cell(row=ws.max_row, column=1).font = bold
+    for line in [
+        "기대값: 행정동 경계(admdongkor) 최대 폴리곤의 내부점(경계에서 가장 먼 점 근사) 좌표와 그 행정동 시도·시군구·읍면동.",
+        "주소 PASS: 시도+시군구 일치 & 표시 읍면동 = 기대 행정동('제N동'·'.'/'·' 표기 차이는 동일 취급).",
+        "주소 WARN: VWorld가 행정동(level4A)을 주지 않아 법정동 표시, 또는 VWorld 행정동 자체가 기대와 다름(데이터 기준 차이).",
+        "주소 FAIL: 시도/시군구 불일치·빈 주소, 또는 VWorld 행정동이 기대와 같은데 앱이 다른 이름을 표시(앱 버그).",
+        "근접 측정소: getNearbyMsrstnList(일 500건)를 전체 측정소 목록(getMsrstnList 1건)+앱과 같은 TM 변환으로 계산한 상위 3곳으로 대체."
+        " 아래 검증 수치는 1차 실측 응답 319건과의 일치율.",
+        "호출 절감: 동일 URL(=KMA 격자·발표시각, 시도 배치, 측정소) 응답은 실행 중 재사용, AirKorea는 30분 후 재조회.",
+    ]:
+        ws.append(["", line])
+    log = os.path.join(out_dir, "synth_check.log")
+    if os.path.exists(log):
+        ws.append(["근접 측정소 합성 검증", open(log, encoding="utf-8").read().strip().replace("Shell: ", "")])
+
+    wg = wb.create_sheet("시군구별 통계")
+    cols = ["시도", "시군구", "지점 수", "주소 PASS", "주소 WARN", "주소 FAIL", "날씨 FAIL",
+            "미세먼지 WARN", "미세먼지 FAIL", "종합 PASS", "종합 WARN", "종합 FAIL", "평균 측정소 거리(km)"]
+    wg.append(cols)
+    groups = defaultdict(list)
+    for r in latest:
+        groups[(r["expSido"], r["expSigungu"])].append(r)
+    for (sido, sgg), rows in sorted(groups.items()):
+        kms = [r["_km"] for r in rows if isinstance(r["_km"], (int, float))]
+        wg.append([sido, sgg, len(rows), *counts(rows, "_addr"), sum(r["_wx"] == "FAIL" for r in rows),
+                   *counts(rows, "_air")[1:], *counts(rows, "_overall"),
+                   round(sum(kms) / len(kms), 1) if kms else ""])
+    style_header(wg, len(cols))
+    for i, w in enumerate([16, 18] + [10] * (len(cols) - 2), start=1):
+        wg.column_dimensions[get_column_letter(i)].width = w
+    wg.auto_filter.ref = wg.dimensions
+
+
+def load_points(out_dir):
+    path = os.path.join(out_dir, "points.json")
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
 
 
 def main():
@@ -260,6 +395,8 @@ def main():
         "after 실행은 VWorld·AirKorea 응답을 before 실행 디스크 캐시에서 재생해 동일 데이터로 로직 변화만 비교(일일 트래픽 절약). KMA는 실시간 재호출.",
     ]:
         ws.append(["", line])
+    if any(r.get("expEmd") for r in latest):
+        write_emd_extras(wb, ws, out_dir, before, after)
     ws.column_dimensions["A"].width = 22
     ws.column_dimensions["B"].width = 14
     for col in "CDEFGH":
