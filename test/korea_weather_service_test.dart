@@ -311,6 +311,35 @@ void main() {
       );
     });
 
+    test('keeps page 1 when a later page fails (KMA stall)', () async {
+      final client = MockClient((request) async {
+        if (request.url.queryParameters['pageNo'] == '2') {
+          throw http.ClientException('connection reset');
+        }
+        return http.Response(
+          _kmaSuccessJson([
+            _fcstItem('20260813', '1500', 'TMP', '26'),
+            _fcstItem('20260813', '1500', 'SKY', '1'),
+            _fcstItem('20260813', '1500', 'PTY', '0'),
+            for (var i = 0; i < 997; i++) _fcstItem('20260814', '0000', 'POP', '10'),
+          ], totalCount: 1088),
+          200,
+        );
+      });
+
+      final result = await KoreaWeatherService.getWeatherForecast(
+        nx: 60,
+        ny: 127,
+        baseDate: '20260813',
+        baseTime: '1400',
+        client: client,
+        apiKey: 'dummy_key',
+        now: DateTime(2026, 8, 13, 14, 30),
+      );
+
+      expect(result.temperature, 26.0);
+    });
+
     test('throws ServerException(429) on HTTP 429 or resultCode 22', () async {
       final client429 = MockClient(
         (_) async => http.Response('Too Many Requests', 429),
