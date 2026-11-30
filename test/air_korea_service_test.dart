@@ -341,6 +341,47 @@ void main() {
       },
     );
 
+    test('skips a station whose last reading is hours old (stopped reporting)', () async {
+      final client = MockClient((request) async {
+        if (request.url.path.endsWith('/getNearbyMsrstnList')) {
+          return _airKoreaSuccessResponse([
+            {'stationName': '천천동', 'tm': '1.1'},
+            {'stationName': '신풍동', 'tm': '3.3'},
+          ]);
+        }
+        return _airKoreaSuccessResponse([
+          {
+            'stationName': '천천동',
+            'pm10Value': '30',
+            'pm25Value': '9',
+            'dataTime': '2026-11-30 12:00',
+          },
+          {
+            'stationName': '신풍동',
+            'pm10Value': '44',
+            'pm25Value': '21',
+            'dataTime': '2026-12-01 08:00',
+          },
+        ]);
+      });
+      final service = AirKoreaService(
+        client: client,
+        apiKey: 'dummy_airkorea_key',
+        prefs: await SharedPreferences.getInstance(),
+        nowProvider: () => DateTime(2026, 12, 1, 8, 15),
+      );
+
+      final result = await service.getAirQuality(
+        latitude: 37.29,
+        longitude: 127.0,
+        address: '경기도 수원시 장안구 율천동',
+      );
+
+      expect(result.stationName, '신풍동');
+      expect(result.pm10, 44);
+      expect(result.measuredAt, DateTime(2026, 12, 1, 8));
+    });
+
     test(
       'bypasses sido query to getMsrstnAcctoRltmMesureDnsty when VWorld level1 is missing',
       () async {

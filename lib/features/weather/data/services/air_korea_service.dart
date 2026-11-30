@@ -429,7 +429,7 @@ class AirKoreaService implements AirQualityPort {
         final items = await _performAirKoreaRequest(uri);
         final readings = <String, _StationReading>{};
         for (final item in items) {
-          final parsed = _parseReadingItem(item);
+          final parsed = _parseReadingItem(item, now: now);
           if (parsed != null) {
             readings[parsed.stationName] = parsed;
           }
@@ -595,6 +595,7 @@ class AirKoreaService implements AirQualityPort {
           final parsed = _parseReadingItem(
             item,
             fallbackStationName: stationName,
+            now: now,
           );
           if (parsed != null) {
             final entry = (cachedAt: now, reading: parsed);
@@ -738,6 +739,7 @@ class AirKoreaService implements AirQualityPort {
   _StationReading? _parseReadingItem(
     Map<String, dynamic> item, {
     String? fallbackStationName,
+    required DateTime now,
   }) {
     final stationName = item['stationName']?.toString().trim().isNotEmpty == true
         ? item['stationName'].toString().trim()
@@ -757,6 +759,11 @@ class AirKoreaService implements AirQualityPort {
     final pm10Grade1h = item['pm10Grade1h']?.toString().trim();
     final pm25Grade1h = item['pm25Grade1h']?.toString().trim();
     final measuredAt = _parseDataTime(item['dataTime']?.toString());
+    // A station that stopped reporting keeps its last value in the sido batch
+    // (e.g. 천천동 20h old); treat it as missing so the next station is used.
+    if (measuredAt != null && now.difference(measuredAt) > _measurementStaleTtl) {
+      return null;
+    }
 
     return _StationReading(
       stationName: stationName,
