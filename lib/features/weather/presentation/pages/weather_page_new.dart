@@ -10,6 +10,7 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/logger_utils.dart';
+import '../../../../shared/errors/failures.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../api/weather_route.dart';
 import '../../application/providers/weather_providers.dart';
@@ -301,7 +302,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
           backgroundColor: scaffoldBg,
           body: SafeArea(
             bottom: false,
-            child: _buildError(AppStrings.errorData),
+            child: _buildError(weatherState.error),
           ),
         );
       }
@@ -450,7 +451,20 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
 
   // ───────────────────────── States ─────────────────────────
 
-  Widget _buildError(String message) {
+  Widget _buildError(Object? error) {
+    final code = error is Failure ? error.code : null;
+    final isLocationIssue =
+        code == FailureCode.permission || code == FailureCode.location;
+    final title = switch (code) {
+      FailureCode.permission => AppStrings.errorPermission,
+      FailureCode.location => AppStrings.errorLocation,
+      _ => AppStrings.weatherLoadFailed,
+    };
+    final message = switch (code) {
+      FailureCode.permission => AppStrings.errorPermissionDetail,
+      FailureCode.location => AppStrings.errorLocationDetail,
+      _ => AppStrings.errorWeatherServiceDetail,
+    };
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final surface = isDarkTheme ? AppColors.smokedSurface : AppColors.lightGlassSurface;
     final border = isDarkTheme ? AppColors.smokedBorder : AppColors.lightGlassTileBorder;
@@ -485,7 +499,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             ),
             const SizedBox(height: AppSizes.spaceL),
             Text(
-              AppStrings.weatherLoadFailed,
+              title,
               style: AppTextStyles.titleMedium.copyWith(color: textPrimary),
               textAlign: TextAlign.center,
             ),
@@ -509,6 +523,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
                 child: const Text(AppStrings.retry),
               ),
             ),
+            if (isLocationIssue) ...[
+              const SizedBox(height: AppSizes.spaceS),
+              TextButton(
+                key: const ValueKey('weather_error_search_button'),
+                onPressed: () => context.push(AppRoutePath.locationSearch),
+                style: TextButton.styleFrom(foregroundColor: textPrimary),
+                child: const Text(AppStrings.searchLocation),
+              ),
+            ],
           ],
         ),
       ),
@@ -859,12 +882,16 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     );
   }
 
-  String _displayLocation(Weather weather) {
+  String _rawLocation(Weather weather) {
     final location = weather.location.trim();
     if (location.isNotEmpty) return location;
-    final routeAddress = widget.routeArgs?.address.trim() ?? '';
-    if (routeAddress.isNotEmpty) return routeAddress;
-    return AppStrings.currentLocation;
+    return widget.routeArgs?.address.trim() ?? '';
+  }
+
+  String _displayLocation(Weather weather) {
+    final location = _rawLocation(weather);
+    if (location.isEmpty) return AppStrings.currentLocation;
+    return splitHeaderAddress(location).primary;
   }
 
   String _displayLocationSubtitle(Weather weather) {
@@ -873,10 +900,33 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       if (routeAddr.isNotEmpty && routeAddr != weather.location.trim()) {
         return routeAddr;
       }
-      return AppStrings.selectedLocationSubtitle;
     }
-    return AppStrings.currentLocationSubtitle;
+    final label = widget.routeArgs != null
+        ? AppStrings.selectedLocationSubtitle
+        : AppStrings.currentLocationSubtitle;
+    final raw = _rawLocation(weather);
+    if (raw.isEmpty) {
+      // Open sea / outside Korea: no address, so show where the reading is for.
+      return '${weather.latitude.toStringAsFixed(2)}, '
+          '${weather.longitude.toStringAsFixed(2)} · $label';
+    }
+    final region = splitHeaderAddress(raw).region;
+    return region == null ? label : '$region · $label';
   }
+}
+
+final _sidoTokenPattern = RegExp(r'(특별시|광역시|특별자치시|특별자치도|도)$');
+
+/// Splits `서울특별시 종로구 수송동` into primary `종로구 수송동` and region
+/// `서울특별시`, so the one-line header keeps the 시군구·읍면동 visible
+/// instead of ellipsizing it behind a long 시도 name.
+@visibleForTesting
+({String primary, String? region}) splitHeaderAddress(String address) {
+  final tokens = address.trim().split(RegExp(r'\s+'));
+  if (tokens.length < 2 || !_sidoTokenPattern.hasMatch(tokens.first)) {
+    return (primary: address.trim(), region: null);
+  }
+  return (primary: tokens.skip(1).join(' '), region: tokens.first);
 }
 
 class _PreviewActivePill extends StatelessWidget {

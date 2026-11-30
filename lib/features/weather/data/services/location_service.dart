@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/utils/logger_utils.dart';
+import '../../../../shared/errors/exceptions.dart';
 import '../../../../shared/location/location.dart';
 
 /// Adapter for device location and VWorld geocoding/search APIs.
@@ -28,7 +29,10 @@ class LocationService {
     if (_ownsClient) _client.close();
   }
 
-  Future<bool> requestLocationPermission() async {
+  /// Throws [LocationException] when the device location service is off and
+  /// [PermissionException] when permission is denied, so callers can show the
+  /// right guidance instead of a generic error.
+  Future<void> _ensureLocationAccess() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       LoggerUtils.info(
@@ -41,7 +45,7 @@ class LocationService {
           '위치 서비스가 꺼져 있습니다',
           tag: 'LOCATION',
         );
-        return false;
+        throw const LocationException(message: 'location_service_disabled');
       }
 
       var permission = await Geolocator.checkPermission();
@@ -69,8 +73,16 @@ class LocationService {
           tag: 'LOCATION',
           data: {'permission': permission.toString()},
         );
+        throw PermissionException(
+          message: permission == LocationPermission.deniedForever
+              ? 'permission_denied_forever'
+              : 'permission_denied',
+        );
       }
-      return allowed;
+    } on PermissionException {
+      rethrow;
+    } on LocationException {
+      rethrow;
     } catch (error, stackTrace) {
       LoggerUtils.error(
         '위치 권한 확인 중 예외 발생',
@@ -78,20 +90,14 @@ class LocationService {
         data: {'errorType': error.runtimeType.toString()},
         stackTrace: stackTrace,
       );
-      return false;
+      throw const LocationException(message: 'location_check_failed');
     }
   }
 
   Future<ResolvedLocation?> getCurrentLocationInfo() async {
     LoggerUtils.info('현재 위치 조회 시작', tag: 'LOCATION');
     try {
-      if (!await requestLocationPermission()) {
-        LoggerUtils.warning(
-          '현재 위치 조회 중단: 권한 또는 위치 서비스 문제',
-          tag: 'LOCATION',
-        );
-        return null;
-      }
+      await _ensureLocationAccess();
 
       final position = await _getCurrentPosition();
       if (position == null) {
@@ -136,6 +142,10 @@ class LocationService {
         data: {'addressResolved': resolvedLocation.address.isNotEmpty},
       );
       return resolvedLocation;
+    } on PermissionException {
+      rethrow;
+    } on LocationException {
+      rethrow;
     } catch (error, stackTrace) {
       LoggerUtils.error(
         '현재 위치 조회 중 예외 발생',
@@ -188,7 +198,37 @@ class LocationService {
     }
   }
 
+  /// Beaches, breakwaters and island shores often sit outside every parcel and
+  /// road, so VWorld answers NOT_FOUND. Probe a few nearby points (~300m, ~1km)
+  /// before giving up; open sea still resolves to null.
+  static const _nearbyProbeOffsetsDeg = [
+    (0.003, 0.0),
+    (-0.003, 0.0),
+    (0.0, 0.0035),
+    (0.0, -0.0035),
+    (0.009, 0.0),
+    (-0.009, 0.0),
+    (0.0, 0.011),
+    (0.0, -0.011),
+  ];
+
   Future<String?> getAddressFromCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final exact = await _reverseGeocode(latitude: latitude, longitude: longitude);
+    if (!exact.notFound) return exact.address;
+    for (final (dLat, dLon) in _nearbyProbeOffsetsDeg) {
+      final nearby = await _reverseGeocode(
+        latitude: latitude + dLat,
+        longitude: longitude + dLon,
+      );
+      if (!nearby.notFound) return nearby.address;
+    }
+    return null;
+  }
+
+  Future<({String? address, bool notFound})> _reverseGeocode({
     required double latitude,
     required double longitude,
   }) async {
@@ -197,7 +237,7 @@ class LocationService {
         'VWorld 역지오코딩 생략: API 키가 설정되지 않았습니다',
         tag: 'VWORLD',
       );
-      return null;
+      return (address: null, notFound: false);
     }
 
     final stopwatch = Stopwatch()..start();
@@ -235,20 +275,20 @@ class LocationService {
           tag: 'VWORLD',
           data: {'statusCode': response.statusCode},
         );
-        return null;
+        return (address: null, notFound: false);
       }
 
       final decoded = json.decode(
         utf8.decode(response.bodyBytes, allowMalformed: true),
       );
-      if (decoded is! Map<String, dynamic>) return null;
+      if (decoded is! Map<String, dynamic>) return (address: null, notFound: false);
       final responseData = decoded['response'];
       if (responseData is! Map<String, dynamic>) {
         LoggerUtils.warning(
           'VWorld 역지오코딩 실패: response 형식 오류',
           tag: 'VWORLD',
         );
-        return null;
+        return (address: null, notFound: false);
       }
       final status = responseData['status']?.toString();
       final rawResults = responseData['result'];
@@ -260,20 +300,23 @@ class LocationService {
           'resultCount': rawResults is List ? rawResults.length : 0,
         },
       );
+      if (status == 'NOT_FOUND') return (address: null, notFound: true);
       if (status != 'OK') {
         LoggerUtils.warning(
           'VWorld 역지오코딩 실패: API가 요청을 거부했습니다',
           tag: 'VWORLD',
           data: {'status': status},
         );
-        return null;
+        return (address: null, notFound: false);
       }
 
-      if (rawResults is! List || rawResults.isEmpty) return null;
+      if (rawResults is! List || rawResults.isEmpty) {
+        return (address: null, notFound: false);
+      }
       final firstResult = rawResults.first;
-      if (firstResult is! Map<String, dynamic>) return null;
+      if (firstResult is! Map<String, dynamic>) return (address: null, notFound: false);
       final structure = firstResult['structure'];
-      if (structure is! Map<String, dynamic>) return null;
+      if (structure is! Map<String, dynamic>) return (address: null, notFound: false);
 
       final eupmyeondong =
           [
@@ -300,7 +343,7 @@ class LocationService {
           'durationMs': stopwatch.elapsedMilliseconds,
         },
       );
-      return address;
+      return (address: address, notFound: false);
     } catch (error, stackTrace) {
       LoggerUtils.error(
         'VWorld 역지오코딩 중 예외 발생',
@@ -311,7 +354,7 @@ class LocationService {
         },
         stackTrace: stackTrace,
       );
-      return null;
+      return (address: null, notFound: false);
     }
   }
 

@@ -1,5 +1,5 @@
 /// Maps VWorld `level1` administrative names (and legacy province names) to
-/// AirKorea's 17 official `sidoName` short names.
+/// AirKorea's official `sidoName` short names.
 abstract final class SidoNameMapper {
   static const Map<String, String> _level1ToSido = {
     '서울특별시': '서울',
@@ -36,6 +36,9 @@ abstract final class SidoNameMapper {
     '경북': '경북',
     '경상남도': '경남',
     '경남': '경남',
+    // 2026-07 광주·전남 통합: VWorld level1과 AirKorea sidoName 모두 신규 명칭 사용.
+    '전남광주통합특별시': '전남광주',
+    '전남광주': '전남광주',
     '제주특별자치도': '제주',
     '제주도': '제주',
     '제주': '제주',

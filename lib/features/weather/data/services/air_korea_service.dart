@@ -197,9 +197,18 @@ class AirKoreaService implements AirQualityPort {
           stations: stations,
           now: currentNow,
         );
-        if (sidoResult.isAvailable) {
+        if (sidoResult.pm10 != null && sidoResult.pm25 != null) {
           return sidoResult;
         }
+        // Nearby stations across a sido border are absent from the batch, so a
+        // missing PM10/PM2.5 is rescued by per-station lookup.
+        final direct = await _getFromStationDirect(
+          stations: stations,
+          now: currentNow,
+        );
+        return _pollutantCount(direct) > _pollutantCount(sidoResult)
+            ? direct
+            : sidoResult;
       }
 
       // Bypass / fallback directly to station-by-station lookup when VWorld
@@ -215,6 +224,9 @@ class AirKoreaService implements AirQualityPort {
       return const AirQuality.unavailable();
     }
   }
+
+  static int _pollutantCount(AirQuality value) =>
+      (value.pm10 == null ? 0 : 1) + (value.pm25 == null ? 0 : 1);
 
   /// Quantizes `(latitude, longitude)` to `0.02° x 0.02°` grid key.
   static String stationGridCacheKey(double latitude, double longitude) {
@@ -473,6 +485,7 @@ class AirKoreaService implements AirQualityPort {
     int? pm25;
     String? pm25Grade1h;
     String? primaryStationName;
+    double? primaryDistanceKm;
     DateTime? measuredAt;
     var anyStale = false;
 
@@ -498,6 +511,7 @@ class AirKoreaService implements AirQualityPort {
 
       if (contributed) {
         if (result.isStale) anyStale = true;
+        primaryDistanceKm ??= station.distanceKm;
         primaryStationName ??= reading.stationName;
         measuredAt ??= reading.measuredAt;
       }
@@ -515,6 +529,7 @@ class AirKoreaService implements AirQualityPort {
       pm10Grade1hCode: pm10Grade1h,
       pm25Grade1hCode: pm25Grade1h,
       stationName: primaryStationName,
+      stationDistanceKm: primaryDistanceKm,
       measuredAt: measuredAt,
       isStale: anyStale,
     );
@@ -622,6 +637,7 @@ class AirKoreaService implements AirQualityPort {
     int? pm25;
     String? pm25Grade1h;
     String? primaryStationName;
+    double? primaryDistanceKm;
     DateTime? measuredAt;
 
     for (final station in stations.take(3)) {
@@ -641,6 +657,7 @@ class AirKoreaService implements AirQualityPort {
       }
 
       if (contributed) {
+        primaryDistanceKm ??= station.distanceKm;
         primaryStationName ??= reading.stationName;
         measuredAt ??= reading.measuredAt;
       }
@@ -658,6 +675,7 @@ class AirKoreaService implements AirQualityPort {
       pm10Grade1hCode: pm10Grade1h,
       pm25Grade1hCode: pm25Grade1h,
       stationName: primaryStationName,
+      stationDistanceKm: primaryDistanceKm,
       measuredAt: measuredAt,
       isStale: isStale,
     );

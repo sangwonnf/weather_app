@@ -25,6 +25,9 @@ class AirQuality extends Equatable {
   final AirQualityGrade pm25Grade;
   final AirQualityGrade overallGrade;
   final String? stationName;
+
+  /// Distance from the requested point to [stationName], when known.
+  final double? stationDistanceKm;
   final DateTime? measuredAt;
   final bool isStale;
 
@@ -35,12 +38,14 @@ class AirQuality extends Equatable {
     this.pm25Grade = AirQualityGrade.unavailable,
     this.overallGrade = AirQualityGrade.unavailable,
     this.stationName,
+    this.stationDistanceKm,
     this.measuredAt,
     this.isStale = false,
   });
 
   const AirQuality.unavailable({
     this.stationName,
+    this.stationDistanceKm,
     this.measuredAt,
     this.isStale = false,
   }) : pm10 = null,
@@ -55,6 +60,7 @@ class AirQuality extends Equatable {
     String? pm10Grade1hCode,
     String? pm25Grade1hCode,
     String? stationName,
+    double? stationDistanceKm,
     DateTime? measuredAt,
     bool isStale = false,
   }) {
@@ -75,6 +81,7 @@ class AirQuality extends Equatable {
       pm25Grade: pm25Grade,
       overallGrade: overallGrade,
       stationName: stationName,
+      stationDistanceKm: stationDistanceKm,
       measuredAt: measuredAt,
       isStale: isStale,
     );
@@ -133,6 +140,7 @@ class AirQuality extends Equatable {
     AirQualityGrade? pm25Grade,
     AirQualityGrade? overallGrade,
     String? stationName,
+    double? stationDistanceKm,
     DateTime? measuredAt,
     bool? isStale,
   }) {
@@ -143,6 +151,7 @@ class AirQuality extends Equatable {
       pm25Grade: pm25Grade ?? this.pm25Grade,
       overallGrade: overallGrade ?? this.overallGrade,
       stationName: stationName ?? this.stationName,
+      stationDistanceKm: stationDistanceKm ?? this.stationDistanceKm,
       measuredAt: measuredAt ?? this.measuredAt,
       isStale: isStale ?? this.isStale,
     );
@@ -156,6 +165,7 @@ class AirQuality extends Equatable {
     pm25Grade,
     overallGrade,
     stationName,
+    stationDistanceKm,
     measuredAt,
     isStale,
   ];

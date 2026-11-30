@@ -746,6 +746,43 @@ void main() {
     );
 
     test(
+      'retries the previous base time when KMA has not published yet (NO_DATA 03)',
+      () async {
+        final ncstBaseTimes = <String>[];
+        final client = MockClient((request) async {
+          final baseTime = request.url.queryParameters['base_time'];
+          if (request.url.path.endsWith('/getUltraSrtNcst')) {
+            ncstBaseTimes.add(baseTime!);
+            if (baseTime == '1400') {
+              return http.Response(_kmaErrorJson('03', 'NO_DATA'), 200);
+            }
+            return http.Response(
+              _kmaSuccessJson([_ncstItem('T1H', '18.5'), _ncstItem('PTY', '0')]),
+              200,
+            );
+          }
+          return http.Response(_kmaErrorJson('03', 'NO_DATA'), 200);
+        });
+
+        final service = RealWeatherService(
+          locationService: _FakeLocationService(),
+          httpClient: client,
+          kmaApiKey: 'dummy_kma_key',
+          nowProvider: () => DateTime(2026, 8, 13, 14, 12),
+        );
+
+        final weather = await service.getWeatherForCoordinates(
+          latitude: 37.5665,
+          longitude: 126.9780,
+          address: '서울특별시 중구',
+        );
+
+        expect(ncstBaseTimes, ['1400', '1300']);
+        expect(weather?.temperature, 18.5);
+      },
+    );
+
+    test(
       'survives getVilageFcst HTTP 500 failure (non-SPOF) using Ncst + UltraSrtFcst',
       () async {
         final client = MockClient((request) async {
@@ -961,5 +998,19 @@ void main() {
         expect(afterObs.snowDepthCm, isNull);
       },
     );
+  });
+
+  test('convertToGrid matches KMA reference grid points incl. islands', () {
+    const cases = [
+      (37.5665, 126.9780, 60, 127), // 서울
+      (35.1796, 129.0756, 98, 76), // 부산
+      (33.4996, 126.5312, 53, 38), // 제주
+      (37.4845, 130.9057, 127, 127), // 울릉
+      (37.2414, 131.8650, 144, 123), // 독도
+    ];
+    for (final (lat, lon, nx, ny) in cases) {
+      final grid = KoreaWeatherService.convertToGrid(lat, lon);
+      expect((grid['nx'], grid['ny']), (nx, ny), reason: '$lat,$lon');
+    }
   });
 }

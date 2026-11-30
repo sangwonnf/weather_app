@@ -89,6 +89,7 @@ void main() {
           '경상북도': '경북',
           '경상남도': '경남',
           '제주특별자치도': '제주',
+          '전남광주통합특별시': '전남광주',
         };
 
         for (final entry in expected.entries) {
@@ -282,6 +283,61 @@ void main() {
         expect(sidoCalls, 1);
         expect(cached.pm10, 24);
         expect(cached.pm25, 18);
+      },
+    );
+
+    test(
+      'rescues a missing pollutant from a nearby station across the sido border',
+      () async {
+        final client = MockClient((request) async {
+          final path = request.url.path;
+          if (path.endsWith('/getNearbyMsrstnList')) {
+            return _airKoreaSuccessResponse([
+              {'stationName': '남해읍', 'tm': '0.4'},
+              {'stationName': '월내동', 'tm': '15.2'},
+            ]);
+          }
+          if (path.endsWith('/getCtprvnRltmMesureDnsty')) {
+            // 경남 batch only knows 남해읍, whose PM10 is under inspection.
+            return _airKoreaSuccessResponse([
+              {
+                'stationName': '남해읍',
+                'pm10Value': '-',
+                'pm10Flag': '점검및교정',
+                'pm25Value': '27',
+                'dataTime': '2026-12-01 07:00',
+              },
+            ]);
+          }
+          final station = request.url.queryParameters['stationName'];
+          return _airKoreaSuccessResponse([
+            station == '남해읍'
+                ? {
+                    'pm10Value': '-',
+                    'pm10Flag': '점검및교정',
+                    'pm25Value': '27',
+                    'dataTime': '2026-12-01 07:00',
+                  }
+                : {'pm10Value': '41', 'pm25Value': '20', 'dataTime': '2026-12-01 07:00'},
+          ]);
+        });
+        final service = AirKoreaService(
+          client: client,
+          apiKey: 'dummy_airkorea_key',
+          prefs: await SharedPreferences.getInstance(),
+          nowProvider: () => DateTime(2026, 12, 1, 7, 20),
+        );
+
+        final result = await service.getAirQuality(
+          latitude: 34.8376,
+          longitude: 127.8924,
+          address: '경상남도 남해군 남해읍',
+        );
+
+        expect(result.pm25, 27);
+        expect(result.pm10, 41);
+        expect(result.stationName, '남해읍');
+        expect(result.stationDistanceKm, 0.4);
       },
     );
 
