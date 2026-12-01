@@ -132,6 +132,23 @@ void main() {
       },
     );
 
+    test('미등록 서비스키(403, returnReasonCode 30)는 오류 없이 빈 특보로 숨긴다', () async {
+      final client = MockClient(
+        (_) async => _jsonResponse({
+          'OpenAPI_ServiceResponse': {
+            'cmmMsgHeader': {
+              'errMsg': 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR',
+              'returnReasonCode': '30',
+            },
+          },
+        }, statusCode: 403),
+      );
+      final service = KmaWarningService(client: client, apiKey: 'dummy_kma_key');
+
+      // Empty list = the hero shows no warning pill (never a '특보 없음' text).
+      expect(await service.getActiveWarnings(address: '서울특별시 중구'), isEmpty);
+    });
+
     test('enters 20m cooldown on 429 and returns empty non-blockingly', () async {
       var httpCalls = 0;
       var now = DateTime(2026, 11, 17, 12, 0);

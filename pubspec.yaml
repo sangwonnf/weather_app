@@ -95,6 +95,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/weather/
+    - assets/geo/admdong.json
 
   # 토스 디자인 시스템 기본 글꼴 (Pretendard)
   fonts:
