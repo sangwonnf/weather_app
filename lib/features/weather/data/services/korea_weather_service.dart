@@ -121,7 +121,21 @@ class KoreaWeatherService {
           },
         );
 
-        final response = await httpClient.get(uri).timeout(const Duration(seconds: 15));
+        final http.Response response;
+        try {
+          response = await httpClient
+              .get(uri)
+              .timeout(Duration(seconds: pageNo == 1 ? 15 : 6));
+        } catch (error) {
+          // Later pages only extend the far-day tail; keep page 1 when they stall.
+          if (pageNo == 1) rethrow;
+          LoggerUtils.warning(
+            'KMA 단기예보 추가 페이지 실패: 수신한 페이지로 계속합니다',
+            tag: 'KMA',
+            data: {'pageNo': pageNo, 'errorType': error.runtimeType.toString()},
+          );
+          break;
+        }
         LoggerUtils.info(
           'KMA 단기예보 HTTP 응답 수신',
           tag: 'KMA',

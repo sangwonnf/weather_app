@@ -66,7 +66,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text(first.address), findsOneWidget);
+    expect(find.text('연제구 연산제5동'), findsOneWidget);
+    expect(find.text('부산광역시 · ${AppStrings.selectedLocationSubtitle}'), findsOneWidget);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -76,7 +77,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text(second.address), findsOneWidget);
+    expect(find.text('강동구 암사제1동'), findsOneWidget);
     expect(repository.addresses, [first.address, second.address]);
   });
 
@@ -307,15 +308,68 @@ void main() {
     expect(find.text(AppStrings.rainy), findsOneWidget);
     expect(find.text(AppStrings.snowy), findsOneWidget);
   });
+
+  test('header address keeps 시군구·읍면동 and moves 시도 to the subtitle', () {
+    expect(splitHeaderAddress('서울특별시 종로구 수송동'), (
+      primary: '종로구 수송동',
+      region: '서울특별시',
+    ));
+    expect(splitHeaderAddress('전남광주통합특별시 목포시 용당1동'), (
+      primary: '목포시 용당1동',
+      region: '전남광주통합특별시',
+    ));
+    expect(splitHeaderAddress('세종특별자치시 보람동'), (
+      primary: '보람동',
+      region: '세종특별자치시',
+    ));
+    expect(splitHeaderAddress('경기도 수원시 장안구 정자1동').primary, '수원시 장안구 정자1동');
+    expect(splitHeaderAddress('서울특별시'), (primary: '서울특별시', region: null));
+    expect(splitHeaderAddress('역삼동'), (primary: '역삼동', region: null));
+  });
+
+  for (final (failure, title, showsSearch) in [
+    (const PermissionFailure(), AppStrings.errorPermission, true),
+    (const LocationFailure(), AppStrings.errorLocation, true),
+    (const NetworkFailure(), AppStrings.weatherLoadFailed, false),
+  ]) {
+    testWidgets('current location error shows guidance for ${failure.code.name}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            weatherRepositoryProvider.overrideWithValue(
+              _RecordingWeatherRepository(currentLocationFailure: failure),
+            ),
+          ],
+          child: const MaterialApp(home: WeatherPageNew()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(AppStrings.retry), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('weather_error_search_button')),
+        showsSearch ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }
 
 class _RecordingWeatherRepository implements WeatherRepository {
   final addresses = <String>[];
+  final Failure currentLocationFailure;
+
+  _RecordingWeatherRepository({
+    this.currentLocationFailure = const NetworkFailure(),
+  });
 
   @override
   Future<Either<Failure, Weather>> getCurrentLocationWeather({
     bool forceRefresh = false,
-  }) async => const Left(NetworkFailure());
+  }) async => Left(currentLocationFailure);
 
   @override
   Future<Either<Failure, Weather>> getCurrentWeather(

@@ -474,15 +474,21 @@ class RealWeatherService {
 
     final future = () async {
       try {
-        final baseTime = KoreaWeatherService.getCurrentBaseTime(now: now);
-        final data = await KoreaWeatherService.getWeatherForecast(
-          nx: nx,
-          ny: ny,
-          baseDate: baseTime['baseDate']!,
-          baseTime: baseTime['baseTime']!,
-          client: httpClient,
-          apiKey: kmaApiKey,
-          now: now,
+        final data = await _withPreviousBaseOnNoData(
+          now,
+          const Duration(hours: 3),
+          (at) {
+            final baseTime = KoreaWeatherService.getCurrentBaseTime(now: at);
+            return KoreaWeatherService.getWeatherForecast(
+              nx: nx,
+              ny: ny,
+              baseDate: baseTime['baseDate']!,
+              baseTime: baseTime['baseTime']!,
+              client: httpClient,
+              apiKey: kmaApiKey,
+              now: now,
+            );
+          },
         );
         _putVilageCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaWeatherData>(
@@ -556,17 +562,23 @@ class RealWeatherService {
 
     final future = () async {
       try {
-        final baseTime = KoreaWeatherService.getCurrentUltraShortForecastBaseTime(
-          now: now,
-        );
-        final data = await KoreaWeatherService.getUltraShortForecast(
-          nx: nx,
-          ny: ny,
-          baseDate: baseTime['baseDate']!,
-          baseTime: baseTime['baseTime']!,
-          client: httpClient,
-          apiKey: kmaApiKey,
-          now: now,
+        final data = await _withPreviousBaseOnNoData(
+          now,
+          const Duration(hours: 1),
+          (at) {
+            final baseTime = KoreaWeatherService.getCurrentUltraShortForecastBaseTime(
+              now: at,
+            );
+            return KoreaWeatherService.getUltraShortForecast(
+              nx: nx,
+              ny: ny,
+              baseDate: baseTime['baseDate']!,
+              baseTime: baseTime['baseTime']!,
+              client: httpClient,
+              apiKey: kmaApiKey,
+              now: now,
+            );
+          },
         );
         _putUltraFcstCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaUltraShortForecastData>(
@@ -640,16 +652,22 @@ class RealWeatherService {
 
     final future = () async {
       try {
-        final baseTime = KoreaWeatherService.getCurrentObservationBaseTime(
-          now: now,
-        );
-        final data = await KoreaWeatherService.getCurrentObservation(
-          nx: nx,
-          ny: ny,
-          baseDate: baseTime['baseDate']!,
-          baseTime: baseTime['baseTime']!,
-          client: httpClient,
-          apiKey: kmaApiKey,
+        final data = await _withPreviousBaseOnNoData(
+          now,
+          const Duration(hours: 1),
+          (at) {
+            final baseTime = KoreaWeatherService.getCurrentObservationBaseTime(
+              now: at,
+            );
+            return KoreaWeatherService.getCurrentObservation(
+              nx: nx,
+              ny: ny,
+              baseDate: baseTime['baseDate']!,
+              baseTime: baseTime['baseTime']!,
+              client: httpClient,
+              apiKey: kmaApiKey,
+            );
+          },
         );
         _putNcstCache(gridKey, (fetchedAt: now, data: data), now: now);
         return _EndpointFetchResult<KoreaObservationData>(
@@ -921,6 +939,25 @@ class RealWeatherService {
       isStale: isStale,
       staleReason: staleReason,
     );
+  }
+
+  /// KMA answers `NO_DATA (03)` when a base time is due but not yet published
+  /// (late release). Retry once with the previous base time instead of failing.
+  static Future<T> _withPreviousBaseOnNoData<T>(
+    DateTime now,
+    Duration previousBaseOffset,
+    Future<T> Function(DateTime at) fetch,
+  ) async {
+    try {
+      return await fetch(now);
+    } on ServerException catch (error) {
+      if (!error.message.contains('(03)')) rethrow;
+      LoggerUtils.warning(
+        'KMA 발표 지연(NO_DATA): 이전 발표 시각으로 재시도',
+        tag: 'WEATHER',
+      );
+      return fetch(now.subtract(previousBaseOffset));
+    }
   }
 
   static bool _isRateLimitError(Object error) {

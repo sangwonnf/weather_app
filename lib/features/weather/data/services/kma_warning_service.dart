@@ -325,6 +325,9 @@ class KmaWarningService {
     if (address.isEmpty) return false;
 
     final sido = SidoNameMapper.fromAddress(address);
+    final legacySido = _legacyJeonnamGwangjuSido(address, sido);
+    bool isAddressSido(String? regionSido) =>
+        regionSido != null && (regionSido == sido || regionSido == legacySido);
     final tokens = _extractAddressTokens(address, sido: sido);
     final segments = _splitTopLevelComma(trimmedAreas);
 
@@ -342,9 +345,9 @@ class KmaWarningService {
         final regionSido = SidoNameMapper.fromAddress(regionName) ?? regionName;
         final regionMatchesSido =
             sido != null &&
-            (regionSido == sido ||
-                regionName.contains(sido) ||
-                sido.contains(regionName));
+            (isAddressSido(regionSido) ||
+                (legacySido == null &&
+                    (regionName.contains(sido) || sido.contains(regionName))));
         if (!regionMatchesSido) continue;
 
         if (subAreaText.isEmpty || subAreaText.contains('전역')) {
@@ -378,17 +381,29 @@ class KmaWarningService {
 
       final segmentSido = SidoNameMapper.fromAddress(segment);
       if (sido != null &&
-          (segmentSido == sido ||
+          (isAddressSido(segmentSido) ||
               segment == sido ||
               _stripAdminSuffix(segment) == sido)) {
         return true;
       }
+      // A bare 시·도 segment ('광주') names that 시·도 only; it must not match a
+      // same-named 시·군 elsewhere (경기도 광주시).
+      if (segmentSido != null) continue;
       if (tokens.any((token) => _tokenMatchesArea(token, segment))) {
         return true;
       }
     }
 
     return false;
+  }
+
+  /// After the 2026-07 광주·전남 통합 KMA may still name 특보 구역 by the former
+  /// 시·도. Former 광주광역시 areas are the 자치구; former 전라남도 areas are 시·군.
+  static String? _legacyJeonnamGwangjuSido(String address, String? sido) {
+    if (sido != '전남광주') return null;
+    final parts = address.trim().split(RegExp(r'\s+'));
+    if (parts.length < 2) return null;
+    return parts[1].endsWith('구') ? '광주' : '전남';
   }
 
   static bool _isMarineSegment(String text) {

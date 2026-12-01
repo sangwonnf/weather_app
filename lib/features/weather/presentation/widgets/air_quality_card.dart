@@ -140,9 +140,10 @@ class AirQualityCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            _formatStationSubtitle(
+                            formatAirStationSubtitle(
                               aq.stationName!,
                               aq.measuredAt,
+                              distanceKm: aq.stationDistanceKm,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -520,8 +521,20 @@ Color _secondaryRingColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   }
 }
 
-String _formatStationSubtitle(String stationName, DateTime? measuredAt) {
-  final base = '$stationName${AppStrings.airQualityStationSuffix}';
+/// Islands and coasts can be tens of km from the nearest station; the distance
+/// is shown from [_farStationKm] so the reading is not mistaken for local air.
+const _farStationKm = 10.0;
+
+@visibleForTesting
+String formatAirStationSubtitle(
+  String stationName,
+  DateTime? measuredAt, {
+  double? distanceKm,
+}) {
+  var base = '$stationName${AppStrings.airQualityStationSuffix}';
+  if (distanceKm != null && distanceKm >= _farStationKm) {
+    base = '$base · ${distanceKm.round()}km';
+  }
   if (measuredAt == null) return base;
   final hh = measuredAt.hour.toString().padLeft(2, '0');
   final mm = measuredAt.minute.toString().padLeft(2, '0');

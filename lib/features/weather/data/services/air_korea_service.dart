@@ -197,9 +197,18 @@ class AirKoreaService implements AirQualityPort {
           stations: stations,
           now: currentNow,
         );
-        if (sidoResult.isAvailable) {
+        if (sidoResult.pm10 != null && sidoResult.pm25 != null) {
           return sidoResult;
         }
+        // Nearby stations across a sido border are absent from the batch, so a
+        // missing PM10/PM2.5 is rescued by per-station lookup.
+        final direct = await _getFromStationDirect(
+          stations: stations,
+          now: currentNow,
+        );
+        return _pollutantCount(direct) > _pollutantCount(sidoResult)
+            ? direct
+            : sidoResult;
       }
 
       // Bypass / fallback directly to station-by-station lookup when VWorld
@@ -215,6 +224,9 @@ class AirKoreaService implements AirQualityPort {
       return const AirQuality.unavailable();
     }
   }
+
+  static int _pollutantCount(AirQuality value) =>
+      (value.pm10 == null ? 0 : 1) + (value.pm25 == null ? 0 : 1);
 
   /// Quantizes `(latitude, longitude)` to `0.02° x 0.02°` grid key.
   static String stationGridCacheKey(double latitude, double longitude) {
@@ -417,7 +429,7 @@ class AirKoreaService implements AirQualityPort {
         final items = await _performAirKoreaRequest(uri);
         final readings = <String, _StationReading>{};
         for (final item in items) {
-          final parsed = _parseReadingItem(item);
+          final parsed = _parseReadingItem(item, now: now);
           if (parsed != null) {
             readings[parsed.stationName] = parsed;
           }
@@ -473,6 +485,7 @@ class AirKoreaService implements AirQualityPort {
     int? pm25;
     String? pm25Grade1h;
     String? primaryStationName;
+    double? primaryDistanceKm;
     DateTime? measuredAt;
     var anyStale = false;
 
@@ -498,6 +511,7 @@ class AirKoreaService implements AirQualityPort {
 
       if (contributed) {
         if (result.isStale) anyStale = true;
+        primaryDistanceKm ??= station.distanceKm;
         primaryStationName ??= reading.stationName;
         measuredAt ??= reading.measuredAt;
       }
@@ -515,6 +529,7 @@ class AirKoreaService implements AirQualityPort {
       pm10Grade1hCode: pm10Grade1h,
       pm25Grade1hCode: pm25Grade1h,
       stationName: primaryStationName,
+      stationDistanceKm: primaryDistanceKm,
       measuredAt: measuredAt,
       isStale: anyStale,
     );
@@ -580,6 +595,7 @@ class AirKoreaService implements AirQualityPort {
           final parsed = _parseReadingItem(
             item,
             fallbackStationName: stationName,
+            now: now,
           );
           if (parsed != null) {
             final entry = (cachedAt: now, reading: parsed);
@@ -622,6 +638,7 @@ class AirKoreaService implements AirQualityPort {
     int? pm25;
     String? pm25Grade1h;
     String? primaryStationName;
+    double? primaryDistanceKm;
     DateTime? measuredAt;
 
     for (final station in stations.take(3)) {
@@ -641,6 +658,7 @@ class AirKoreaService implements AirQualityPort {
       }
 
       if (contributed) {
+        primaryDistanceKm ??= station.distanceKm;
         primaryStationName ??= reading.stationName;
         measuredAt ??= reading.measuredAt;
       }
@@ -658,6 +676,7 @@ class AirKoreaService implements AirQualityPort {
       pm10Grade1hCode: pm10Grade1h,
       pm25Grade1hCode: pm25Grade1h,
       stationName: primaryStationName,
+      stationDistanceKm: primaryDistanceKm,
       measuredAt: measuredAt,
       isStale: isStale,
     );
@@ -720,6 +739,7 @@ class AirKoreaService implements AirQualityPort {
   _StationReading? _parseReadingItem(
     Map<String, dynamic> item, {
     String? fallbackStationName,
+    required DateTime now,
   }) {
     final stationName = item['stationName']?.toString().trim().isNotEmpty == true
         ? item['stationName'].toString().trim()
@@ -739,6 +759,11 @@ class AirKoreaService implements AirQualityPort {
     final pm10Grade1h = item['pm10Grade1h']?.toString().trim();
     final pm25Grade1h = item['pm25Grade1h']?.toString().trim();
     final measuredAt = _parseDataTime(item['dataTime']?.toString());
+    // A station that stopped reporting keeps its last value in the sido batch
+    // (e.g. 천천동 20h old); treat it as missing so the next station is used.
+    if (measuredAt != null && now.difference(measuredAt) > _measurementStaleTtl) {
+      return null;
+    }
 
     return _StationReading(
       stationName: stationName,

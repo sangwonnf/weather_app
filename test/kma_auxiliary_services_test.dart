@@ -236,6 +236,49 @@ void main() {
         expect(xmlService.isInRateLimitCooldown, isTrue);
       },
     );
+
+    Future<List<String>> titlesFor(String t6, String address) async {
+      final client = MockClient(
+        (_) async => _jsonResponse({
+          'response': {
+            'header': {'resultCode': '00'},
+            'body': {
+              'items': {
+                'item': [
+                  {'tmFc': '202612011100', 't6': t6},
+                ],
+              },
+            },
+          },
+        }),
+      );
+      final service = KmaWarningService(client: client, apiKey: 'k');
+      return [for (final w in await service.getActiveWarnings(address: address)) w.title];
+    }
+
+    test('전남광주 addresses match legacy 광주 / 전남 warning areas', () async {
+      const legacy =
+          'o 폭염경보 : 광주\n'
+          'o 강풍주의보 : 전라남도(목포, 신안)\n'
+          'o 건조주의보 : 전남(순천)';
+      expect(await titlesFor(legacy, '전남광주통합특별시 광산구 송정2동'), ['폭염경보']);
+      expect(await titlesFor(legacy, '전남광주통합특별시 목포시 용당1동'), ['강풍주의보']);
+      expect(await titlesFor(legacy, '전남광주통합특별시 순천시 조례동'), ['건조주의보']);
+      expect(await titlesFor(legacy, '전남광주통합특별시 화순군 화순읍'), isEmpty);
+      // New merged name in the warning text covers both former areas.
+      const merged = 'o 한파주의보 : 전남광주통합특별시(광산구, 나주시)';
+      expect(await titlesFor(merged, '전남광주통합특별시 광산구 송정2동'), ['한파주의보']);
+      expect(await titlesFor(merged, '전남광주통합특별시 나주시 빛가람동'), ['한파주의보']);
+      expect(await titlesFor(merged, '전남광주통합특별시 목포시 용당1동'), isEmpty);
+    });
+
+    test('bare 시·도 segment does not match a same-named 시·군', () async {
+      expect(await titlesFor('o 폭염경보 : 광주', '경기도 광주시 경안동'), isEmpty);
+      expect(
+        await titlesFor('o 폭염경보 : 경기도(광주)', '경기도 광주시 경안동'),
+        ['폭염경보'],
+      );
+    });
   });
 
   group('KmaUvIndexService (GAP-03 LivingWthrIdxServiceV5)', () {

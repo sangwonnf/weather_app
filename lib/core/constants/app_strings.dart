@@ -154,6 +154,9 @@ class AppStrings {
   static const String errorLocation = '위치 정보를 가져올 수 없어요';
   static const String errorPermission = '위치 권한이 필요해요';
   static const String errorData = '데이터를 불러올 수 없어요';
+  static const String errorPermissionDetail = '설정에서 위치 권한을 허용하거나 지역을 검색해 날씨를 확인해 주세요';
+  static const String errorLocationDetail = '기기의 위치 서비스(GPS)가 켜져 있는지 확인하거나 지역을 검색해 주세요';
+  static const String errorWeatherServiceDetail = '네트워크 연결을 확인하거나 잠시 후 다시 시도해 주세요';
 
   // Loading Messages
   static const String loading = '불러오는 중...';

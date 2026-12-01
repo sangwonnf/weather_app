@@ -7,6 +7,78 @@ import 'package:http/testing.dart';
 import 'package:weather_app/features/weather/data/services/location_service.dart';
 
 void main() {
+  test('해안·섬 좌표가 NOT_FOUND면 인근 지점으로 주소를 보완하고 바다는 null을 반환한다', () async {
+    var calls = 0;
+    http.Response vworld(Map<String, dynamic> body) => http.Response.bytes(
+      utf8.encode(jsonEncode({'response': body})),
+      200,
+    );
+    final client = MockClient((request) async {
+      calls++;
+      final point = request.url.queryParameters['point']!;
+      // Only the ~300m north probe of the beach lands on a parcel.
+      if (point == '129.1604,35.1617') {
+        return vworld({
+          'status': 'OK',
+          'result': [
+            {
+              'structure': {
+                'level1': '부산광역시',
+                'level2': '해운대구',
+                'level4A': '우제2동',
+              },
+            },
+          ],
+        });
+      }
+      return vworld({'status': 'NOT_FOUND'});
+    });
+    final service = LocationService(client: client, apiKey: 'test-key');
+
+    expect(
+      await service.getAddressFromCoordinates(latitude: 35.1587, longitude: 129.1604),
+      '부산광역시 해운대구 우제2동',
+    );
+    expect(calls, 2);
+
+    calls = 0;
+    expect(
+      await service.getAddressFromCoordinates(latitude: 36.5, longitude: 125.3),
+      isNull,
+    );
+    expect(calls, 9);
+  });
+
+  test('VWorld 행정동의 \'.\' 구분자를 공식 표기 \'·\'로 바꾼다', () async {
+    final client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'response': {
+              'status': 'OK',
+              'result': [
+                {
+                  'structure': {
+                    'level1': '서울특별시',
+                    'level2': '종로구',
+                    'level4L': '묘동',
+                    'level4A': '종로1.2.3.4가동',
+                  },
+                },
+              ],
+            },
+          }),
+        ),
+        200,
+      ),
+    );
+    final service = LocationService(client: client, apiKey: 'test-key');
+    expect(
+      await service.getAddressFromCoordinates(latitude: 37.57, longitude: 126.99),
+      '서울특별시 종로구 종로1·2·3·4가동',
+    );
+  });
+
   test('읍면동 검색 결과에서 법정동 코드를 제거하고 중복을 합친다', () async {
     final client = MockClient((request) async {
       if (request.url.path == '/req/search') {
