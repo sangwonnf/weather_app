@@ -2,7 +2,7 @@ class AppStrings {
   AppStrings._();
 
   // App
-  static const String appName = '날씨';
+  static const String appName = '동네하늘';
   static const String appVersion = '1.0.0';
   static const String dataSourcesAndLicenses = '데이터 출처 · 오픈소스 라이선스';
 
