@@ -1,4 +1,4 @@
-# Weather App
+# 동네하늘
 
 Flutter weather application for Korean locations. The app uses Riverpod for
 screen state, KMA weather data, VWorld geocoding/search, and Isar favorites.
