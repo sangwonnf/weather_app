@@ -41,6 +41,8 @@ class WeatherDetailsCard extends StatelessWidget {
     final precipitationText = hasPrecipitation && weather.precipitation != null
         ? '${weather.precipitation!.toStringAsFixed(1)} mm'
         : null;
+    // KMA short-term forecast has no realtime pressure; show precipitation in that slot.
+    final hasPressure = weather.pressure != null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
@@ -63,7 +65,7 @@ class WeatherDetailsCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (precipitationText != null)
+                if (precipitationText != null && hasPressure)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -128,17 +130,27 @@ class WeatherDetailsCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: _DetailTile(
-                          fg: fg,
-                          metric: WeatherDetailMetric.pressure,
-                          iconColor: fg.textSecondary,
-                          accentColor: fg.capsuleMuted,
-                          label: AppStrings.pressure,
-                          value: weather.pressure == null
-                              ? '-'
-                              : '${weather.pressure!.toStringAsFixed(0)} hPa',
-                          progress: null,
-                        ),
+                        child: hasPressure
+                            ? _DetailTile(
+                                fg: fg,
+                                metric: WeatherDetailMetric.pressure,
+                                iconColor: fg.textSecondary,
+                                accentColor: fg.capsuleMuted,
+                                label: AppStrings.pressure,
+                                value: '${weather.pressure!.toStringAsFixed(0)} hPa',
+                                progress: null,
+                              )
+                            : _DetailTile(
+                                fg: fg,
+                                metric: WeatherDetailMetric.precipitationProbability,
+                                iconColor: fg.accentSage,
+                                accentColor: fg.accentSage,
+                                label: AppStrings.precipitationAmount,
+                                value: weather.precipitation == null
+                                    ? '-'
+                                    : '${weather.precipitation!.toStringAsFixed(1)} mm',
+                                progress: null,
+                              ),
                       ),
                     ],
                   ),
