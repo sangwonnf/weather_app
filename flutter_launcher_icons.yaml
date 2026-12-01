@@ -1,0 +1,10 @@
+# 임시 런처 아이콘 설정. 원본 PNG 교체 후 재생성:
+#   dart pub global activate flutter_launcher_icons && dart pub global run flutter_launcher_icons
+# (의존성 충돌로 dev_dependency 대신 global 실행)
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/app_icon/app_icon_1024.png
+  adaptive_icon_background: "#8BC0EE"
+  adaptive_icon_foreground: assets/app_icon/app_icon_foreground_1024.png
+  remove_alpha_ios: true
