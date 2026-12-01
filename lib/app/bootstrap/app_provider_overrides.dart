@@ -62,6 +62,9 @@ final appProviderOverrides = <Override>[
     );
   }),
   weatherRadarPortProvider.overrideWith((ref) => KoreaRadarService()),
+  openAppSettingsProvider.overrideWith(
+    (ref) => ref.watch(locationServiceProvider).openAppSettings,
+  ),
   favoritesRepositoryProvider.overrideWith((ref) async {
     ref.onDispose(() {
       unawaited(FavoritesDatabase.close());

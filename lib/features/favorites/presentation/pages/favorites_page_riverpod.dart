@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/korean_particle.dart';
 import '../../../../shared/location/location.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../weather/api/weather_route.dart';
@@ -128,7 +129,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
         SnackBar(
           content: Text(
             removed
-                ? '$address${AppStrings.favoriteRemovedSuffix}'
+                ? '${withObjectParticle(address)}${AppStrings.favoriteRemovedSuffix}'
                 : AppStrings.deleteFailed,
           ),
           behavior: SnackBarBehavior.floating,
@@ -149,7 +150,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          saved ? '$address${AppStrings.favoriteSavedSuffix}' : AppStrings.saveFailed,
+          saved ? '${withObjectParticle(address)}${AppStrings.favoriteSavedSuffix}' : AppStrings.saveFailed,
         ),
         behavior: SnackBarBehavior.floating,
       ),

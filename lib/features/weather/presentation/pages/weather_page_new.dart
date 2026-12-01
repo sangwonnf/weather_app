@@ -523,6 +523,21 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
                 child: const Text(AppStrings.retry),
               ),
             ),
+            if (code == FailureCode.permission) ...[
+              const SizedBox(height: AppSizes.spaceS),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  key: const ValueKey('weather_error_settings_button'),
+                  onPressed: () => ref.read(openAppSettingsProvider)(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: textPrimary,
+                    side: BorderSide(color: border),
+                  ),
+                  child: const Text(AppStrings.openSettings),
+                ),
+              ),
+            ],
             if (isLocationIssue) ...[
               const SizedBox(height: AppSizes.spaceS),
               TextButton(

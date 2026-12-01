@@ -137,8 +137,8 @@ class AppStrings {
   static const String openFavorites = '즐겨찾기 열기';
   static const String openLocationSearch = '지역 검색 열기';
   static const String clearSearch = '검색어 지우기';
-  static const String favoriteSavedSuffix = '을(를) 즐겨찾기에 저장했어요';
-  static const String favoriteRemovedSuffix = '을(를) 즐겨찾기에서 삭제했어요';
+  static const String favoriteSavedSuffix = ' 즐겨찾기에 저장했어요';
+  static const String favoriteRemovedSuffix = ' 즐겨찾기에서 삭제했어요';
   static const String saveFailed = '저장하지 못했어요';
   static const String deleteFailed = '삭제하지 못했어요';
   static const String favoritesLoadFailed = '즐겨찾기를 불러오지 못했어요';
@@ -155,9 +155,9 @@ class AppStrings {
   static const String errorLocation = '위치 정보를 가져올 수 없어요';
   static const String errorPermission = '위치 권한이 필요해요';
   static const String errorData = '데이터를 불러올 수 없어요';
-  static const String errorPermissionDetail = '설정에서 위치 권한을 허용하거나 지역을 검색해 날씨를 확인해 주세요';
-  static const String errorLocationDetail = '기기의 위치 서비스(GPS)가 켜져 있는지 확인하거나 지역을 검색해 주세요';
-  static const String errorWeatherServiceDetail = '네트워크 연결을 확인하거나 잠시 후 다시 시도해 주세요';
+  static const String errorPermissionDetail = '설정에서 위치 권한을 허용하거나\n지역을 검색해 날씨를 확인해 주세요';
+  static const String errorLocationDetail = '기기의 위치 서비스(GPS)가 켜져 있는지\n확인하거나 지역을 검색해 주세요';
+  static const String errorWeatherServiceDetail = '네트워크 연결을 확인하거나\n잠시 후 다시 시도해 주세요';
 
   // Loading Messages
   static const String loading = '불러오는 중...';
@@ -170,6 +170,7 @@ class AppStrings {
   // Actions
   static const String refresh = '새로고침';
   static const String retry = '다시 시도';
+  static const String openSettings = '설정 열기';
   static const String ok = '확인';
   static const String cancel = '취소';
   static const String save = '저장';

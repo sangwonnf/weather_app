@@ -54,6 +54,11 @@ final airQualityPortProvider = Provider<AirQualityPort>((ref) {
   throw StateError('AirQualityPort has not been configured.');
 });
 
+/// Opens this app's page in the OS settings. The app bootstrap supplies it.
+final openAppSettingsProvider = Provider<Future<bool> Function()>((ref) {
+  throw StateError('openAppSettings has not been configured.');
+});
+
 final weatherRadarFramesProvider = FutureProvider.autoDispose<List<WeatherRadarFrame>>((
   ref,
 ) async {
