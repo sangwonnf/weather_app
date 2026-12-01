@@ -10,7 +10,8 @@ part of 'favorite_location_model.dart';
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
 extension GetFavoriteLocationModelCollection on Isar {
-  IsarCollection<FavoriteLocationModel> get favoriteLocationModels => this.collection();
+  IsarCollection<FavoriteLocationModel> get favoriteLocationModels =>
+      this.collection();
 }
 
 const FavoriteLocationModelSchema = CollectionSchema(
@@ -22,11 +23,7 @@ const FavoriteLocationModelSchema = CollectionSchema(
       name: r'condition',
       type: IsarType.string,
     ),
-    r'country': PropertySchema(
-      id: 1,
-      name: r'country',
-      type: IsarType.string,
-    ),
+    r'country': PropertySchema(id: 1, name: r'country', type: IsarType.string),
     r'createdAt': PropertySchema(
       id: 2,
       name: r'createdAt',
@@ -57,17 +54,14 @@ const FavoriteLocationModelSchema = CollectionSchema(
       name: r'longitude',
       type: IsarType.double,
     ),
-    r'name': PropertySchema(
-      id: 8,
-      name: r'name',
-      type: IsarType.string,
-    ),
+    r'name': PropertySchema(id: 8, name: r'name', type: IsarType.string),
     r'temperature': PropertySchema(
       id: 9,
       name: r'temperature',
       type: IsarType.double,
     ),
   },
+
   estimateSize: _favoriteLocationModelEstimateSize,
   serialize: _favoriteLocationModelSerialize,
   deserialize: _favoriteLocationModelDeserialize,
@@ -90,10 +84,11 @@ const FavoriteLocationModelSchema = CollectionSchema(
   },
   links: {},
   embeddedSchemas: {},
+
   getId: _favoriteLocationModelGetId,
   getLinks: _favoriteLocationModelGetLinks,
   attach: _favoriteLocationModelAttach,
-  version: '3.1.0+1',
+  version: '3.3.0-dev.1',
 );
 
 int _favoriteLocationModelEstimateSize(
@@ -193,7 +188,9 @@ Id _favoriteLocationModelGetId(FavoriteLocationModel object) {
   return object.id;
 }
 
-List<IsarLinkBase<dynamic>> _favoriteLocationModelGetLinks(FavoriteLocationModel object) {
+List<IsarLinkBase<dynamic>> _favoriteLocationModelGetLinks(
+  FavoriteLocationModel object,
+) {
   return [];
 }
 
@@ -205,7 +202,8 @@ void _favoriteLocationModelAttach(
   object.id = id;
 }
 
-extension FavoriteLocationModelByIndex on IsarCollection<FavoriteLocationModel> {
+extension FavoriteLocationModelByIndex
+    on IsarCollection<FavoriteLocationModel> {
   Future<FavoriteLocationModel?> getByName(String name) {
     return getByIndex(r'name', [name]);
   }
@@ -264,7 +262,8 @@ extension FavoriteLocationModelByIndex on IsarCollection<FavoriteLocationModel> 
 
 extension FavoriteLocationModelQueryWhereSort
     on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QWhere> {
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhere> anyId() {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhere>
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
@@ -272,17 +271,16 @@ extension FavoriteLocationModelQueryWhereSort
 }
 
 extension FavoriteLocationModelQueryWhere
-    on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QWhereClause> {
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhereClause> idEqualTo(
-    Id id,
-  ) {
+    on
+        QueryBuilder<
+          FavoriteLocationModel,
+          FavoriteLocationModel,
+          QWhereClause
+        > {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhereClause>
+  idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.between(
-          lower: id,
-          upper: id,
-        ),
-      );
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
@@ -327,7 +325,8 @@ extension FavoriteLocationModelQueryWhere
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhereClause> idBetween(
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterWhereClause>
+  idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
@@ -349,10 +348,7 @@ extension FavoriteLocationModelQueryWhere
   nameEqualTo(String name) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
-        IndexWhereClause.equalTo(
-          indexName: r'name',
-          value: [name],
-        ),
+        IndexWhereClause.equalTo(indexName: r'name', value: [name]),
       );
     });
   }
@@ -402,34 +398,44 @@ extension FavoriteLocationModelQueryWhere
 }
 
 extension FavoriteLocationModelQueryFilter
-    on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QFilterCondition> {
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+    on
+        QueryBuilder<
+          FavoriteLocationModel,
+          FavoriteLocationModel,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNull(
-          property: r'condition',
-        ),
+        const FilterCondition.isNull(property: r'condition'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNotNull(
-          property: r'condition',
-        ),
+        const FilterCondition.isNotNull(property: r'condition'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  conditionEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  conditionEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -441,7 +447,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionGreaterThan(
     String? value, {
     bool include = false,
@@ -459,7 +469,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionLessThan(
     String? value, {
     bool include = false,
@@ -477,7 +491,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionBetween(
     String? lower,
     String? upper, {
@@ -499,11 +517,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  conditionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  conditionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
@@ -515,11 +534,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  conditionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  conditionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
@@ -531,7 +551,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -544,7 +568,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -557,35 +585,38 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'condition',
-          value: '',
-        ),
+        FilterCondition.equalTo(property: r'condition', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   conditionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'condition',
-          value: '',
-        ),
+        FilterCondition.greaterThan(property: r'condition', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  countryEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  countryEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -597,7 +628,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryGreaterThan(
     String value, {
     bool include = false,
@@ -615,7 +650,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryLessThan(
     String value, {
     bool include = false,
@@ -633,7 +672,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryBetween(
     String lower,
     String upper, {
@@ -655,11 +698,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  countryStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  countryStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
@@ -671,11 +715,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  countryEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  countryEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
@@ -687,7 +732,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -700,7 +749,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -713,47 +766,51 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'country',
-          value: '',
-        ),
+        FilterCondition.equalTo(property: r'country', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   countryIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'country',
-          value: '',
-        ),
+        FilterCondition.greaterThan(property: r'country', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   createdAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'createdAt',
-          value: value,
-        ),
+        FilterCondition.equalTo(property: r'createdAt', value: value),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  createdAtGreaterThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(
@@ -765,11 +822,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  createdAtLessThan(
-    DateTime value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  createdAtLessThan(DateTime value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.lessThan(
@@ -781,7 +839,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   createdAtBetween(
     DateTime lower,
     DateTime upper, {
@@ -801,33 +863,38 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNull(
-          property: r'description',
-        ),
+        const FilterCondition.isNull(property: r'description'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNotNull(
-          property: r'description',
-        ),
+        const FilterCondition.isNotNull(property: r'description'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  descriptionEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  descriptionEqualTo(String? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -839,7 +906,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionGreaterThan(
     String? value, {
     bool include = false,
@@ -857,7 +928,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionLessThan(
     String? value, {
     bool include = false,
@@ -875,7 +950,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionBetween(
     String? lower,
     String? upper, {
@@ -897,11 +976,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  descriptionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  descriptionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
@@ -913,11 +993,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  descriptionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  descriptionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
@@ -929,7 +1010,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -942,7 +1027,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -955,47 +1044,51 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'description',
-          value: '',
-        ),
+        FilterCondition.equalTo(property: r'description', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   descriptionIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'description',
-          value: '',
-        ),
+        FilterCondition.greaterThan(property: r'description', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'id',
-          value: value,
-        ),
+        FilterCondition.equalTo(property: r'id', value: value),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(
@@ -1007,11 +1100,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.lessThan(
@@ -1023,7 +1117,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   idBetween(
     Id lower,
     Id upper, {
@@ -1043,57 +1141,64 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   isWeatherFreshEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'isWeatherFresh',
-          value: value,
-        ),
+        FilterCondition.equalTo(property: r'isWeatherFresh', value: value),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   lastWeatherUpdateIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNull(
-          property: r'lastWeatherUpdate',
-        ),
+        const FilterCondition.isNull(property: r'lastWeatherUpdate'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   lastWeatherUpdateIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNotNull(
-          property: r'lastWeatherUpdate',
-        ),
+        const FilterCondition.isNotNull(property: r'lastWeatherUpdate'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   lastWeatherUpdateEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'lastWeatherUpdate',
-          value: value,
-        ),
+        FilterCondition.equalTo(property: r'lastWeatherUpdate', value: value),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  lastWeatherUpdateGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  lastWeatherUpdateGreaterThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(
@@ -1105,11 +1210,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  lastWeatherUpdateLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  lastWeatherUpdateLessThan(DateTime? value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.lessThan(
@@ -1121,7 +1227,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   lastWeatherUpdateBetween(
     DateTime? lower,
     DateTime? upper, {
@@ -1141,23 +1251,29 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  latitudeEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  latitudeEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
           property: r'latitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   latitudeGreaterThan(
     double value, {
     bool include = false,
@@ -1169,13 +1285,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'latitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   latitudeLessThan(
     double value, {
     bool include = false,
@@ -1187,13 +1308,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'latitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   latitudeBetween(
     double lower,
     double upper, {
@@ -1209,29 +1335,36 @@ extension FavoriteLocationModelQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  longitudeEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  longitudeEqualTo(double value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
           property: r'longitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   longitudeGreaterThan(
     double value, {
     bool include = false,
@@ -1243,13 +1376,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'longitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   longitudeLessThan(
     double value, {
     bool include = false,
@@ -1261,13 +1399,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'longitude',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   longitudeBetween(
     double lower,
     double upper, {
@@ -1283,17 +1426,19 @@ extension FavoriteLocationModelQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  nameEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  nameEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -1305,7 +1450,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameGreaterThan(
     String value, {
     bool include = false,
@@ -1323,7 +1472,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameLessThan(
     String value, {
     bool include = false,
@@ -1341,7 +1494,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameBetween(
     String lower,
     String upper, {
@@ -1363,11 +1520,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  nameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  nameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.startsWith(
@@ -1379,11 +1537,12 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  nameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  nameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.endsWith(
@@ -1395,7 +1554,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1408,7 +1571,11 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1421,69 +1588,81 @@ extension FavoriteLocationModelQueryFilter
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'name',
-          value: '',
-        ),
+        FilterCondition.equalTo(property: r'name', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   nameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'name',
-          value: '',
-        ),
+        FilterCondition.greaterThan(property: r'name', value: ''),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   temperatureIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNull(
-          property: r'temperature',
-        ),
+        const FilterCondition.isNull(property: r'temperature'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   temperatureIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
-        const FilterCondition.isNotNull(
-          property: r'temperature',
-        ),
+        const FilterCondition.isNotNull(property: r'temperature'),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
-  temperatureEqualTo(
-    double? value, {
-    double epsilon = Query.epsilon,
-  }) {
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
+  temperatureEqualTo(double? value, {double epsilon = Query.epsilon}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
           property: r'temperature',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   temperatureGreaterThan(
     double? value, {
     bool include = false,
@@ -1495,13 +1674,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'temperature',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   temperatureLessThan(
     double? value, {
     bool include = false,
@@ -1513,13 +1697,18 @@ extension FavoriteLocationModelQueryFilter
           include: include,
           property: r'temperature',
           value: value,
+
           epsilon: epsilon,
         ),
       );
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterFilterCondition>
+  QueryBuilder<
+    FavoriteLocationModel,
+    FavoriteLocationModel,
+    QAfterFilterCondition
+  >
   temperatureBetween(
     double? lower,
     double? upper, {
@@ -1535,6 +1724,7 @@ extension FavoriteLocationModelQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
+
           epsilon: epsilon,
         ),
       );
@@ -1543,10 +1733,20 @@ extension FavoriteLocationModelQueryFilter
 }
 
 extension FavoriteLocationModelQueryObject
-    on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QFilterCondition> {}
+    on
+        QueryBuilder<
+          FavoriteLocationModel,
+          FavoriteLocationModel,
+          QFilterCondition
+        > {}
 
 extension FavoriteLocationModelQueryLinks
-    on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QFilterCondition> {}
+    on
+        QueryBuilder<
+          FavoriteLocationModel,
+          FavoriteLocationModel,
+          QFilterCondition
+        > {}
 
 extension FavoriteLocationModelQuerySortBy
     on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QSortBy> {
@@ -1662,7 +1862,8 @@ extension FavoriteLocationModelQuerySortBy
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy> sortByName() {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy>
+  sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
     });
@@ -1748,7 +1949,8 @@ extension FavoriteLocationModelQuerySortThenBy
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy> thenById() {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy>
+  thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
@@ -1817,7 +2019,8 @@ extension FavoriteLocationModelQuerySortThenBy
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy> thenByName() {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QAfterSortBy>
+  thenByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
     });
@@ -1903,9 +2106,8 @@ extension FavoriteLocationModelQueryWhereDistinct
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QDistinct> distinctByName({
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QDistinct>
+  distinctByName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
     });
@@ -1920,38 +2122,48 @@ extension FavoriteLocationModelQueryWhereDistinct
 }
 
 extension FavoriteLocationModelQueryProperty
-    on QueryBuilder<FavoriteLocationModel, FavoriteLocationModel, QQueryProperty> {
+    on
+        QueryBuilder<
+          FavoriteLocationModel,
+          FavoriteLocationModel,
+          QQueryProperty
+        > {
   QueryBuilder<FavoriteLocationModel, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, String?, QQueryOperations> conditionProperty() {
+  QueryBuilder<FavoriteLocationModel, String?, QQueryOperations>
+  conditionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'condition');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, String, QQueryOperations> countryProperty() {
+  QueryBuilder<FavoriteLocationModel, String, QQueryOperations>
+  countryProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'country');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, DateTime, QQueryOperations> createdAtProperty() {
+  QueryBuilder<FavoriteLocationModel, DateTime, QQueryOperations>
+  createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, String?, QQueryOperations> descriptionProperty() {
+  QueryBuilder<FavoriteLocationModel, String?, QQueryOperations>
+  descriptionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'description');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, bool, QQueryOperations> isWeatherFreshProperty() {
+  QueryBuilder<FavoriteLocationModel, bool, QQueryOperations>
+  isWeatherFreshProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isWeatherFresh');
     });
@@ -1964,13 +2176,15 @@ extension FavoriteLocationModelQueryProperty
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, double, QQueryOperations> latitudeProperty() {
+  QueryBuilder<FavoriteLocationModel, double, QQueryOperations>
+  latitudeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'latitude');
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, double, QQueryOperations> longitudeProperty() {
+  QueryBuilder<FavoriteLocationModel, double, QQueryOperations>
+  longitudeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'longitude');
     });
@@ -1982,7 +2196,8 @@ extension FavoriteLocationModelQueryProperty
     });
   }
 
-  QueryBuilder<FavoriteLocationModel, double?, QQueryOperations> temperatureProperty() {
+  QueryBuilder<FavoriteLocationModel, double?, QQueryOperations>
+  temperatureProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'temperature');
     });

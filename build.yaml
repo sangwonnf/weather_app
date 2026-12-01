@@ -14,6 +14,6 @@ targets:
           include_if_null: false
           field_rename: none
       
-      isar_generator:
+      isar_community_generator:
         options:
           schema_version: 1

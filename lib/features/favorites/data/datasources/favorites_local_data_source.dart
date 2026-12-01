@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import '../models/favorite_location_model.dart';
 
 abstract class FavoritesLocalDataSource {
