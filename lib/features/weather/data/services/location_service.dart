@@ -31,6 +31,10 @@ class LocationService {
        _apiKey = apiKey ?? const String.fromEnvironment('VWORLD_API_KEY'),
        _adminDongLocator = adminDongLocator ?? AdminDongLocator();
 
+  /// Opens this app's page in the OS settings so a denied location permission
+  /// can be granted again.
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
+
   void dispose() {
     if (_ownsClient) _client.close();
   }

@@ -345,20 +345,25 @@ void main() {
     expect(splitHeaderAddress('역삼동'), (primary: '역삼동', region: null));
   });
 
-  for (final (failure, title, showsSearch) in [
-    (const PermissionFailure(), AppStrings.errorPermission, true),
-    (const LocationFailure(), AppStrings.errorLocation, true),
-    (const NetworkFailure(), AppStrings.weatherLoadFailed, false),
+  for (final (failure, title, showsSearch, showsSettings) in [
+    (const PermissionFailure(), AppStrings.errorPermission, true, true),
+    (const LocationFailure(), AppStrings.errorLocation, true, false),
+    (const NetworkFailure(), AppStrings.weatherLoadFailed, false, false),
   ]) {
     testWidgets('current location error shows guidance for ${failure.code.name}', (
       tester,
     ) async {
+      var settingsOpened = 0;
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             weatherRepositoryProvider.overrideWithValue(
               _RecordingWeatherRepository(currentLocationFailure: failure),
             ),
+            openAppSettingsProvider.overrideWithValue(() async {
+              settingsOpened++;
+              return true;
+            }),
           ],
           child: const MaterialApp(home: WeatherPageNew()),
         ),
@@ -372,6 +377,12 @@ void main() {
         find.byKey(const ValueKey('weather_error_search_button')),
         showsSearch ? findsOneWidget : findsNothing,
       );
+      final settingsButton = find.byKey(const ValueKey('weather_error_settings_button'));
+      expect(settingsButton, showsSettings ? findsOneWidget : findsNothing);
+      if (showsSettings) {
+        await tester.tap(settingsButton);
+        expect(settingsOpened, 1);
+      }
     });
   }
 }
