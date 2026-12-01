@@ -148,6 +148,28 @@ void main() {
     expect(find.byType(WeatherRadarPage), findsNothing);
     expect(find.text(AppStrings.radarDetails), findsOneWidget);
   });
+
+  testWidgets('thumbnail hides itself when radar fails to load', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          weatherRadarFramesProvider.overrideWith(
+            (_) async => throw Exception('403'),
+          ),
+        ],
+        child: MaterialApp(
+          home: WeatherRadarCard(
+            fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
+            isThumbnail: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(AppStrings.radar), findsNothing);
+    expect(find.text(AppStrings.radarLoadFailed), findsNothing);
+  });
 }
 
 final _pngBytes = base64Decode(

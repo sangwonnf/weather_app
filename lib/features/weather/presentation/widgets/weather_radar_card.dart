@@ -60,6 +60,8 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(weatherRadarFramesProvider);
+    // Home thumbnail hides on failure (missing key, unsubscribed API) instead of an error card.
+    if (widget.isThumbnail && state.hasError) return const SizedBox.shrink();
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final fsBg = isDarkTheme
         ? AppColors.smokedBackground
