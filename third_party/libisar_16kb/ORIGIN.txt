@@ -1,3 +1,0 @@
-libisar.so binaries from isar_community_flutter_libs 3.3.2
-(pub.dev / Apache-2.0). Replaces Isar 3.1.0+1 Android libs so
-LOAD segments are 16KB-aligned (p_align=16384).

@@ -50,8 +50,11 @@ dependencies:
   dartz: ^0.10.1
   
   # Local Database
-  isar: ^3.1.0+1
-  isar_flutter_libs: ^3.1.0+1
+  # shortcut: pinned to the last isar_community line whose generator accepts build ^2
+  # (riverpod_generator 2.x) and whose Android libs are 16KB-aligned; move to
+  # stable 3.3.x+ together with riverpod_generator 3.
+  isar_community: 3.3.0-dev.1
+  isar_community_flutter_libs: 3.3.0-dev.1
   
   # Routing
   go_router: ^14.6.1
@@ -77,7 +80,7 @@ dev_dependencies:
   
   # Code Generation
   build_runner: ^2.4.13
-  isar_generator: ^3.1.0+1
+  isar_community_generator: 3.3.0-dev.1
   riverpod_generator: ^2.4.0
 
 # For information on the generic Dart part of this file, see the
