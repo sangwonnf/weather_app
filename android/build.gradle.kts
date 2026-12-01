@@ -44,6 +44,18 @@ subprojects {
                 }
             }
         }
+        // isar_flutter_libs 3.1 hardcodes compileSdkVersion 30, so release resource
+        // verification fails on androidx attrs (android:attr/lStar). Align with :app
+        // in finalizeDsl, which runs after the plugin's own `android {}` block.
+        if (projectName == "isar_flutter_libs") {
+            extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension> {
+                finalizeDsl { android ->
+                    android.compileSdk = rootProject.project(":app")
+                        .extensions.getByType<com.android.build.api.dsl.ApplicationExtension>()
+                        .compileSdk
+                }
+            }
+        }
     }
 }
 
