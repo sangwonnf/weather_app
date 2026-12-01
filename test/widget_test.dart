@@ -44,6 +44,24 @@ void main() {
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 
+  testWidgets('앱은 한국어 Material 문구를 쓰고 접근성 글자 배율을 1.5배로 제한한다', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: appProviderOverrides,
+        child: const WeatherApp(),
+      ),
+    );
+
+    final context = tester.element(find.byType(Navigator).first);
+    expect(MaterialLocalizations.of(context).backButtonTooltip, '뒤로');
+    expect(MediaQuery.textScalerOf(context).scale(10), 15);
+  });
+
   testWidgets('selected search address reloads weather on the existing home page', (
     WidgetTester tester,
   ) async {
