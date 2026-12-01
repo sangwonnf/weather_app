@@ -214,7 +214,11 @@ class AirQualityCard extends StatelessWidget {
                       ),
                       child: Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(22),
+                          // Wider side inset keeps 4-char grades off the inner ring.
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 28,
+                            vertical: 22,
+                          ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Column(

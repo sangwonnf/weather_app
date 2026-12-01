@@ -453,8 +453,8 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
 
   Widget _buildError(Object? error) {
     final code = error is Failure ? error.code : null;
-    final isLocationIssue =
-        code == FailureCode.permission || code == FailureCode.location;
+    final isPermissionIssue = code == FailureCode.permission;
+    final isLocationIssue = isPermissionIssue || code == FailureCode.location;
     final title = switch (code) {
       FailureCode.permission => AppStrings.errorPermission,
       FailureCode.location => AppStrings.errorLocation,
@@ -512,29 +512,36 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: AppSizes.spaceXL),
+            // Permission denial is only fixable in OS settings, so settings leads.
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _loadWeatherForRoute,
+                key: isPermissionIssue
+                    ? const ValueKey('weather_error_settings_button')
+                    : null,
+                onPressed: isPermissionIssue
+                    ? () => ref.read(openAppSettingsProvider)()
+                    : _loadWeatherForRoute,
                 style: FilledButton.styleFrom(
                   backgroundColor: accent,
                   foregroundColor: onAccent,
                 ),
-                child: const Text(AppStrings.retry),
+                child: Text(
+                  isPermissionIssue ? AppStrings.openSettings : AppStrings.retry,
+                ),
               ),
             ),
-            if (code == FailureCode.permission) ...[
+            if (isPermissionIssue) ...[
               const SizedBox(height: AppSizes.spaceS),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  key: const ValueKey('weather_error_settings_button'),
-                  onPressed: () => ref.read(openAppSettingsProvider)(),
+                  onPressed: _loadWeatherForRoute,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: textPrimary,
                     side: BorderSide(color: border),
                   ),
-                  child: const Text(AppStrings.openSettings),
+                  child: const Text(AppStrings.retry),
                 ),
               ),
             ],

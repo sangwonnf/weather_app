@@ -383,6 +383,16 @@ void main() {
         await tester.tap(settingsButton);
         expect(settingsOpened, 1);
       }
+      // Permission denial promotes settings to the primary (filled) action.
+      expect(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.text(
+            showsSettings ? AppStrings.openSettings : AppStrings.retry,
+          ),
+        ),
+        findsOneWidget,
+      );
     });
   }
 }
