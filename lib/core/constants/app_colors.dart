@@ -98,15 +98,16 @@ class AppColors {
   static const Color rainy = Color(0xFF3182F6);
   static const Color snowy = Color(0xFF6BB6FF);
 
-  // Air Quality Grades (좋음 / 보통 / 나쁨 / 매우나쁨 / 미수신) — Blue Key Palette
+  // Air Quality Grades (좋음 / 보통 / 나쁨 / 매우나쁨 / 미수신) — 에어코리아 관례
+  // 파랑/초록/주황/빨강 텍스트용, 라이트·다크 글래스 위 WCAG AA(4.5:1) 기준.
   static const Color airQualityGood = Color(0xFF005FA3);
   static const Color airQualityGoodOnDark = Color(0xFF67D5FF);
-  static const Color airQualityModerate = Color(0xFF1A56DB);
-  static const Color airQualityModerateOnDark = Color(0xFF7DB4FF);
-  static const Color airQualityBad = Color(0xFF1E3FA8);
-  static const Color airQualityBadOnDark = Color(0xFF96B5FF);
-  static const Color airQualityVeryBad = Color(0xFF162B6E);
-  static const Color airQualityVeryBadOnDark = Color(0xFFB8CCFF);
+  static const Color airQualityModerate = Color(0xFF137333);
+  static const Color airQualityModerateOnDark = Color(0xFF4ADE80);
+  static const Color airQualityBad = Color(0xFFA8390A);
+  static const Color airQualityBadOnDark = Color(0xFFFB923C);
+  static const Color airQualityVeryBad = Color(0xFFB01818);
+  static const Color airQualityVeryBadOnDark = Color(0xFFFF9A9A);
   static const Color airQualityUnavailable = Color(0xFF36506E);
   static const Color airQualityUnavailableOnDark = Color(0xFFB7C9DF);
 

@@ -469,7 +469,7 @@ class _AirQualityDotLegendRow extends StatelessWidget {
   }
 }
 
-// High-contrast blue text accents calibrated for WCAG AA on light/dark glass.
+// Grade text accents (blue/green/orange/red) calibrated for WCAG AA on glass.
 Color _accentColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   switch (grade) {
     case AirQualityGrade.good:
@@ -489,33 +489,33 @@ Color _accentColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   }
 }
 
-// Vibrant blue key colors for non-text concentric arcs and indicator dots.
+// Vivid grade colors (AirKorea convention) for non-text arcs and indicator dots.
 Color _ringColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   switch (grade) {
     case AirQualityGrade.good:
       return fg.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0EA5E9);
     case AirQualityGrade.moderate:
-      return fg.isDark ? const Color(0xFF60A5FA) : AppColors.primary;
+      return fg.isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A);
     case AirQualityGrade.bad:
-      return fg.isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB);
+      return fg.isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
     case AirQualityGrade.veryBad:
-      return fg.isDark ? const Color(0xFF81A8FF) : const Color(0xFF1D4ED8);
+      return fg.isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
     case AirQualityGrade.unavailable:
       return fg.isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
   }
 }
 
-// Lighter companion blue so PM2.5 stays distinct from PM10 when grades match.
+// Lighter companion hue so PM2.5 stays distinct from PM10 when grades match.
 Color _secondaryRingColorForGrade(AirQualityGrade grade, SceneForeground fg) {
   switch (grade) {
     case AirQualityGrade.good:
       return fg.isDark ? const Color(0xFF7DD3FC) : const Color(0xFF38BDF8);
     case AirQualityGrade.moderate:
-      return fg.isDark ? const Color(0xFF93C5FD) : const Color(0xFF60A5FA);
+      return fg.isDark ? const Color(0xFF86EFAC) : const Color(0xFF4ADE80);
     case AirQualityGrade.bad:
-      return fg.isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6);
+      return fg.isDark ? const Color(0xFFFDBA74) : const Color(0xFFFB923C);
     case AirQualityGrade.veryBad:
-      return fg.isDark ? const Color(0xFFA5C4FF) : const Color(0xFF2563EB);
+      return fg.isDark ? const Color(0xFFFCA5A5) : const Color(0xFFF87171);
     case AirQualityGrade.unavailable:
       return fg.isDark ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1);
   }
