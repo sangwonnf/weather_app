@@ -20,6 +20,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/core/utils/logger_utils.dart';
+import 'package:weather_app/features/weather/data/services/admin_dong_locator.dart';
 import 'package:weather_app/features/weather/data/services/air_korea_service.dart';
 import 'package:weather_app/features/weather/data/services/geo_datum_converter.dart';
 import 'package:weather_app/features/weather/domain/entities/air_quality.dart';
@@ -43,6 +44,8 @@ const _airKey = String.fromEnvironment(
 );
 const _synthNearby = bool.fromEnvironment('QA_SYNTH_NEARBY');
 const _synthCheck = String.fromEnvironment('QA_SYNTH_CHECK');
+// Reverse geocoding only (no KMA/AirKorea calls): for address before/after runs.
+const _addressOnly = bool.fromEnvironment('QA_ADDRESS_ONLY');
 
 class _Point {
   final String id, category, label, expSido, expSigungu, source;
@@ -378,11 +381,18 @@ void main() {
     final todo = points.where((p) => !done.contains(p.id)).toList();
     stdout.writeln('points=${points.length} done=${done.length} todo=${todo.length}');
     final sink = resultsFile.openWrite(mode: FileMode.append);
+    // rootBundle needs a binding that would block real HTTP; read the asset file.
+    final adminDongs = AdminDongLocator(
+      loadAsset: () => File(AdminDongLocator.assetPath).readAsString(),
+    );
     var i = 0;
     for (final p in todo) {
       i++;
       client.beginContext();
-      final location = LocationService(client: client);
+      final location = LocationService(
+        client: client,
+        adminDongLocator: adminDongs,
+      );
       final air = AirKoreaService(client: client);
       final service = RealWeatherService(
         locationService: location,
@@ -402,6 +412,11 @@ void main() {
           latitude: p.lat,
           longitude: p.lon,
         );
+        if (_addressOnly) {
+          row['location'] = row['rawAddress'];
+          row['totalMs'] = sw.elapsedMilliseconds;
+          throw const _AddressOnly();
+        }
         final w = await service
             .getWeatherForCoordinates(latitude: p.lat, longitude: p.lon)
             .timeout(const Duration(seconds: 60));
@@ -443,6 +458,8 @@ void main() {
             'aqStale': aq.isStale,
           });
         }
+      } on _AddressOnly {
+        // Weather intentionally skipped.
       } catch (error) {
         row['exception'] = '${error.runtimeType}: $error';
         row['totalMs'] = sw.elapsedMilliseconds;
@@ -467,4 +484,8 @@ void main() {
     client.saveDisk();
     stdout.writeln('done ${points.length}');
   }, timeout: Timeout.none);
+}
+
+class _AddressOnly implements Exception {
+  const _AddressOnly();
 }

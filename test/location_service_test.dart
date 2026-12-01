@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:weather_app/features/weather/data/services/admin_dong_locator.dart';
 import 'package:weather_app/features/weather/data/services/location_service.dart';
 
 void main() {
@@ -243,5 +245,139 @@ void main() {
     expect(results, hasLength(1));
     expect(results.single.address, '서울특별시 중구 을지로1가');
     expect(reverseGeocodeCalls, 5);
+  });
+
+  group('행정동 경계 조회', () {
+    // Square 행정동 (10-digit code 1111051500) covering 126.96~126.98E, 37.58~37.59N.
+    AdminDongLocator squareLocator() => AdminDongLocator(
+      loadAsset: () async => jsonEncode({
+        's': 100000,
+        'd': [
+          [
+            '1111051500',
+            '청운효자동',
+            [12696000, 3758000, 12698000, 3759000],
+            [
+              [12696000, 3758000, 2000, 0, 0, 1000, -2000, 0],
+            ],
+          ],
+        ],
+      }),
+    );
+
+    MockClient parcelOnly(String legalCode) => MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'response': {
+              'status': 'OK',
+              'result': [
+                {
+                  'structure': {
+                    'level1': '서울특별시',
+                    'level2': '종로구',
+                    'level4L': '청운동',
+                    'level4LC': legalCode,
+                    'level4A': '',
+                  },
+                },
+              ],
+            },
+          }),
+        ),
+        200,
+      ),
+    );
+
+    test('VWorld가 행정동을 비워도 경계 데이터의 행정동을 표시한다', () async {
+      final service = LocationService(
+        client: parcelOnly('1111010100'),
+        apiKey: 'test-key',
+        adminDongLocator: squareLocator(),
+      );
+      expect(
+        await service.getAddressFromCoordinates(latitude: 37.585, longitude: 126.97),
+        '서울특별시 종로구 청운효자동',
+      );
+    });
+
+    test('경계 밖·시군구 코드 불일치·자산 오류면 법정동으로 폴백한다', () async {
+      final outside = LocationService(
+        client: parcelOnly('1111010100'),
+        apiKey: 'test-key',
+        adminDongLocator: squareLocator(),
+      );
+      expect(
+        await outside.getAddressFromCoordinates(latitude: 37.6, longitude: 126.97),
+        '서울특별시 종로구 청운동',
+      );
+
+      final otherSigungu = LocationService(
+        client: parcelOnly('1114010100'),
+        apiKey: 'test-key',
+        adminDongLocator: squareLocator(),
+      );
+      expect(
+        await otherSigungu.getAddressFromCoordinates(latitude: 37.585, longitude: 126.97),
+        '서울특별시 종로구 청운동',
+      );
+
+      final broken = LocationService(
+        client: parcelOnly('1111010100'),
+        apiKey: 'test-key',
+        adminDongLocator: AdminDongLocator(loadAsset: () async => throw Exception()),
+      );
+      expect(
+        await broken.getAddressFromCoordinates(latitude: 37.585, longitude: 126.97),
+        '서울특별시 종로구 청운동',
+      );
+    });
+
+    test('주소 검색 결과도 PNU 시군구가 맞으면 행정동으로 표시한다', () async {
+      final client = MockClient((request) async {
+        final category = request.url.queryParameters['category'];
+        final items = category == 'parcel'
+            ? [
+                {
+                  'id': '1111010100100010000',
+                  'address': {'parcel': '서울특별시 종로구 청운동 1'},
+                  'point': {'x': '126.97', 'y': '37.585'},
+                },
+              ]
+            : const [];
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'response': {
+                'status': 'OK',
+                'result': {'items': items},
+              },
+            }),
+          ),
+          200,
+        );
+      });
+      final service = LocationService(
+        client: client,
+        apiKey: 'test-key',
+        adminDongLocator: squareLocator(),
+      );
+
+      final results = await service.searchAddresses('청운동');
+
+      expect(results.single.address, '서울특별시 종로구 청운효자동');
+    });
+
+    test('번들 경계 자산이 실제 행정동을 찾는다', () async {
+      final locator = AdminDongLocator(
+        loadAsset: () => File(AdminDongLocator.assetPath).readAsString(),
+      );
+      // Interior point of 청운효자동 from the nationwide QA set.
+      expect(
+        await locator.find(latitude: 37.585419, longitude: 126.970192),
+        (code: '1111051500', name: '청운효자동'),
+      );
+      expect(await locator.find(latitude: 36.5, longitude: 125.3), isNull);
+    });
   });
 }

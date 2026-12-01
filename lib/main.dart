@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/bootstrap/app_provider_overrides.dart';
+import 'app/bootstrap/data_licenses.dart';
 import 'app/weather_app.dart';
 import 'core/utils/logger_utils.dart';
 import 'core/utils/storage_utils.dart';
@@ -18,6 +19,9 @@ void main() async {
 
   // 로깅 시스템 초기화 (파일 로깅 포함)
   await LoggerUtils.init();
+
+  // 번들 데이터 출처표시 (라이선스 화면)
+  registerDataLicenses();
 
   // 앱 시작 로그 기록
   LoggerUtils.info('Weather App started successfully');

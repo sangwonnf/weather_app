@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../../core/utils/logger_utils.dart';
 import '../../../../shared/errors/exceptions.dart';
 import '../../../../shared/location/location.dart';
+import 'admin_dong_locator.dart';
 
 /// Adapter for device location and VWorld geocoding/search APIs.
 ///
@@ -19,11 +20,16 @@ class LocationService {
   final http.Client _client;
   final bool _ownsClient;
   final String _apiKey;
+  final AdminDongLocator _adminDongLocator;
 
-  LocationService({http.Client? client, String? apiKey})
-    : _client = client ?? http.Client(),
-      _ownsClient = client == null,
-      _apiKey = apiKey ?? const String.fromEnvironment('VWORLD_API_KEY');
+  LocationService({
+    http.Client? client,
+    String? apiKey,
+    AdminDongLocator? adminDongLocator,
+  }) : _client = client ?? http.Client(),
+       _ownsClient = client == null,
+       _apiKey = apiKey ?? const String.fromEnvironment('VWORLD_API_KEY'),
+       _adminDongLocator = adminDongLocator ?? AdminDongLocator();
 
   void dispose() {
     if (_ownsClient) _client.close();
@@ -222,6 +228,8 @@ class LocationService {
       final nearby = await _reverseGeocode(
         latitude: latitude + dLat,
         longitude: longitude + dLon,
+        // Rivers and reservoirs still belong to a 행정동; name the original point.
+        adminDongPoint: (latitude: latitude, longitude: longitude),
       );
       if (!nearby.notFound) return nearby.address;
     }
@@ -231,6 +239,7 @@ class LocationService {
   Future<({String? address, bool notFound})> _reverseGeocode({
     required double latitude,
     required double longitude,
+    ({double latitude, double longitude})? adminDongPoint,
   }) async {
     if (_apiKey.isEmpty) {
       LoggerUtils.warning(
@@ -318,7 +327,14 @@ class LocationService {
       final structure = firstResult['structure'];
       if (structure is! Map<String, dynamic>) return (address: null, notFound: false);
 
+      // Bundled boundaries first: VWorld often leaves level4A empty and mixes
+      // '거제제1동'/'거제1동' styles, so one source keeps a 행정동 named alike.
       final eupmyeondong =
+          await _adminDongName(
+            latitude: adminDongPoint?.latitude ?? latitude,
+            longitude: adminDongPoint?.longitude ?? longitude,
+            legalCode: structure['level4LC']?.toString() ?? '',
+          ) ??
           [
                 structure['level4A'],
                 structure['level4L'],
@@ -360,12 +376,40 @@ class LocationService {
     }
   }
 
+  /// 행정동 from bundled boundaries. The
+  /// 시군구 code prefix must match VWorld's 법정동 code, otherwise a point on a
+  /// simplified border could pair one 시군구 with a neighbour's 행정동.
+  Future<String?> _adminDongName({
+    required double latitude,
+    required double longitude,
+    required String legalCode,
+  }) async {
+    if (legalCode.length < 5) return null;
+    final adminDong = await _adminDongLocator.find(
+      latitude: latitude,
+      longitude: longitude,
+    );
+    if (adminDong == null || !adminDong.code.startsWith(legalCode.substring(0, 5))) {
+      return null;
+    }
+    return adminDong.name;
+  }
+
   Future<List<LocationSearchResult>> searchAddresses(String query) async {
     final trimmedQuery = query.trim();
     if (trimmedQuery.isEmpty || _apiKey.isEmpty) return const [];
 
     try {
-      Future<List<({LocationSearchResult candidate, String? directAddress})>> search({
+      Future<
+        List<
+          ({
+            LocationSearchResult candidate,
+            String? directAddress,
+            String legalCode,
+          })
+        >
+      >
+      search({
         required String type,
         String? category,
       }) async {
@@ -414,7 +458,14 @@ class LocationService {
         search(type: 'place'),
       ]);
       final candidates =
-          <String, ({LocationSearchResult candidate, String? directAddress})>{};
+          <
+            String,
+            ({
+              LocationSearchResult candidate,
+              String? directAddress,
+              String legalCode,
+            })
+          >{};
       for (final item in groupedResults.expand((items) => items)) {
         final key = '${item.candidate.latitude},${item.candidate.longitude}';
         final existing = candidates[key];
@@ -429,7 +480,11 @@ class LocationService {
       final seenFallbackKeys = <String>{};
 
       for (final entry in candidates.values.take(_searchCandidateLimit)) {
-        final direct = entry.directAddress;
+        final direct = await _withAdminDong(
+          entry.directAddress,
+          coordinates: entry.candidate.coordinates,
+          legalCode: entry.legalCode,
+        );
         if (direct != null && _isEupmyeondong(direct)) {
           uniqueAddresses.putIfAbsent(
             direct,
@@ -483,7 +538,8 @@ class LocationService {
     return results.isEmpty ? null : results.first;
   }
 
-  ({LocationSearchResult candidate, String? directAddress})? _mapSearchCandidate(
+  ({LocationSearchResult candidate, String? directAddress, String legalCode})?
+  _mapSearchCandidate(
     Map<String, dynamic> item,
   ) {
     final point = item['point'];
@@ -523,7 +579,30 @@ class LocationService {
         ),
       ),
       directAddress: directAddress,
+      // Address items carry the 19-digit PNU; its first 10 digits are the 법정동 code.
+      legalCode: switch (item['id']?.toString()) {
+        final id? when RegExp(r'^\d{19}$').hasMatch(id) => id.substring(0, 10),
+        _ => '',
+      },
     );
+  }
+
+  /// Swaps the 법정동 of a search address for the 행정동 the reverse geocoder
+  /// would show, so a saved favorite and its weather header use one name.
+  Future<String?> _withAdminDong(
+    String? address, {
+    required LocationCoordinates coordinates,
+    required String legalCode,
+  }) async {
+    if (address == null) return null;
+    final adminDong = await _adminDongName(
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      legalCode: legalCode,
+    );
+    if (adminDong == null) return address;
+    final parts = address.split(' ')..removeLast();
+    return [...parts, adminDong].join(' ');
   }
 
   String? _extractNormalizedAdminAddress(String? rawText) {
