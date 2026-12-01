@@ -628,6 +628,24 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
           onOpenDetails: () => context.push(AppRoutePath.radar),
         ),
       ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+      SliverToBoxAdapter(
+        child: Center(
+          child: TextButton(
+            key: const ValueKey('data_licenses_button'),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: AppStrings.appName,
+              applicationVersion: AppStrings.appVersion,
+            ),
+            style: TextButton.styleFrom(foregroundColor: fg.heroSecondary),
+            child: Text(
+              AppStrings.dataSourcesAndLicenses,
+              style: AppTextStyles.labelSmall.copyWith(color: fg.heroSecondary),
+            ),
+          ),
+        ),
+      ),
       const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceXXL)),
     ];
   }

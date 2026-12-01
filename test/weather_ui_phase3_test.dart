@@ -133,6 +133,37 @@ Weather _sampleWeather({
 }
 
 void main() {
+  testWidgets('날씨 화면 하단에서 데이터 출처·라이선스 화면으로 이동할 수 있다', (tester) async {
+    final repo = _FakeWeatherRepository(weather: _sampleWeather());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [weatherRepositoryProvider.overrideWithValue(repo)],
+        child: const MaterialApp(
+          home: WeatherPageNew(
+            routeArgs: WeatherRouteArgs(
+              latitude: 37.5665,
+              longitude: 126.9780,
+              address: '서울특별시 종로구',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final button = find.byKey(const ValueKey('data_licenses_button'));
+    await tester.scrollUntilVisible(
+      button,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(AppStrings.dataSourcesAndLicenses), findsOneWidget);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+
   testWidgets(
     'Responsive mobile landscape (800x360): 2-pane 42/58 split, scaled temp, BoxFit.contain & 48% SVG clamp',
     (tester) async {
