@@ -458,7 +458,7 @@ void main() {
   );
 
   testWidgets(
-    'Power-save mode toggle switches GlassCard from blur(sigma=18) to sigma=0 high-alpha fallback',
+    'WeatherPageNew top bar omits manual power-save toggle while keeping favorites/search, warning banner, and blurred GlassCards',
     (tester) async {
       final weather = _sampleWeather(
         uvIndex: 8,
@@ -489,16 +489,14 @@ void main() {
       );
       await tester.pump();
 
-      // Warning banner & GlassCards initially blurred
+      // Top bar omits power_save_toggle and keeps favorites & search buttons
+      expect(find.byKey(const ValueKey('power_save_toggle')), findsNothing);
+      expect(find.byIcon(Icons.star_border_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+
+      // Warning banner & GlassCards are blurred by default
       expect(find.byType(BackdropFilter), findsWidgets);
       expect(find.text('강풍주의보'), findsOneWidget);
-
-      // Tap power-save toggle in top bar
-      await tester.tap(find.byKey(const ValueKey('power_save_toggle')));
-      await tester.pump();
-
-      // All GlassCards drop BackdropFilter (sigma=0 fallback)
-      expect(find.byType(BackdropFilter), findsNothing);
 
       // Scroll to WeatherDetailsCard -> strongWindBadge active & no 추정 badge
       await tester.scrollUntilVisible(
@@ -509,6 +507,41 @@ void main() {
       await tester.pump();
       expect(find.text(AppStrings.strongWindBadge), findsOneWidget);
       expect(find.text('추정'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'GlassCard skips BackdropFilter and boosts tint alpha when disableAnimations is true',
+    (tester) async {
+      const baseTint = Color(0x61191F28);
+      const borderColor = Colors.white24;
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: GlassCard(
+              tint: baseTint,
+              borderColor: borderColor,
+              child: Text('Reduced motion card'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(BackdropFilter), findsNothing);
+      final container = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(GlassCard),
+          matching: find.byType(Container),
+        ),
+      );
+      final decoration = container.decoration! as BoxDecoration;
+      expect(
+        decoration.color!.a,
+        closeTo((baseTint.a + 0.18).clamp(0.0, 0.92), 0.01),
+      );
     },
   );
 

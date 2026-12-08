@@ -417,13 +417,3 @@ enum PressureUnit {
   const PressureUnit(this.symbol);
   final String symbol;
 }
-
-@Riverpod()
-class PowerSaveGlass extends _$PowerSaveGlass {
-  @override
-  bool build() => false;
-
-  void toggle() => state = !state;
-
-  void setEnabled(bool enabled) => state = enabled;
-}

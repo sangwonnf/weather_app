@@ -32,7 +32,6 @@ class WeatherSceneStack extends StatelessWidget {
   final double? latitude;
   final double? longitude;
   final double? moonAgeOverride;
-  final bool powerSave;
 
   const WeatherSceneStack({
     super.key,
@@ -49,7 +48,6 @@ class WeatherSceneStack extends StatelessWidget {
     this.latitude,
     this.longitude,
     this.moonAgeOverride,
-    this.powerSave = false,
   });
 
   factory WeatherSceneStack.fromWeather({
@@ -59,7 +57,6 @@ class WeatherSceneStack extends StatelessWidget {
     required TimeOfDayBand band,
     DateTime? now,
     double? moonAgeOverride,
-    bool powerSave = false,
   }) {
     final hasStrongWindWarning = weather.weatherWarnings.any(
       (warning) =>
@@ -85,7 +82,6 @@ class WeatherSceneStack extends StatelessWidget {
       latitude: weather.latitude,
       longitude: weather.longitude,
       moonAgeOverride: moonAgeOverride,
-      powerSave: powerSave,
     );
   }
 
@@ -115,7 +111,6 @@ class WeatherSceneStack extends StatelessWidget {
               airQualityGrade: airQualityGrade,
               visibilityProvenance: visibilityProvenance,
               visibilityKm: visibilityKm,
-              powerSave: powerSave,
             ),
           ],
         ),

@@ -93,7 +93,6 @@ class CardPrecipitationCap extends StatefulWidget {
   final SceneForeground fg;
   final double? windSpeed;
   final double radius;
-  final bool powerSave;
 
   const CardPrecipitationCap({
     super.key,
@@ -102,7 +101,6 @@ class CardPrecipitationCap extends StatefulWidget {
     required this.fg,
     this.windSpeed,
     this.radius = AppSizes.radiusXL,
-    this.powerSave = false,
   });
 
   @override
@@ -169,8 +167,6 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
   bool _isTickerModeEnabled = true;
   bool _disableAnimations = false;
 
-  bool get _isAnimationPaused => _disableAnimations || widget.powerSave;
-
   CardPrecipitationProfile get _profile =>
       resolveCardPrecipitationProfile(widget.precipitationKind);
 
@@ -203,7 +199,7 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
     super.didChangeDependencies();
     _isTickerModeEnabled = TickerMode.valuesOf(context).enabled;
     _disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (_isAnimationPaused) {
+    if (_disableAnimations) {
       _syncImmediateState(initial: false);
     }
     _updateTickerRunning();
@@ -212,8 +208,7 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
   @override
   void didUpdateWidget(covariant CardPrecipitationCap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.precipitationKind != widget.precipitationKind ||
-        oldWidget.powerSave != widget.powerSave) {
+    if (oldWidget.precipitationKind != widget.precipitationKind) {
       final profile = _profile;
       if (profile.hasSnow) {
         _cachedSnowHeight = profile.maxSnowHeight;
@@ -221,9 +216,9 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
       if (profile.hasRain) {
         _cachedWetSheenAlpha = profile.wetSheenAlpha;
       }
-      if (_isAnimationPaused) {
+      if (_disableAnimations) {
         _syncImmediateState(initial: false);
-      } else if (oldWidget.precipitationKind != widget.precipitationKind) {
+      } else {
         if (profile.hasSnow && _snowLevel < 0.25) {
           _snowLevel = 0.30;
         }
@@ -257,7 +252,7 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
     if (profile.hasRain) {
       _cachedWetSheenAlpha = profile.wetSheenAlpha;
     }
-    if (_isAnimationPaused) {
+    if (_disableAnimations) {
       _snowLevel = profile.hasSnow ? 0.88 : 0.0;
       _rainWetness = profile.hasRain ? 0.85 : 0.0;
       for (final s in _splashes) {
@@ -282,7 +277,7 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
 
   void _updateTickerRunning() {
     final shouldRun =
-        _isAppActive && _isTickerModeEnabled && !_isAnimationPaused && _hasVisualActivity;
+        _isAppActive && _isTickerModeEnabled && !_disableAnimations && _hasVisualActivity;
     if (shouldRun && !_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _ticker.start();
@@ -416,7 +411,7 @@ class _CardPrecipitationCapState extends State<CardPrecipitationCap>
                   fg: widget.fg,
                   radius: widget.radius,
                   windFactor: computeWindFactor(widget.windSpeed),
-                  disableAnimations: _isAnimationPaused,
+                  disableAnimations: _disableAnimations,
                   snowMaxHeight: _cachedSnowHeight,
                   wetSheenAlpha: _cachedWetSheenAlpha,
                   getSnowLevel: () => _snowLevel,

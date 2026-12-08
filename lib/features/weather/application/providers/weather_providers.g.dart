@@ -77,21 +77,5 @@ final weatherUnitPreferencesProvider =
     );
 
 typedef _$WeatherUnitPreferences = AutoDisposeNotifier<WeatherUnits>;
-String _$powerSaveGlassHash() => r'21e6a3b15b3ea591631ff574ed762317da9d62d8';
-
-/// See also [PowerSaveGlass].
-@ProviderFor(PowerSaveGlass)
-final powerSaveGlassProvider =
-    AutoDisposeNotifierProvider<PowerSaveGlass, bool>.internal(
-      PowerSaveGlass.new,
-      name: r'powerSaveGlassProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$powerSaveGlassHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
-
-typedef _$PowerSaveGlass = AutoDisposeNotifier<bool>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

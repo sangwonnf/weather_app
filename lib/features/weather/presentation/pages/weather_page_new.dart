@@ -333,7 +333,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               scene: scene,
               band: band,
               moonAgeOverride: _previewConfig.moonAgeOverride,
-              powerSave: ref.watch(powerSaveGlassProvider),
             ),
           ),
           WeatherIconStyleScope(
@@ -602,7 +601,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     List<WeatherForecast> forecast, {
     required PrecipitationKind precipitationKind,
   }) {
-    final powerSave = ref.watch(powerSaveGlassProvider);
     return [
       if (weather.hourlyForecast.isNotEmpty) ...[
         SliverToBoxAdapter(
@@ -613,7 +611,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             windSpeed: weather.windSpeed,
             sunrise: weather.sunrise,
             sunset: weather.sunset,
-            powerSave: powerSave,
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
@@ -665,16 +662,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     ];
   }
 
-  static const String _powerSaveEnableTooltip = '절전 블러 끄기';
-  static const String _powerSaveDisableTooltip = '절전 블러 켜기';
-
-  /// 상단 바: 위치명 + 즐겨찾기/절전모드/검색
+  /// 상단 바: 위치명 + 즐겨찾기/검색
   Widget _buildTopBar(
     Weather weather,
     SceneForeground fg, {
     bool compact = false,
   }) {
-    final isPowerSave = ref.watch(powerSaveGlassProvider);
     final buttonGap = compact ? AppSizes.spaceXS : AppSizes.spaceS;
     final buttonSize = compact ? 36.0 : 40.0;
 
@@ -730,15 +723,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             ),
             SizedBox(width: buttonGap),
           ],
-          _circleIconButton(
-            key: const ValueKey('power_save_toggle'),
-            icon: isPowerSave ? Icons.battery_saver_rounded : Icons.blur_on_rounded,
-            tooltip: isPowerSave ? _powerSaveDisableTooltip : _powerSaveEnableTooltip,
-            fg: fg,
-            size: buttonSize,
-            onTap: () => ref.read(powerSaveGlassProvider.notifier).toggle(),
-          ),
-          SizedBox(width: buttonGap),
           _circleIconButton(
             icon: Icons.star_border_rounded,
             tooltip: AppStrings.openFavorites,

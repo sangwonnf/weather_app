@@ -409,7 +409,6 @@ class WeatherEffectOverlay extends StatefulWidget {
   final AirQualityGrade airQualityGrade;
   final ObservationProvenance visibilityProvenance;
   final double? visibilityKm;
-  final bool powerSave;
 
   const WeatherEffectOverlay({
     super.key,
@@ -420,7 +419,6 @@ class WeatherEffectOverlay extends StatefulWidget {
     this.airQualityGrade = AirQualityGrade.unavailable,
     this.visibilityProvenance = ObservationProvenance.unavailable,
     this.visibilityKm,
-    this.powerSave = false,
   });
 
   @override
@@ -531,7 +529,7 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
     super.didChangeDependencies();
     _isTickerModeEnabled = TickerMode.valuesOf(context).enabled;
     _disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (_disableAnimations || widget.powerSave) {
+    if (_disableAnimations) {
       _cloudPhase = 0.35;
       _rainPhase = 0.35;
       _snowPhase = 0.35;
@@ -544,13 +542,10 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
   @override
   void didUpdateWidget(covariant WeatherEffectOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncActivePrecipitationConfigs(immediate: _disableAnimations || widget.powerSave);
-    if (widget.scene != WeatherScene.thunderstorm || widget.powerSave) {
+    _syncActivePrecipitationConfigs(immediate: _disableAnimations);
+    if (widget.scene != WeatherScene.thunderstorm) {
       _lightningAlpha = 0.0;
       _lightningTimer = 0.0;
-    }
-    if (oldWidget.powerSave != widget.powerSave) {
-      _updateTickerRunning();
     }
   }
 
@@ -653,8 +648,7 @@ class _WeatherEffectOverlayState extends State<WeatherEffectOverlay>
   }
 
   void _updateTickerRunning() {
-    final shouldRun =
-        _isAppActive && _isTickerModeEnabled && !_disableAnimations && !widget.powerSave;
+    final shouldRun = _isAppActive && _isTickerModeEnabled && !_disableAnimations;
     if (shouldRun && !_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _ticker.start();

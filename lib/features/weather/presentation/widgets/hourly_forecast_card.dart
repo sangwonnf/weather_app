@@ -18,7 +18,6 @@ class HourlyForecastCard extends StatelessWidget {
   final double? windSpeed;
   final DateTime? sunrise;
   final DateTime? sunset;
-  final bool powerSave;
 
   const HourlyForecastCard({
     super.key,
@@ -29,7 +28,6 @@ class HourlyForecastCard extends StatelessWidget {
     this.windSpeed,
     this.sunrise,
     this.sunset,
-    this.powerSave = false,
   });
 
   @override
@@ -53,7 +51,6 @@ class HourlyForecastCard extends StatelessWidget {
         windSpeed: windSpeed,
         fg: fg,
         radius: AppSizes.radiusXL,
-        powerSave: powerSave,
         child: GlassCard(
           radius: AppSizes.radiusXL,
           tint: fg.glassTint,
