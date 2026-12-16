@@ -846,6 +846,12 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             color: fg.heroPrimary,
             shadows: fg.heroShadows,
           );
+    final secondaryMetricStyle = AppTextStyles.bodyMedium.copyWith(
+      fontWeight: FontWeight.w500,
+      height: 1.4,
+      color: fg.heroSecondary,
+      shadows: fg.heroShadows,
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -877,19 +883,22 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             style: tempStyle,
           ),
           const SizedBox(height: AppSizes.spaceXS),
-          Text(
-            '${AppStrings.todayHigh} $maxTemperature / ${AppStrings.todayLow} $minTemperature',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: fg.heroSecondary,
-              shadows: fg.heroShadows,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${AppStrings.feelsLike} $feelsLike',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: fg.heroSecondary,
-              shadows: fg.heroShadows,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${AppStrings.todayHigh} $maxTemperature / ${AppStrings.todayLow} $minTemperature',
+                  style: secondaryMetricStyle,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${AppStrings.feelsLike} $feelsLike',
+                  style: secondaryMetricStyle,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSizes.spaceS),

@@ -67,6 +67,10 @@ class _FakeWeatherRepository implements WeatherRepository {
 }
 
 Weather _sampleWeather({
+  double temperature = 26,
+  double? maxTemperature = 29,
+  double? minTemperature = 20,
+  double? feelsLike = 27,
   String condition = 'sunny',
   String skyCondition = 'clear',
   String precipitationType = 'none',
@@ -84,12 +88,12 @@ Weather _sampleWeather({
     location: '서울특별시 종로구',
     latitude: 37.5665,
     longitude: 126.9780,
-    temperature: 26,
+    temperature: temperature,
     condition: condition,
     description: '맑음',
-    maxTemperature: 29,
-    minTemperature: 20,
-    feelsLike: 27,
+    maxTemperature: maxTemperature,
+    minTemperature: minTemperature,
+    feelsLike: feelsLike,
     humidity: 60,
     windSpeed: windSpeed,
     windDirection: windDirection,
@@ -648,6 +652,114 @@ void main() {
       await tester.pump();
       expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    },
+  );
+
+  testWidgets(
+    'Hero high/low & feels-like text stay single-line and overflow-free on 360dp portrait and landscape compact at 1.3x~1.5x textScaler',
+    (tester) async {
+      final weather = _sampleWeather(
+        temperature: -15,
+        maxTemperature: -12,
+        minTemperature: -21,
+        feelsLike: -26,
+      );
+      final repo = _FakeWeatherRepository(weather: weather);
+
+      final scenarios = <({Size size, double scale, bool landscapeCompact})>[
+        (size: const Size(360, 800), scale: 1.3, landscapeCompact: false),
+        (size: const Size(360, 800), scale: 1.5, landscapeCompact: false),
+        (size: const Size(800, 360), scale: 1.3, landscapeCompact: true),
+        (size: const Size(800, 360), scale: 1.5, landscapeCompact: true),
+        (size: const Size(600, 360), scale: 1.5, landscapeCompact: true),
+      ];
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final scenario in scenarios) {
+        tester.view.physicalSize = scenario.size;
+        tester.view.devicePixelRatio = 1.0;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [weatherRepositoryProvider.overrideWithValue(repo)],
+            child: MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(
+                  size: scenario.size,
+                  textScaler: TextScaler.linear(scenario.scale),
+                  disableAnimations: true,
+                ),
+                child: const WeatherPageNew(
+                  routeArgs: WeatherRouteArgs(
+                    latitude: 37.5665,
+                    longitude: 126.9780,
+                    address: '서울특별시 종로구',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${scenario.size} @ ${scenario.scale}x',
+        );
+
+        final highLowFinder = find.text('오늘 최고 -12° / 최저 -21°');
+        final feelsLikeFinder = find.text('체감온도 -26°');
+        expect(highLowFinder, findsOneWidget);
+        expect(feelsLikeFinder, findsOneWidget);
+
+        final highLowText = tester.widget<Text>(highLowFinder);
+        final feelsLikeText = tester.widget<Text>(feelsLikeFinder);
+        final conditionText = tester.widget<Text>(find.text('맑음'));
+        final tempText = tester.widget<Text>(find.text('-15°'));
+
+        for (final text in [highLowText, feelsLikeText]) {
+          expect(text.style?.fontSize, 15.0);
+          expect(text.style?.fontWeight, FontWeight.w500);
+          expect(text.style?.height, 1.4);
+          expect(
+            text.style!.fontSize!,
+            lessThan(conditionText.style!.fontSize!),
+          );
+          expect(
+            text.style!.fontSize!,
+            lessThan(tempText.style!.fontSize!),
+          );
+        }
+
+        final highLowRect = tester.getRect(highLowFinder);
+        final feelsLikeRect = tester.getRect(feelsLikeFinder);
+        final maxRight = scenario.landscapeCompact
+            ? scenario.size.width * 0.42 + 0.1
+            : scenario.size.width + 0.1;
+
+        expect(highLowRect.left, greaterThanOrEqualTo(0));
+        expect(highLowRect.right, lessThanOrEqualTo(maxRight));
+        expect(feelsLikeRect.left, greaterThanOrEqualTo(0));
+        expect(feelsLikeRect.right, lessThanOrEqualTo(maxRight));
+        expect(feelsLikeRect.top, greaterThanOrEqualTo(highLowRect.bottom - 0.1));
+
+        // Single-line guard: rendered height stays close to one scaled line
+        // rather than wrapping onto two lines.
+        final maxSingleLineHeight = 15.0 * 1.4 * scenario.scale * 1.35;
+        expect(
+          highLowRect.height,
+          lessThanOrEqualTo(maxSingleLineHeight),
+          reason: '${scenario.size} @ ${scenario.scale}x high/low wrapped',
+        );
+        expect(
+          feelsLikeRect.height,
+          lessThanOrEqualTo(maxSingleLineHeight),
+          reason: '${scenario.size} @ ${scenario.scale}x feels-like wrapped',
+        );
+      }
     },
   );
 }

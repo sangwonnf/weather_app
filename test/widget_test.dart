@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weather_app/app/bootstrap/app_provider_overrides.dart';
 import 'package:weather_app/core/constants/app_colors.dart';
 import 'package:weather_app/core/constants/app_strings.dart';
+import 'package:weather_app/core/theme/app_text_styles.dart';
 import 'package:weather_app/features/weather/api/weather_route.dart';
 import 'package:weather_app/features/weather/application/providers/weather_providers.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
@@ -122,9 +123,31 @@ void main() {
     );
     await tester.pump();
 
-    final highLow = tester.getTopLeft(find.text('오늘 최고 28° / 최저 21°'));
-    final feelsLike = tester.getTopLeft(find.text('체감온도 25°'));
+    final highLowFinder = find.text('오늘 최고 28° / 최저 21°');
+    final feelsLikeFinder = find.text('체감온도 25°');
+    final highLow = tester.getTopLeft(highLowFinder);
+    final feelsLike = tester.getTopLeft(feelsLikeFinder);
     expect(feelsLike.dy, greaterThan(highLow.dy));
+
+    final highLowText = tester.widget<Text>(highLowFinder);
+    final feelsLikeText = tester.widget<Text>(feelsLikeFinder);
+    final conditionText = tester.widget<Text>(find.text('맑음'));
+    final tempText = tester.widget<Text>(find.text('23°'));
+
+    for (final text in [highLowText, feelsLikeText]) {
+      expect(text.style?.fontSize, AppTextStyles.bodyMedium.fontSize);
+      expect(text.style?.fontSize, 15.0);
+      expect(text.style?.fontWeight, FontWeight.w500);
+      expect(text.style?.height, 1.4);
+      expect(
+        text.style!.fontSize!,
+        lessThan(conditionText.style!.fontSize!),
+      );
+      expect(
+        text.style!.fontSize!,
+        lessThan(tempText.style!.fontSize!),
+      );
+    }
   });
 
   testWidgets('shows daily forecast after the separate request completes', (
