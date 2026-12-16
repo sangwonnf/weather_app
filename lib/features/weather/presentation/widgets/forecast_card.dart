@@ -49,6 +49,11 @@ class _ForecastCardState extends State<ForecastCard> {
   @override
   Widget build(BuildContext context) {
     final range = _resolveGlobalRange(widget.forecast);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final animDuration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    const animCurve = Curves.easeOutCubic;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenPaddingH),
@@ -56,24 +61,57 @@ class _ForecastCardState extends State<ForecastCard> {
         radius: AppSizes.radiusXL,
         tint: widget.fg.glassTint,
         borderColor: widget.fg.glassBorder,
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+        padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              AppStrings.weatherForecast,
-              style: AppTextStyles.titleMedium.copyWith(
-                color: widget.fg.textPrimary,
-                fontWeight: FontWeight.w700,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                AppStrings.weatherForecast,
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: widget.fg.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 6),
             for (int i = 0; i < widget.forecast.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: widget.fg.dividerColor),
-              _buildForecastItem(widget.forecast[i], i == 0, range),
+              if (i > 0)
+                _buildDivider(
+                  hidden:
+                      _isSameDate(_expandedDate, widget.forecast[i - 1].date) ||
+                      _isSameDate(_expandedDate, widget.forecast[i].date),
+                  duration: animDuration,
+                  curve: animCurve,
+                ),
+              _buildForecastItem(
+                widget.forecast[i],
+                i == 0,
+                range,
+                disableAnimations: disableAnimations,
+                animDuration: animDuration,
+                animCurve: animCurve,
+              ),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildDivider({
+    required bool hidden,
+    required Duration duration,
+    required Curve curve,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: AnimatedOpacity(
+        opacity: hidden ? 0.0 : 1.0,
+        duration: duration,
+        curve: curve,
+        child: Divider(height: 1, color: widget.fg.dividerColor),
       ),
     );
   }
@@ -92,138 +130,181 @@ class _ForecastCardState extends State<ForecastCard> {
   Widget _buildForecastItem(
     WeatherForecast item,
     bool isToday,
-    (double, double)? globalRange,
-  ) {
+    (double, double)? globalRange, {
+    required bool disableAnimations,
+    required Duration animDuration,
+    required Curve animCurve,
+  }) {
     final canExpand = item.hourlyForecast.isNotEmpty;
     final isExpanded = _isSameDate(_expandedDate, item.date);
     final maxPop = _maxPrecipitationProbability(item.hourlyForecast);
     final subtitleText = _buildDailySubtitle(maxPop: maxPop);
-    final todayColor = widget.fg.accentButter;
+    final emphasizeWeekday = isToday || isExpanded;
     final showRangeBar =
         globalRange != null && MediaQuery.textScalerOf(context).scale(1.0) <= 1.2;
+    final expandedTint = widget.fg.isDark
+        ? Colors.white.withValues(alpha: 0.065)
+        : const Color(0xFF121822).withValues(alpha: 0.055);
 
-    return Column(
-      children: [
-        Semantics(
-          button: canExpand,
-          expanded: canExpand ? isExpanded : null,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: canExpand
-                  ? () => setState(() {
-                      _expandedDate = isExpanded ? null : item.date;
-                    })
-                  : null,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSizes.paddingM - 2,
-                ),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _formatDate(item.date),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.titleSmall.copyWith(
-                              color: isToday ? todayColor : widget.fg.textPrimary,
-                              fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            '${item.date.month}/${item.date.day}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              fontSize: 11,
-                              height: 1.15,
-                              color: widget.fg.textTertiary,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSizes.spaceS),
-                    WeatherIcon(condition: item.condition, size: 24),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            localizedWeatherCondition(item.condition),
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: widget.fg.textSecondary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (subtitleText != null)
+    return AnimatedContainer(
+      key: ValueKey(
+        'forecast_item_block_${item.date.year}_${item.date.month}_${item.date.day}',
+      ),
+      duration: animDuration,
+      curve: animCurve,
+      margin: isExpanded ? const EdgeInsets.symmetric(vertical: 4) : EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: isExpanded ? expandedTint : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Semantics(
+            button: canExpand,
+            expanded: canExpand ? isExpanded : null,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: canExpand
+                    ? () => setState(() {
+                        _expandedDate = isExpanded ? null : item.date;
+                      })
+                    : null,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSizes.paddingM - 2,
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              subtitleText,
+                              _formatDate(item.date),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.titleSmall.copyWith(
+                                color: emphasizeWeekday
+                                    ? widget.fg.accentButter
+                                    : widget.fg.textPrimary,
+                                fontWeight: emphasizeWeekday
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              '${item.date.month}/${item.date.day}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.labelSmall.copyWith(
-                                color: widget.fg.accentSage,
+                                fontSize: 11,
+                                height: 1.15,
+                                color: widget.fg.textTertiary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSizes.spaceS),
+                      WeatherIcon(condition: item.condition, size: 24),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              localizedWeatherCondition(item.condition),
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                color: widget.fg.textSecondary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                        ],
+                            if (subtitleText != null)
+                              Text(
+                                subtitleText,
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: widget.fg.accentSage,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSizes.spaceS),
-                    Text(
-                      '${item.minTemperature.round()}°',
-                      style: AppTextStyles.titleSmall.copyWith(
-                        color: widget.fg.textTertiary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      const SizedBox(width: AppSizes.spaceS),
+                      Text(
+                        '${item.minTemperature.round()}°',
+                        style: AppTextStyles.titleSmall.copyWith(
+                          color: widget.fg.textTertiary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
-                    if (showRangeBar) ...[
-                      const SizedBox(width: 8),
-                      _TemperatureRangeBar(
-                        fg: widget.fg,
-                        minTemp: item.minTemperature,
-                        maxTemp: item.maxTemperature,
-                        globalMin: globalRange.$1,
-                        globalMax: globalRange.$2,
+                      if (showRangeBar) ...[
+                        const SizedBox(width: 8),
+                        _TemperatureRangeBar(
+                          fg: widget.fg,
+                          minTemp: item.minTemperature,
+                          maxTemp: item.maxTemperature,
+                          globalMin: globalRange.$1,
+                          globalMax: globalRange.$2,
+                        ),
+                        const SizedBox(width: 8),
+                      ] else
+                        const SizedBox(width: AppSizes.spaceM),
+                      Text(
+                        '${item.maxTemperature.round()}°',
+                        style: AppTextStyles.titleSmall.copyWith(
+                          color: widget.fg.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                    ] else
-                      const SizedBox(width: AppSizes.spaceM),
-                    Text(
-                      '${item.maxTemperature.round()}°',
-                      style: AppTextStyles.titleSmall.copyWith(
-                        color: widget.fg.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (canExpand) ...[
-                      const SizedBox(width: AppSizes.spaceXS),
-                      Icon(
-                        isExpanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: widget.fg.textTertiary,
-                        size: 20,
-                      ),
+                      if (canExpand) ...[
+                        const SizedBox(width: AppSizes.spaceXS),
+                        AnimatedRotation(
+                          turns: isExpanded ? 0.5 : 0.0,
+                          duration: animDuration,
+                          curve: animCurve,
+                          child: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: isExpanded
+                                ? widget.fg.accentButter
+                                : widget.fg.textTertiary,
+                            size: 20,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        if (isExpanded) _buildHourlyForecast(item.date, item.hourlyForecast),
-      ],
+          ClipRect(
+            child: disableAnimations
+                ? (isExpanded
+                      ? _buildHourlyForecast(item.date, item.hourlyForecast)
+                      : const SizedBox(width: double.infinity, height: 0))
+                : AnimatedSize(
+                    duration: animDuration,
+                    curve: animCurve,
+                    alignment: Alignment.topCenter,
+                    child: isExpanded
+                        ? _buildHourlyForecast(item.date, item.hourlyForecast)
+                        : const SizedBox(width: double.infinity, height: 0),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 

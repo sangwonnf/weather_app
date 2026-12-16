@@ -262,6 +262,7 @@ void main() {
   testWidgets('expands a daily forecast into its hourly forecast', (tester) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final fg = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day);
     await tester.pumpWidget(
       MaterialApp(
         home: ForecastCard(
@@ -285,17 +286,29 @@ void main() {
               ],
             ),
           ],
-          fg: SceneForeground.of(WeatherScene.clear, TimeOfDayBand.day),
+          fg: fg,
         ),
       ),
     );
 
     expect(find.text('13시'), findsNothing);
+    final initialRotation = tester.widget<AnimatedRotation>(
+      find.byType(AnimatedRotation),
+    );
+    expect(initialRotation.turns, 0.0);
+
     await tester.tap(find.text(AppStrings.today));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('13시'), findsOneWidget);
-    expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+    final expandedRotation = tester.widget<AnimatedRotation>(
+      find.byType(AnimatedRotation),
+    );
+    expect(expandedRotation.turns, 0.5);
+    final arrowIcon = tester.widget<Icon>(
+      find.byIcon(Icons.keyboard_arrow_down_rounded),
+    );
+    expect(arrowIcon.color, fg.accentButter);
   });
 
   testWidgets('opens the temporary weather icon preview', (tester) async {

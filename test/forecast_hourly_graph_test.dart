@@ -34,12 +34,14 @@ Widget _wrapHarness({
   required Widget child,
   double textScale = 1.0,
   double width = 390,
+  bool disableAnimations = false,
 }) {
   return MaterialApp(
     home: MediaQuery(
       data: MediaQueryData(
         size: Size(width, 844),
         textScaler: TextScaler.linear(textScale),
+        disableAnimations: disableAnimations,
       ),
       child: Scaffold(
         body: SizedBox(
@@ -102,7 +104,7 @@ void main() {
         matching: find.byType(InkWell),
       );
       await tester.tap(dayRow.first);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       expect(find.byType(ForecastHourlyGraph), findsOneWidget);
@@ -208,7 +210,7 @@ void main() {
           )
           .first,
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('06시 ~ 12시'), findsOneWidget);
     expect(find.text('09시 · 비 · 5° · 강수 70%'), findsNothing);
@@ -244,9 +246,10 @@ void main() {
         )
         .first;
     await tester.tap(dayRow); // collapse
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byType(ForecastHourlyGraph), findsNothing);
     await tester.tap(dayRow); // re-expand
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('09시 · 비 · 5° · 강수 70%'), findsNothing);
     expect(find.text('06시 ~ 12시'), findsOneWidget);
   });
@@ -450,7 +453,7 @@ void main() {
               )
               .first,
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
         await tester.tap(find.text('00시'));
@@ -567,7 +570,7 @@ void main() {
             )
             .first;
         await tester.tap(dayRow);
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
         final graphFinder = find.byType(ForecastHourlyGraph);
@@ -597,6 +600,288 @@ void main() {
         final spanRect = tester.getRect(find.text('06시 ~ 15시'));
         expect(rangeRect.left, closeTo(rowRect.left, 0.5));
         expect(spanRect.right, closeTo(rowRect.right, 0.5));
+      }
+    },
+  );
+
+  testWidgets(
+    'applies borderless recessed tint block, zero horizontal shift, divider fade, weekday emphasis, and arrow rotation',
+    (tester) async {
+      final now = DateTime.now();
+      final day1 = DateTime(now.year, now.month, now.day);
+      final day2 = day1.add(const Duration(days: 1));
+      final day3 = day1.add(const Duration(days: 2));
+
+      List<HourlyWeather> slotsFor(DateTime d) => [
+        HourlyWeather(
+          time: DateTime(d.year, d.month, d.day, 6),
+          temperature: 4,
+          condition: 'cloudy',
+          precipitationProbability: 10,
+        ),
+        HourlyWeather(
+          time: DateTime(d.year, d.month, d.day, 15),
+          temperature: 12,
+          condition: 'sunny',
+          precipitationProbability: 40,
+        ),
+      ];
+
+      final forecast = [
+        _buildDay(date: day1, hourlyForecast: slotsFor(day1)),
+        _buildDay(date: day2, hourlyForecast: slotsFor(day2)),
+        _buildDay(date: day3, hourlyForecast: slotsFor(day3)),
+      ];
+
+      for (final fg in [lightFg, darkFg]) {
+        final expectedTint = fg.isDark
+            ? Colors.white.withValues(alpha: 0.065)
+            : const Color(0xFF121822).withValues(alpha: 0.055);
+
+        await tester.pumpWidget(
+          _wrapHarness(
+            child: ForecastCard(
+              key: ValueKey('recessed_tint_${fg.isDark}'),
+              forecast: forecast,
+              fg: fg,
+            ),
+          ),
+        );
+
+        final blocks = find.descendant(
+          of: find.byType(ForecastCard),
+          matching: find.byType(AnimatedContainer),
+        );
+        final rows = find.descendant(
+          of: find.byType(ForecastCard),
+          matching: find.byType(InkWell),
+        );
+        final dividerOpacities = find.descendant(
+          of: find.byType(ForecastCard),
+          matching: find.byType(AnimatedOpacity),
+        );
+        final rotations = find.descendant(
+          of: find.byType(ForecastCard),
+          matching: find.byType(AnimatedRotation),
+        );
+
+        expect(blocks, findsNWidgets(3));
+        expect(rows, findsNWidgets(3));
+        expect(dividerOpacities, findsNWidgets(2));
+        expect(rotations, findsNWidgets(3));
+        expect(find.byType(ForecastHourlyGraph), findsNothing);
+
+        // Collapsed baseline: all transparent, borderless, visible dividers, zero rotation.
+        for (var i = 0; i < 3; i++) {
+          final container = tester.widget<AnimatedContainer>(blocks.at(i));
+          final decoration = container.decoration! as BoxDecoration;
+          expect(decoration.color, Colors.transparent);
+          expect(decoration.border, isNull);
+          expect(decoration.borderRadius, BorderRadius.circular(16));
+          expect(container.margin, EdgeInsets.zero);
+          expect(container.duration, const Duration(milliseconds: 240));
+
+          final rotation = tester.widget<AnimatedRotation>(rotations.at(i));
+          expect(rotation.turns, 0.0);
+        }
+        for (var i = 0; i < 2; i++) {
+          expect(
+            tester.widget<AnimatedOpacity>(dividerOpacities.at(i)).opacity,
+            1.0,
+          );
+        }
+
+        // Capture horizontal positions of day 2 row before expansion.
+        final day2RowRectBefore = tester.getRect(rows.at(1));
+        final day2WeekdayBefore = tester.getRect(find.text(AppStrings.tomorrow));
+        final day2WeekdayStyleBefore = tester
+            .widget<Text>(find.text(AppStrings.tomorrow))
+            .style!;
+        expect(day2WeekdayStyleBefore.color, fg.textPrimary);
+        expect(day2WeekdayStyleBefore.fontWeight, FontWeight.w600);
+
+        // Tap middle day (day 2) to expand.
+        await tester.tap(rows.at(1));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ForecastHourlyGraph), findsOneWidget);
+
+        // Expanded middle block has borderless recessed tint + vertical margin.
+        final expandedBlock = tester.widget<AnimatedContainer>(blocks.at(1));
+        final expandedDecoration = expandedBlock.decoration! as BoxDecoration;
+        expect(expandedDecoration.color, expectedTint);
+        expect(expandedDecoration.border, isNull);
+        expect(expandedDecoration.borderRadius, BorderRadius.circular(16));
+        expect(expandedBlock.margin, const EdgeInsets.symmetric(vertical: 4));
+
+        // Collapsed sibling blocks remain transparent and borderless.
+        for (final idx in [0, 2]) {
+          final collapsedBlock = tester.widget<AnimatedContainer>(
+            blocks.at(idx),
+          );
+          final collapsedDecoration = collapsedBlock.decoration! as BoxDecoration;
+          expect(collapsedDecoration.color, Colors.transparent);
+          expect(collapsedDecoration.border, isNull);
+          expect(collapsedBlock.margin, EdgeInsets.zero);
+        }
+
+        // Zero horizontal jump; tint block wraps 8px wider on both sides.
+        final day2RowRectAfter = tester.getRect(rows.at(1));
+        final day2WeekdayAfter = tester.getRect(find.text(AppStrings.tomorrow));
+        final day2BlockRectAfter = tester.getRect(blocks.at(1));
+        expect(day2RowRectAfter.left, closeTo(day2RowRectBefore.left, 0.01));
+        expect(day2RowRectAfter.right, closeTo(day2RowRectBefore.right, 0.01));
+        expect(day2WeekdayAfter.left, closeTo(day2WeekdayBefore.left, 0.01));
+        expect(day2BlockRectAfter.left, closeTo(day2RowRectAfter.left - 8, 0.01));
+        expect(
+          day2BlockRectAfter.right,
+          closeTo(day2RowRectAfter.right + 8, 0.01),
+        );
+
+        // Dividers directly above and below expanded middle item are hidden.
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(0)).opacity,
+          0.0,
+        );
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(1)).opacity,
+          0.0,
+        );
+
+        // Weekday emphasized with accentButter + w700; arrow rotated 0.5 with accentButter.
+        final day2WeekdayStyleAfter = tester
+            .widget<Text>(find.text(AppStrings.tomorrow))
+            .style!;
+        expect(day2WeekdayStyleAfter.color, fg.accentButter);
+        expect(day2WeekdayStyleAfter.fontWeight, FontWeight.w700);
+        expect(tester.widget<AnimatedRotation>(rotations.at(1)).turns, 0.5);
+        final day2Arrow = tester.widget<Icon>(
+          find.descendant(
+            of: rotations.at(1),
+            matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
+          ),
+        );
+        expect(day2Arrow.color, fg.accentButter);
+
+        // Expand first day instead -> divider 0 hidden, divider 1 visible.
+        await tester.tap(rows.at(0));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(0)).opacity,
+          0.0,
+        );
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(1)).opacity,
+          1.0,
+        );
+        expect(tester.widget<AnimatedRotation>(rotations.at(0)).turns, 0.5);
+        expect(tester.widget<AnimatedRotation>(rotations.at(1)).turns, 0.0);
+
+        // Collapse first day -> graph unmounted, all dividers visible, all blocks transparent.
+        await tester.tap(rows.at(0));
+        await tester.pumpAndSettle();
+        expect(find.byType(ForecastHourlyGraph), findsNothing);
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(0)).opacity,
+          1.0,
+        );
+        expect(
+          tester.widget<AnimatedOpacity>(dividerOpacities.at(1)).opacity,
+          1.0,
+        );
+        final collapsedFirst = tester.widget<AnimatedContainer>(blocks.at(0));
+        expect(
+          (collapsedFirst.decoration! as BoxDecoration).color,
+          Colors.transparent,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'respects MediaQuery.disableAnimations with Duration.zero and zero overflow at 1.0x/1.5x',
+    (tester) async {
+      final date = DateTime(2026, 12, 16);
+      final slots = [
+        HourlyWeather(
+          time: DateTime(2026, 12, 16, 6),
+          temperature: -6,
+          condition: 'snow_heavy',
+          precipitationProbability: 90,
+        ),
+        HourlyWeather(
+          time: DateTime(2026, 12, 16, 15),
+          temperature: 3,
+          condition: 'partly_cloudy',
+          precipitationProbability: 20,
+        ),
+      ];
+
+      for (final fg in [lightFg, darkFg]) {
+        for (final scale in [1.0, 1.5]) {
+          await tester.pumpWidget(
+            _wrapHarness(
+              textScale: scale,
+              disableAnimations: true,
+              child: ForecastCard(
+                key: ValueKey('disable_anim_${fg.isDark}_$scale'),
+                forecast: [
+                  _buildDay(
+                    date: date,
+                    hourlyForecast: slots,
+                    minTemperature: -6,
+                    maxTemperature: 3,
+                  ),
+                ],
+                fg: fg,
+              ),
+            ),
+          );
+
+          final block = tester.widget<AnimatedContainer>(
+            find.descendant(
+              of: find.byType(ForecastCard),
+              matching: find.byType(AnimatedContainer),
+            ),
+          );
+          final rotation = tester.widget<AnimatedRotation>(
+            find.descendant(
+              of: find.byType(ForecastCard),
+              matching: find.byType(AnimatedRotation),
+            ),
+          );
+          expect(block.duration, Duration.zero);
+          expect(rotation.duration, Duration.zero);
+          expect(
+            find.descendant(
+              of: find.byType(ForecastCard),
+              matching: find.byType(AnimatedSize),
+            ),
+            findsNothing,
+          );
+
+          final dayRow = find
+              .descendant(
+                of: find.byType(ForecastCard),
+                matching: find.byType(InkWell),
+              )
+              .first;
+          await tester.tap(dayRow);
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(ForecastHourlyGraph), findsOneWidget);
+
+          // Immediately interactive without waiting for animation frames.
+          await tester.tap(find.text('06시'));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.text('06시 · 많은 눈 · -6° · 강수 90%'), findsOneWidget);
+
+          await tester.tap(dayRow);
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(ForecastHourlyGraph), findsNothing);
+        }
       }
     },
   );

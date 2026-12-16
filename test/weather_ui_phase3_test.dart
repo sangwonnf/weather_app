@@ -332,7 +332,7 @@ void main() {
         matching: find.byType(InkWell),
       );
       await tester.tap(inkWell.first);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       // Verify _DetailTile uses ConstrainedBox(minHeight: 104)
