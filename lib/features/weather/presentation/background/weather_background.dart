@@ -518,122 +518,66 @@ class _MoonPhasePainter extends CustomPainter {
     final isNewMoon = illum < 0.018;
     final discRect = Rect.fromCircle(center: Offset.zero, radius: r);
 
+    if (isNewMoon) {
+      return;
+    }
+
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(tiltRadians);
 
-    final litPath = isNewMoon ? null : _buildSphericalLitPath(r, phase, illum);
-    final unlitPath = isNewMoon
-        ? (Path()..addOval(discRect))
-        : (illum < 0.992 ? _buildUnlitPath(r, phase, illum) : null);
+    final litPath = _buildSphericalLitPath(r, phase, illum);
+    final illumCurve = math.pow(illum, 0.80).toDouble();
 
-    // 1. Illumination-scaled atmospheric halo radiated from the sunlit hemisphere,
-    // masked softly out of the unlit disc so glow never bleeds through the dark center.
-    if (litPath != null) {
-      final illumCurve = math.pow(illum, 0.72).toDouble();
-      final haloBounds = Rect.fromCircle(center: Offset.zero, radius: r * 3.8);
-      canvas.saveLayer(haloBounds, Paint());
+    // 1. Illumination-scaled atmospheric halo radiated softly from the sunlit
+    // hemisphere and limb without any dark disc fill or unlit cutout, so the
+    // unlit side reveals the night sky gradient seamlessly.
+    final haloShift = Offset(litDir * r * 0.58 * (1.0 - illum), 0);
+    final ambientRadius = r * (1.45 + 1.35 * illum);
+    canvas.drawCircle(
+      haloShift,
+      ambientRadius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            glowColor.withValues(alpha: 0.15 * illumCurve),
+            glowColor.withValues(alpha: 0.055 * illumCurve),
+            glowColor.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.52, 1.0],
+        ).createShader(Rect.fromCircle(center: haloShift, radius: ambientRadius)),
+    );
 
-      // Wide ambient sky scattering biased cleanly toward the sunlit side.
-      final haloShift = Offset(litDir * r * 0.48 * (1.0 - illum), 0);
-      final ambientRadius = r * (1.60 + 1.25 * illum);
-      canvas.drawCircle(
-        haloShift,
-        ambientRadius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              glowColor.withValues(alpha: 0.03 + 0.16 * illumCurve),
-              glowColor.withValues(alpha: 0.01 + 0.06 * illumCurve),
-              glowColor.withValues(alpha: 0.0),
-            ],
-            stops: const [0.0, 0.55, 1.0],
-          ).createShader(Rect.fromCircle(center: haloShift, radius: ambientRadius)),
-      );
+    // Soft directional atmospheric glow originating directly from the lit shape,
+    // biased toward the sunlit limb so glow falls off smoothly into the sky.
+    canvas.save();
+    canvas.translate(litDir * r * 0.14 * (1.0 - illum), 0);
+    canvas.drawPath(
+      litPath,
+      Paint()
+        ..color = glowColor.withValues(alpha: 0.28 * illumCurve)
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          r * (0.26 + 0.38 * illum),
+        ),
+    );
+    canvas.restore();
 
-      // Soft directional atmospheric glow originating directly from the lit shape,
-      // gently offset toward the sunlit limb so gibbous dark slivers stay clean.
-      canvas.save();
-      canvas.translate(litDir * r * 0.10 * (1.0 - illum), 0);
-      canvas.drawPath(
-        litPath,
-        Paint()
-          ..color = glowColor.withValues(alpha: 0.07 + 0.28 * illumCurve)
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            r * (0.34 + 0.36 * illum),
-          ),
-      );
-      canvas.restore();
+    // Tighter luminous bloom hugging the sunlit limb.
+    canvas.save();
+    canvas.translate(litDir * r * 0.04 * (1.0 - illum), 0);
+    canvas.drawPath(
+      litPath,
+      Paint()
+        ..color = moonColor.withValues(alpha: 0.14 * illumCurve)
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          r * (0.08 + 0.09 * illum),
+        ),
+    );
+    canvas.restore();
 
-      // Tighter luminous bloom hugging only the sunlit limb.
-      canvas.drawPath(
-        litPath,
-        Paint()
-          ..color = moonColor.withValues(alpha: 0.05 + 0.15 * illumCurve)
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            r * (0.10 + 0.09 * illum),
-          ),
-      );
-
-      // Erase inward halo bleed over the unlit hemisphere with a smooth feather.
-      if (unlitPath != null) {
-        canvas.drawPath(
-          unlitPath,
-          Paint()
-            ..blendMode = BlendMode.dstOut
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.055)
-            ..color = Colors.black,
-        );
-      }
-
-      canvas.restore();
-    }
-
-    // 2. Ultra-low-contrast dark lunar sphere (earthshine / 지구조) centered on the
-    // disc so its outer edge feathers smoothly into the night sky with zero stroke ring.
-    final earthshineWeight = math.pow((1.0 - illum).clamp(0.0, 1.0), 1.25).toDouble();
-    final darkSpherePaint = Paint()
-      ..shader = RadialGradient(
-        center: Alignment.center,
-        radius: 1.0,
-        colors: isNewMoon
-            ? [
-                const Color(0xFF0F182D).withValues(alpha: 0.17),
-                const Color(0xFF14203A).withValues(alpha: 0.11),
-                const Color(0xFF1A2847).withValues(alpha: 0.03),
-                const Color(0xFF1A2847).withValues(alpha: 0.0),
-              ]
-            : [
-                const Color(0xFF111D36).withValues(alpha: 0.05 + 0.12 * earthshineWeight),
-                const Color(0xFF172645).withValues(alpha: 0.04 + 0.09 * earthshineWeight),
-                const Color(0xFF1D2E50).withValues(alpha: 0.01 + 0.04 * earthshineWeight),
-                const Color(0xFF1D2E50).withValues(alpha: 0.0),
-              ],
-        stops: const [0.0, 0.62, 0.90, 1.0],
-      ).createShader(discRect);
-    canvas.drawCircle(Offset.zero, r, darkSpherePaint);
-
-    // Whisper-soft earthshine maria texture on the unlit sphere (strongest on crescents).
-    if (isNewMoon || earthshineWeight > 0.12) {
-      canvas.save();
-      canvas.clipPath(Path()..addOval(discRect));
-      _paintMaria(
-        canvas,
-        r,
-        baseColor: const Color(0xFF0A1121),
-        intensityScale: isNewMoon ? 0.14 : 0.16 * earthshineWeight,
-      );
-      canvas.restore();
-    }
-
-    if (litPath == null) {
-      canvas.restore();
-      return;
-    }
-
-    // 3. Clipped spherical lit surface (exact terminator curve, no Path.combine seams).
+    // 2. Clipped spherical lit surface (exact terminator curve, no Path.combine seams).
     canvas.save();
     canvas.clipPath(litPath);
 
@@ -657,7 +601,7 @@ class _MoonPhasePainter extends CustomPainter {
     // Restrained blurred craters & gentle highland ray glow.
     _paintCraters(canvas, r);
 
-    // 4. Continuous blurred terminator penumbra with pole fade-out so cusps stay crisp.
+    // 3. Continuous blurred terminator penumbra with pole fade-out so cusps stay crisp.
     if (illum < 0.96) {
       final terminatorPath = _buildTerminatorPath(r, phase);
       final litWidthFactor = (illum * 2.2).clamp(0.0, 1.0);
@@ -702,7 +646,7 @@ class _MoonPhasePainter extends CustomPainter {
       );
     }
 
-    // 5. Delicate sunlit limb rim highlight fading smoothly to alpha=0 at both poles.
+    // 4. Delicate sunlit limb rim highlight fading smoothly to alpha=0 at both poles.
     final limbArcRect = Rect.fromCircle(center: Offset.zero, radius: r - 0.55);
     if (illum >= 0.992) {
       canvas.drawCircle(
@@ -853,31 +797,6 @@ class _MoonPhasePainter extends CustomPainter {
     final rx = r * cosPhi.abs();
 
     final path = Path()..arcTo(rect, -math.pi / 2, waxing ? math.pi : -math.pi, false);
-
-    if (rx < 0.35) {
-      path.lineTo(0, -r);
-    } else {
-      final terminatorClockwise = waxing ? cosPhi < 0 : cosPhi > 0;
-      path.arcToPoint(
-        Offset(0, -r),
-        radius: Radius.elliptical(rx, r),
-        clockwise: terminatorClockwise,
-      );
-    }
-    return path..close();
-  }
-
-  Path _buildUnlitPath(double r, double phase, double illum) {
-    final rect = Rect.fromCircle(center: Offset.zero, radius: r);
-    if (illum >= 0.992) {
-      return Path();
-    }
-
-    final waxing = phase <= 0.5;
-    final cosPhi = math.cos(2 * math.pi * phase);
-    final rx = r * cosPhi.abs();
-
-    final path = Path()..arcTo(rect, -math.pi / 2, waxing ? -math.pi : math.pi, false);
 
     if (rx < 0.35) {
       path.lineTo(0, -r);

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -787,6 +788,185 @@ void main() {
         expect(tester.takeException(), isNull);
         final liveStage = resolveMoonPhase(now).stage;
         expect(find.byKey(ValueKey('moon_${liveStage.name}')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'unlit lunar area stays transparent to sky gradient with no dark disc or cutout edge',
+      (tester) async {
+        final now = DateTime(2026, 12, 16, 21, 0);
+        final palette = paletteFor(WeatherScene.clear, TimeOfDayBand.night);
+        const canvasSize = Size(180, 180);
+        const moonSize = Size(76, 76);
+        const moonOrigin = Offset(52, 52); // centers 76x76 moon at (90, 90)
+
+        Future<List<int>> renderPixels(CustomPainter? moonPainter) async {
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          canvas.drawRect(
+            Offset.zero & canvasSize,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: palette.skyGradient,
+              ).createShader(Offset.zero & canvasSize),
+          );
+          if (moonPainter != null) {
+            canvas.save();
+            canvas.translate(moonOrigin.dx, moonOrigin.dy);
+            moonPainter.paint(canvas, moonSize);
+            canvas.restore();
+          }
+          final image = await recorder.endRecording().toImage(
+            canvasSize.width.toInt(),
+            canvasSize.height.toInt(),
+          );
+          final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          image.dispose();
+          return byteData!.buffer.asUint8List();
+        }
+
+        final pureSky = await tester.runAsync(() => renderPixels(null));
+        expect(pureSky, isNotNull);
+
+        Future<CustomPainter> extractPainter({double? moonAgeOverride}) async {
+          final info = moonAgeOverride != null
+              ? moonPhaseForAge(moonAgeOverride)
+              : resolveMoonPhase(now);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: const MediaQueryData(disableAnimations: true),
+                child: WeatherBackground(
+                  scene: WeatherScene.clear,
+                  band: TimeOfDayBand.night,
+                  now: now,
+                  latitude: 37.5665,
+                  longitude: 126.9780,
+                  moonAgeOverride: moonAgeOverride,
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          final moonFinder = find.byKey(ValueKey('moon_${info.stage.name}'));
+          final paintWidget = tester.widget<CustomPaint>(
+            find.descendant(of: moonFinder, matching: find.byType(CustomPaint)),
+          );
+          return paintWidget.painter!;
+        }
+
+        // 1. New moon (0.2d) must leave the sky gradient 100% untouched.
+        final newMoonPainter = await extractPainter(moonAgeOverride: 0.2);
+        final newMoonPixels = await tester.runAsync(() => renderPixels(newMoonPainter));
+        expect(
+          newMoonPixels,
+          equals(pureSky),
+          reason: 'New moon (0.2d) should render completely transparent over sky',
+        );
+
+        // 2. All partial and full phases must never paint darker than the sky,
+        //    and unlit limb boundaries must have no circular cutout discontinuity.
+        final cases = <({String label, double? age})>[
+          (label: '1.5d', age: 1.5),
+          (label: '4.0d', age: 4.0),
+          (label: '7.4d', age: 7.4),
+          (label: '11.0d', age: 11.0),
+          (label: '14.8d', age: 14.8),
+          (label: '18.5d', age: 18.5),
+          (label: '22.1d', age: 22.1),
+          (label: '26.0d', age: 26.0),
+          (label: 'live 2026-12-16', age: null),
+        ];
+
+        int pixelIdx(int x, int y) => (y * canvasSize.width.toInt() + x) * 4;
+
+        for (final testCase in cases) {
+          final info = testCase.age != null
+              ? moonPhaseForAge(testCase.age!)
+              : resolveMoonPhase(now);
+          final pos = resolveMoonPosition(
+            moonPhase: info,
+            now: now,
+            latitude: 37.5665,
+            longitude: 126.9780,
+            useLiveAstronomy: testCase.age == null,
+          );
+          final painter = await extractPainter(moonAgeOverride: testCase.age);
+          final pixels = await tester.runAsync(() => renderPixels(painter));
+          expect(pixels, isNotNull);
+
+          // Never darker than pure sky gradient at any pixel.
+          var darkerPixels = 0;
+          for (var i = 0; i < pixels!.length; i += 4) {
+            final skySum = pureSky![i] + pureSky[i + 1] + pureSky[i + 2];
+            final pxSum = pixels[i] + pixels[i + 1] + pixels[i + 2];
+            if (pxSum < skySum) {
+              darkerPixels++;
+            }
+          }
+          expect(
+            darkerPixels,
+            0,
+            reason:
+                '${testCase.label} should not darken any sky pixel (no dark unlit disc)',
+          );
+
+          final litDir = info.phaseFraction <= 0.5 ? 1.0 : -1.0;
+          final cosT = math.cos(pos.tiltRadians);
+          final sinT = math.sin(pos.tiltRadians);
+
+          // Lit limb sample must be noticeably brighter than the sky.
+          final litSampleR = info.illumination < 0.05 ? 36.5 : 30.0;
+          final lx = (90 + litDir * litSampleR * cosT).round();
+          final ly = (90 + litDir * litSampleR * sinT).round();
+          final lIdx = pixelIdx(lx, ly);
+          final litSum = pixels[lIdx] + pixels[lIdx + 1] + pixels[lIdx + 2];
+          final litSkySum = pureSky![lIdx] + pureSky[lIdx + 1] + pureSky[lIdx + 2];
+          expect(
+            litSum - litSkySum,
+            greaterThan(200),
+            reason: '${testCase.label} lit surface should remain brightly rendered',
+          );
+
+          // On crescent/quarter phases, verify smooth unlit limb (no dstOut edge).
+          if (info.illumination <= 0.55) {
+            final unlitDir = -litDir;
+            final insideX = (90 + unlitDir * 33 * cosT).round();
+            final insideY = (90 + unlitDir * 33 * sinT).round();
+            final outsideX = (90 + unlitDir * 43 * cosT).round();
+            final outsideY = (90 + unlitDir * 43 * sinT).round();
+            final inIdx = pixelIdx(insideX, insideY);
+            final outIdx = pixelIdx(outsideX, outsideY);
+            for (var ch = 0; ch < 3; ch++) {
+              final inDelta = pixels[inIdx + ch] - pureSky[inIdx + ch];
+              final outDelta = pixels[outIdx + ch] - pureSky[outIdx + ch];
+              expect(
+                (inDelta - outDelta).abs(),
+                lessThanOrEqualTo(3),
+                reason:
+                    '${testCase.label} unlit limb should transition smoothly into sky without cutout edge',
+              );
+            }
+          }
+
+          // On crescents, unlit center stays tightly matched to the pure sky.
+          if (info.illumination <= 0.25) {
+            final unlitDir = -litDir;
+            final cx = (90 + unlitDir * 20 * cosT).round();
+            final cy = (90 + unlitDir * 20 * sinT).round();
+            final cIdx = pixelIdx(cx, cy);
+            for (var ch = 0; ch < 3; ch++) {
+              expect(
+                (pixels[cIdx + ch] - pureSky[cIdx + ch]).abs(),
+                lessThanOrEqualTo(3),
+                reason:
+                    '${testCase.label} unlit crescent interior should match sky background',
+              );
+            }
+          }
+        }
       },
     );
   });
