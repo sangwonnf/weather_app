@@ -10,6 +10,7 @@ import 'package:weather_app/features/weather/domain/entities/weather_warning.dar
 import 'package:weather_app/features/weather/domain/solar_times.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_palette.dart';
+import 'package:weather_app/features/weather/presentation/background/weather_background.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_effect_overlay.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
 
@@ -696,6 +697,96 @@ void main() {
         expect(moon.altitudeRadians.isFinite, isTrue);
         expect(moon.azimuthRadians.isFinite, isTrue);
         expect(moon.parallacticAngleRadians.isFinite, isTrue);
+      },
+    );
+
+    testWidgets(
+      'WeatherBackground renders all lunar phases (0.2d..26.0d and live) cleanly without exceptions',
+      (tester) async {
+        final now = DateTime(2026, 12, 16, 21, 0);
+        const phaseAges = <double>[
+          0.2,
+          1.5,
+          4.0,
+          7.4,
+          11.0,
+          14.8,
+          18.5,
+          22.1,
+          26.0,
+        ];
+
+        CustomPainter? previousPainter;
+        for (final age in phaseAges) {
+          final expectedPhase = moonPhaseForAge(age);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: const MediaQueryData(disableAnimations: true),
+                child: WeatherBackground(
+                  scene: WeatherScene.clear,
+                  band: TimeOfDayBand.night,
+                  now: now,
+                  latitude: 37.5665,
+                  longitude: 126.9780,
+                  moonAgeOverride: age,
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Lunar age ${age}d should paint without throwing',
+          );
+          final moonFinder = find.byKey(ValueKey('moon_${expectedPhase.stage.name}'));
+          expect(
+            moonFinder,
+            findsOneWidget,
+            reason: 'Lunar age ${age}d should mount moon_${expectedPhase.stage.name}',
+          );
+
+          final paintWidget = tester.widget<CustomPaint>(
+            find.descendant(of: moonFinder, matching: find.byType(CustomPaint)),
+          );
+          final painter = paintWidget.painter;
+          expect(painter, isNotNull);
+          if (previousPainter != null) {
+            expect(
+              painter!.shouldRepaint(previousPainter),
+              isTrue,
+              reason: 'Phase transition to ${age}d should trigger repaint',
+            );
+          }
+          expect(
+            painter!.shouldRepaint(painter),
+            isFalse,
+            reason: 'Identical painter state at ${age}d should not repaint',
+          );
+          previousPainter = painter;
+        }
+
+        // Also verify live astronomical resolution and translucent night scene (partlyCloudy).
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: WeatherBackground(
+                scene: WeatherScene.partlyCloudy,
+                band: TimeOfDayBand.night,
+                now: now,
+                latitude: 37.5665,
+                longitude: 126.9780,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final liveStage = resolveMoonPhase(now).stage;
+        expect(find.byKey(ValueKey('moon_${liveStage.name}')), findsOneWidget);
       },
     );
   });

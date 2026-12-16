@@ -386,17 +386,6 @@ class _Celestial extends StatelessWidget {
   }
 }
 
-class _LunarMare {
-  final double dx;
-  final double dy;
-  final double rx;
-  final double ry;
-  final double angle;
-  final double opacity;
-
-  const _LunarMare(this.dx, this.dy, this.rx, this.ry, this.angle, this.opacity);
-}
-
 class _LunarCrater {
   final double dx;
   final double dy;
@@ -426,29 +415,96 @@ class _MoonPhasePainter extends CustomPainter {
     required this.tiltRadians,
   });
 
-  // Astronomically inspired lunar maria positions in normalized disc coords [-1, 1].
-  static const List<_LunarMare> _maria = [
-    _LunarMare(-0.24, -0.26, 0.30, 0.25, -0.25, 0.23), // Mare Imbrium
-    _LunarMare(-0.50, -0.02, 0.24, 0.34, 0.16, 0.21), // Oceanus Procellarum
-    _LunarMare(0.18, -0.28, 0.22, 0.20, 0.10, 0.21), // Mare Serenitatis
-    _LunarMare(0.30, -0.02, 0.25, 0.21, -0.35, 0.23), // Mare Tranquillitatis
-    _LunarMare(0.48, 0.18, 0.19, 0.18, 0.20, 0.19), // Mare Fecunditatis
-    _LunarMare(0.64, -0.18, 0.13, 0.11, -0.15, 0.25), // Mare Crisium
-    _LunarMare(0.28, 0.25, 0.14, 0.13, 0.0, 0.17), // Mare Nectaris
-    _LunarMare(-0.22, 0.32, 0.22, 0.17, 0.22, 0.19), // Mare Nubium
-    _LunarMare(-0.46, 0.32, 0.14, 0.13, -0.10, 0.18), // Mare Humorum
-    _LunarMare(-0.06, -0.58, 0.34, 0.09, -0.08, 0.15), // Mare Frigoris
+  // Organically connected lunar maria silhouettes in normalized disc coords [-1, 1]:
+  // Western complex (Oceanus Procellarum + Mare Imbrium + Nubium + Humorum + Frigoris).
+  static const List<Offset> _westMareComplex = [
+    Offset(-0.36, -0.66),
+    Offset(0.08, -0.62),
+    Offset(0.03, -0.46),
+    Offset(-0.02, -0.26),
+    Offset(-0.16, -0.07),
+    Offset(-0.03, 0.12),
+    Offset(-0.10, 0.38),
+    Offset(-0.34, 0.48),
+    Offset(-0.56, 0.36),
+    Offset(-0.66, 0.14),
+    Offset(-0.75, -0.14),
+    Offset(-0.64, -0.44),
   ];
 
-  // Subtle craters & bright highland ejecta points for telescopic surface texture.
+  // Eastern complex (Mare Serenitatis + Tranquillitatis + Fecunditatis + Nectaris).
+  static const List<Offset> _eastMareComplex = [
+    Offset(0.12, -0.48),
+    Offset(0.40, -0.42),
+    Offset(0.36, -0.19),
+    Offset(0.56, -0.05),
+    Offset(0.66, 0.16),
+    Offset(0.52, 0.36),
+    Offset(0.36, 0.25),
+    Offset(0.30, 0.40),
+    Offset(0.14, 0.32),
+    Offset(0.16, 0.08),
+    Offset(0.06, -0.15),
+    Offset(0.03, -0.34),
+  ];
+
+  // Mare Crisium near the eastern limb.
+  static const List<Offset> _crisiumMare = [
+    Offset(0.55, -0.29),
+    Offset(0.71, -0.25),
+    Offset(0.74, -0.11),
+    Offset(0.60, -0.07),
+    Offset(0.50, -0.17),
+  ];
+
+  // Deeper basaltic sub-basins layered inside the broad maria complexes for natural depth.
+  static const List<List<Offset>> _deepBasinCores = [
+    // Mare Imbrium & Sinus Iridum basin
+    [
+      Offset(-0.40, -0.44),
+      Offset(-0.12, -0.42),
+      Offset(-0.07, -0.21),
+      Offset(-0.24, -0.10),
+      Offset(-0.46, -0.22),
+    ],
+    // Central Oceanus Procellarum basin
+    [
+      Offset(-0.62, -0.22),
+      Offset(-0.42, -0.14),
+      Offset(-0.38, 0.10),
+      Offset(-0.56, 0.18),
+      Offset(-0.68, -0.02),
+    ],
+    // Mare Serenitatis core
+    [
+      Offset(0.14, -0.38),
+      Offset(0.34, -0.34),
+      Offset(0.32, -0.16),
+      Offset(0.12, -0.18),
+    ],
+    // Mare Tranquillitatis & Fecunditatis ridge
+    [
+      Offset(0.20, -0.12),
+      Offset(0.46, -0.04),
+      Offset(0.54, 0.16),
+      Offset(0.36, 0.20),
+      Offset(0.18, 0.04),
+    ],
+    // Mare Nubium & Humorum south-west basin
+    [
+      Offset(-0.34, 0.16),
+      Offset(-0.12, 0.20),
+      Offset(-0.18, 0.39),
+      Offset(-0.46, 0.36),
+    ],
+  ];
+
+  // Restrained low-contrast craters & highland ray centers (no sharp bright rings).
   static const List<_LunarCrater> _craters = [
-    _LunarCrater(-0.08, 0.62, 0.075, 0.20, hasBrightRays: true), // Tycho
-    _LunarCrater(-0.24, -0.02, 0.068, 0.19, hasBrightRays: true), // Copernicus
-    _LunarCrater(-0.48, -0.08, 0.048, 0.16), // Kepler
-    _LunarCrater(-0.10, -0.50, 0.056, 0.18), // Plato
-    _LunarCrater(0.56, 0.14, 0.052, 0.16), // Langrenus
-    _LunarCrater(0.18, 0.42, 0.060, 0.15), // Clavius / southern highlands
-    _LunarCrater(0.36, -0.38, 0.046, 0.15), // Posidonius
+    _LunarCrater(-0.08, 0.60, 0.065, 0.08, hasBrightRays: true), // Tycho
+    _LunarCrater(-0.24, -0.02, 0.056, 0.08, hasBrightRays: true), // Copernicus
+    _LunarCrater(-0.10, -0.50, 0.045, 0.07), // Plato
+    _LunarCrater(0.18, 0.42, 0.052, 0.06), // Clavius / southern highlands
   ];
 
   @override
@@ -460,149 +516,225 @@ class _MoonPhasePainter extends CustomPainter {
     final waxing = phase <= 0.5;
     final litDir = waxing ? 1.0 : -1.0;
     final isNewMoon = illum < 0.018;
+    final discRect = Rect.fromCircle(center: Offset.zero, radius: r);
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(tiltRadians);
 
-    // 1. Illumination-scaled atmospheric halo, subtly biased toward the sunlit limb.
-    final haloShift = Offset(litDir * r * 0.14 * (1.0 - illum * 0.65), 0);
-    final outerHaloRadius = r * (isNewMoon ? 1.55 : 1.75 + 0.72 * illum);
-    final outerHaloPaint = Paint()
-      ..shader = RadialGradient(
-        colors: isNewMoon
-            ? [
-                glowColor.withValues(alpha: 0.10),
-                glowColor.withValues(alpha: 0.0),
-              ]
-            : [
-                glowColor.withValues(alpha: 0.13 + 0.30 * illum),
-                glowColor.withValues(alpha: 0.04 + 0.11 * illum),
-                glowColor.withValues(alpha: 0.0),
-              ],
-        stops: isNewMoon ? const [0.0, 1.0] : const [0.0, 0.52, 1.0],
-      ).createShader(Rect.fromCircle(center: haloShift, radius: outerHaloRadius));
-    canvas.drawCircle(haloShift, outerHaloRadius, outerHaloPaint);
+    final litPath = isNewMoon ? null : _buildSphericalLitPath(r, phase, illum);
+    final unlitPath = isNewMoon
+        ? (Path()..addOval(discRect))
+        : (illum < 0.992 ? _buildUnlitPath(r, phase, illum) : null);
 
-    if (!isNewMoon) {
-      final innerBloomRadius = r * (1.14 + 0.14 * illum);
-      final innerBloomPaint = Paint()
-        ..shader =
-            RadialGradient(
-              colors: [
-                moonColor.withValues(alpha: 0.10 + 0.16 * illum),
-                moonColor.withValues(alpha: 0.0),
-              ],
-            ).createShader(
-              Rect.fromCircle(center: haloShift * 0.5, radius: innerBloomRadius),
-            );
-      canvas.drawCircle(haloShift * 0.5, innerBloomRadius, innerBloomPaint);
+    // 1. Illumination-scaled atmospheric halo radiated from the sunlit hemisphere,
+    // masked softly out of the unlit disc so glow never bleeds through the dark center.
+    if (litPath != null) {
+      final illumCurve = math.pow(illum, 0.72).toDouble();
+      final haloBounds = Rect.fromCircle(center: Offset.zero, radius: r * 3.8);
+      canvas.saveLayer(haloBounds, Paint());
+
+      // Wide ambient sky scattering biased cleanly toward the sunlit side.
+      final haloShift = Offset(litDir * r * 0.48 * (1.0 - illum), 0);
+      final ambientRadius = r * (1.60 + 1.25 * illum);
+      canvas.drawCircle(
+        haloShift,
+        ambientRadius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              glowColor.withValues(alpha: 0.03 + 0.16 * illumCurve),
+              glowColor.withValues(alpha: 0.01 + 0.06 * illumCurve),
+              glowColor.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.55, 1.0],
+          ).createShader(Rect.fromCircle(center: haloShift, radius: ambientRadius)),
+      );
+
+      // Soft directional atmospheric glow originating directly from the lit shape,
+      // gently offset toward the sunlit limb so gibbous dark slivers stay clean.
+      canvas.save();
+      canvas.translate(litDir * r * 0.10 * (1.0 - illum), 0);
+      canvas.drawPath(
+        litPath,
+        Paint()
+          ..color = glowColor.withValues(alpha: 0.07 + 0.28 * illumCurve)
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            r * (0.34 + 0.36 * illum),
+          ),
+      );
+      canvas.restore();
+
+      // Tighter luminous bloom hugging only the sunlit limb.
+      canvas.drawPath(
+        litPath,
+        Paint()
+          ..color = moonColor.withValues(alpha: 0.05 + 0.15 * illumCurve)
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            r * (0.10 + 0.09 * illum),
+          ),
+      );
+
+      // Erase inward halo bleed over the unlit hemisphere with a smooth feather.
+      if (unlitPath != null) {
+        canvas.drawPath(
+          unlitPath,
+          Paint()
+            ..blendMode = BlendMode.dstOut
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.055)
+            ..color = Colors.black,
+        );
+      }
+
+      canvas.restore();
     }
 
-    // 2. Dark unlit sphere with cool earthshine (지구조) & delicate night rim.
-    final discRect = Rect.fromCircle(center: Offset.zero, radius: r);
-    final earthshinePaint = Paint()
+    // 2. Ultra-low-contrast dark lunar sphere (earthshine / 지구조) centered on the
+    // disc so its outer edge feathers smoothly into the night sky with zero stroke ring.
+    final earthshineWeight = math.pow((1.0 - illum).clamp(0.0, 1.0), 1.25).toDouble();
+    final darkSpherePaint = Paint()
       ..shader = RadialGradient(
-        center: Alignment(-litDir * 0.26, -0.18),
-        radius: 1.08,
-        colors: [
-          const Color(0xFF33476E).withValues(alpha: isNewMoon ? 0.38 : 0.46),
-          const Color(0xFF21304F).withValues(alpha: isNewMoon ? 0.32 : 0.38),
-          const Color(0xFF162139).withValues(alpha: isNewMoon ? 0.22 : 0.28),
-        ],
-        stops: const [0.0, 0.62, 1.0],
+        center: Alignment.center,
+        radius: 1.0,
+        colors: isNewMoon
+            ? [
+                const Color(0xFF0F182D).withValues(alpha: 0.17),
+                const Color(0xFF14203A).withValues(alpha: 0.11),
+                const Color(0xFF1A2847).withValues(alpha: 0.03),
+                const Color(0xFF1A2847).withValues(alpha: 0.0),
+              ]
+            : [
+                const Color(0xFF111D36).withValues(alpha: 0.05 + 0.12 * earthshineWeight),
+                const Color(0xFF172645).withValues(alpha: 0.04 + 0.09 * earthshineWeight),
+                const Color(0xFF1D2E50).withValues(alpha: 0.01 + 0.04 * earthshineWeight),
+                const Color(0xFF1D2E50).withValues(alpha: 0.0),
+              ],
+        stops: const [0.0, 0.62, 0.90, 1.0],
       ).createShader(discRect);
-    canvas.drawCircle(Offset.zero, r, earthshinePaint);
+    canvas.drawCircle(Offset.zero, r, darkSpherePaint);
 
-    // Faint maria texture on the earthshine side so the unlit disc feels solid.
-    canvas.save();
-    canvas.clipPath(Path()..addOval(discRect));
-    _paintMaria(canvas, r, baseColor: const Color(0xFF0E172B), intensityScale: 0.36);
-    canvas.restore();
-
-    // Subtle dark-side rim highlight.
-    canvas.drawCircle(
-      Offset.zero,
-      r - 0.4,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = const Color(0xFFA9BFE6).withValues(alpha: isNewMoon ? 0.22 : 0.14),
-    );
-
-    if (isNewMoon) {
-      // Faint backlit crescent hairline for 삭 (new moon).
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset.zero, radius: r - 0.5),
-        waxing ? -math.pi * 0.38 : math.pi * 0.62,
-        math.pi * 0.76,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.1
-          ..strokeCap = StrokeCap.round
-          ..color = moonColor.withValues(alpha: 0.22),
+    // Whisper-soft earthshine maria texture on the unlit sphere (strongest on crescents).
+    if (isNewMoon || earthshineWeight > 0.12) {
+      canvas.save();
+      canvas.clipPath(Path()..addOval(discRect));
+      _paintMaria(
+        canvas,
+        r,
+        baseColor: const Color(0xFF0A1121),
+        intensityScale: isNewMoon ? 0.14 : 0.16 * earthshineWeight,
       );
+      canvas.restore();
+    }
+
+    if (litPath == null) {
       canvas.restore();
       return;
     }
 
     // 3. Clipped spherical lit surface (exact terminator curve, no Path.combine seams).
-    final litPath = _buildSphericalLitPath(r, phase, illum);
     canvas.save();
     canvas.clipPath(litPath);
 
-    // Base 3D luminous regolith sphere with gentle limb darkening.
-    final highlightColor = Color.lerp(const Color(0xFFFFFDF8), moonColor, 0.22)!;
-    final midColor = Color.lerp(moonColor, const Color(0xFFE3E9F4), 0.35)!;
-    final limbShadowColor = Color.lerp(moonColor, const Color(0xFFAEC0DA), 0.55)!;
+    // Base 3D luminous regolith sphere with phase-aware spherical shading.
+    final highlightColor = Color.lerp(const Color(0xFFFFFEF8), moonColor, 0.18)!;
+    final midColor = Color.lerp(moonColor, const Color(0xFFE1E8F3), 0.34)!;
+    final limbShadowColor = Color.lerp(moonColor, const Color(0xFFAABBD6), 0.50)!;
+    final lightCenterX = litDir * (0.08 + 0.62 * (1.0 - illum));
     final spherePaint = Paint()
       ..shader = RadialGradient(
-        center: Alignment(litDir * 0.28, -0.18),
-        radius: 1.08,
+        center: Alignment(lightCenterX, -0.14),
+        radius: 1.12,
         colors: [highlightColor, midColor, limbShadowColor],
-        stops: const [0.0, 0.56, 1.0],
+        stops: const [0.0, 0.58, 1.0],
       ).createShader(discRect);
     canvas.drawCircle(Offset.zero, r, spherePaint);
 
-    // Realistic lunar maria (달의 바다).
-    _paintMaria(canvas, r, baseColor: const Color(0xFF7D8DA8), intensityScale: 1.0);
+    // Organic connected lunar maria (달의 바다).
+    _paintMaria(canvas, r, baseColor: const Color(0xFF6B7D9A), intensityScale: 1.0);
 
-    // Subtle telescopic craters & highland ejecta highlights.
-    _paintCraters(canvas, r, litDir);
+    // Restrained blurred craters & gentle highland ray glow.
+    _paintCraters(canvas, r);
 
-    // 4. Stepped spherical terminator penumbra (grazing-angle solar falloff).
+    // 4. Continuous blurred terminator penumbra with pole fade-out so cusps stay crisp.
     if (illum < 0.96) {
       final terminatorPath = _buildTerminatorPath(r, phase);
-      const penumbraColor = Color(0xFF2E3F60);
-      final penumbraScale = (illum * 1.9).clamp(0.26, 1.0);
-      final penumbraPasses = <(double, double)>[
-        (r * 0.22 * penumbraScale, 0.08),
-        (r * 0.12 * penumbraScale, 0.14),
-        (r * 0.05 * penumbraScale, 0.23),
-      ];
-      for (final (strokeWidth, alpha) in penumbraPasses) {
+      final litWidthFactor = (illum * 2.2).clamp(0.0, 1.0);
+      final terminatorRect = Rect.fromLTRB(-r, -r, r, r);
+
+      // Broad grazing-angle roll-off.
+      if (litWidthFactor > 0.08) {
         canvas.drawPath(
           terminatorPath,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = strokeWidth
-            ..strokeCap = StrokeCap.round
-            ..color = penumbraColor.withValues(alpha: alpha),
+            ..strokeWidth = r * (0.04 + 0.18 * litWidthFactor)
+            ..strokeCap = StrokeCap.butt
+            ..maskFilter = MaskFilter.blur(
+              BlurStyle.normal,
+              r * (0.04 + 0.12 * litWidthFactor),
+            )
+            ..shader = _terminatorCuspFadeShader(
+              terminatorRect,
+              const Color(0xFF283959),
+              0.38 * litWidthFactor,
+            ),
         );
       }
+
+      // Core soft terminator darkening right along the night boundary.
+      canvas.drawPath(
+        terminatorPath,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * (0.018 + 0.072 * litWidthFactor)
+          ..strokeCap = StrokeCap.butt
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            r * (0.018 + 0.056 * litWidthFactor),
+          )
+          ..shader = _terminatorCuspFadeShader(
+            terminatorRect,
+            const Color(0xFF1A2843),
+            0.46 * (0.24 + 0.76 * litWidthFactor),
+          ),
+      );
     }
 
-    // 5. Crisp sunlit limb rim highlight.
-    final limbArcRect = Rect.fromCircle(center: Offset.zero, radius: r - 0.6);
-    final rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.05
-      ..strokeCap = StrokeCap.round
-      ..color = Colors.white.withValues(alpha: 0.44);
+    // 5. Delicate sunlit limb rim highlight fading smoothly to alpha=0 at both poles.
+    final limbArcRect = Rect.fromCircle(center: Offset.zero, radius: r - 0.55);
     if (illum >= 0.992) {
-      canvas.drawCircle(Offset.zero, r - 0.6, rimPaint);
+      canvas.drawCircle(
+        Offset.zero,
+        r - 0.55,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5)
+          ..color = Colors.white.withValues(alpha: 0.22),
+      );
     } else {
+      final peakRimAlpha = 0.22 + 0.10 * illum;
+      final rimPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.95
+        ..strokeCap = StrokeCap.butt
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.45)
+        ..shader = SweepGradient(
+          startAngle: 0.0,
+          endAngle: math.pi,
+          tileMode: TileMode.clamp,
+          transform: GradientRotation(waxing ? -math.pi / 2 : math.pi / 2),
+          colors: [
+            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: peakRimAlpha * 0.52),
+            Colors.white.withValues(alpha: peakRimAlpha),
+            Colors.white.withValues(alpha: peakRimAlpha * 0.52),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.20, 0.50, 0.80, 1.0],
+        ).createShader(limbArcRect);
       canvas.drawArc(
         limbArcRect,
         -math.pi / 2,
@@ -616,35 +748,72 @@ class _MoonPhasePainter extends CustomPainter {
     canvas.restore(); // translate + rotate
   }
 
+  Shader _terminatorCuspFadeShader(Rect bounds, Color color, double peakAlpha) {
+    final clampedPeak = peakAlpha.clamp(0.0, 1.0);
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        color.withValues(alpha: 0.0),
+        color.withValues(alpha: clampedPeak * 0.72),
+        color.withValues(alpha: clampedPeak),
+        color.withValues(alpha: clampedPeak * 0.72),
+        color.withValues(alpha: 0.0),
+      ],
+      stops: const [0.0, 0.16, 0.50, 0.84, 1.0],
+    ).createShader(bounds);
+  }
+
+  static Path _smoothClosedPath(double r, List<Offset> points) {
+    final path = Path();
+    final count = points.length;
+    if (count < 3) return path;
+    final last = points[count - 1];
+    final first = points[0];
+    path.moveTo((last.dx + first.dx) * 0.5 * r, (last.dy + first.dy) * 0.5 * r);
+    for (var i = 0; i < count; i++) {
+      final curr = points[i];
+      final next = points[(i + 1) % count];
+      path.quadraticBezierTo(
+        curr.dx * r,
+        curr.dy * r,
+        (curr.dx + next.dx) * 0.5 * r,
+        (curr.dy + next.dy) * 0.5 * r,
+      );
+    }
+    return path..close();
+  }
+
   void _paintMaria(
     Canvas canvas,
     double r, {
     required Color baseColor,
     required double intensityScale,
   }) {
-    for (final mare in _maria) {
-      canvas.save();
-      canvas.translate(mare.dx * r, mare.dy * r);
-      canvas.rotate(mare.angle);
-      final rx = mare.rx * r;
-      final ry = mare.ry * r;
-      canvas.scale(1.0, ry / rx);
-      final alpha = (mare.opacity * intensityScale).clamp(0.0, 0.5);
-      final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            baseColor.withValues(alpha: alpha),
-            baseColor.withValues(alpha: alpha * 0.52),
-            baseColor.withValues(alpha: 0.0),
-          ],
-          stops: const [0.0, 0.58, 1.0],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: rx));
-      canvas.drawCircle(Offset.zero, rx, paint);
-      canvas.restore();
+    final broadAlpha = (0.145 * intensityScale).clamp(0.0, 0.45);
+    final broadPaint = Paint()
+      ..color = baseColor.withValues(alpha: broadAlpha)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.062);
+
+    canvas.drawPath(_smoothClosedPath(r, _westMareComplex), broadPaint);
+    canvas.drawPath(_smoothClosedPath(r, _eastMareComplex), broadPaint);
+    canvas.drawPath(
+      _smoothClosedPath(r, _crisiumMare),
+      Paint()
+        ..color = baseColor.withValues(alpha: (0.17 * intensityScale).clamp(0.0, 0.45))
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.042),
+    );
+
+    final deepAlpha = (0.105 * intensityScale).clamp(0.0, 0.35);
+    final deepPaint = Paint()
+      ..color = baseColor.withValues(alpha: deepAlpha)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.040);
+    for (final core in _deepBasinCores) {
+      canvas.drawPath(_smoothClosedPath(r, core), deepPaint);
     }
   }
 
-  void _paintCraters(Canvas canvas, double r, double litDir) {
+  void _paintCraters(Canvas canvas, double r) {
     for (final crater in _craters) {
       final c = Offset(crater.dx * r, crater.dy * r);
       final cr = crater.radius * r;
@@ -653,34 +822,22 @@ class _MoonPhasePainter extends CustomPainter {
         final rayPaint = Paint()
           ..shader = RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: 0.22),
+              Colors.white.withValues(alpha: 0.11),
+              Colors.white.withValues(alpha: 0.03),
               Colors.white.withValues(alpha: 0.0),
             ],
-          ).createShader(Rect.fromCircle(center: c, radius: cr * 2.5));
-        canvas.drawCircle(c, cr * 2.5, rayPaint);
+            stops: const [0.0, 0.45, 1.0],
+          ).createShader(Rect.fromCircle(center: c, radius: cr * 2.8));
+        canvas.drawCircle(c, cr * 2.8, rayPaint);
       }
 
-      // Soft crater floor shadow slightly offset toward the unlit side.
-      final shadowCenter = c.translate(-litDir * cr * 0.18, 0.0);
-      final shadowPaint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFF6A7996).withValues(alpha: crater.contrast),
-            const Color(0xFF6A7996).withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromCircle(center: shadowCenter, radius: cr));
-      canvas.drawCircle(shadowCenter, cr, shadowPaint);
-
-      // Sunlit crater rim arc on the side facing the sunlight.
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: cr * 0.85),
-        litDir > 0 ? -math.pi * 0.42 : math.pi * 0.58,
-        math.pi * 0.84,
-        false,
+      // Soft low-contrast crater floor tone without sharp ring arcs.
+      canvas.drawCircle(
+        c,
+        cr * 0.9,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.7
-          ..color = Colors.white.withValues(alpha: crater.contrast * 1.4),
+          ..color = const Color(0xFF667794).withValues(alpha: crater.contrast)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, cr * 0.65),
       );
     }
   }
@@ -696,6 +853,31 @@ class _MoonPhasePainter extends CustomPainter {
     final rx = r * cosPhi.abs();
 
     final path = Path()..arcTo(rect, -math.pi / 2, waxing ? math.pi : -math.pi, false);
+
+    if (rx < 0.35) {
+      path.lineTo(0, -r);
+    } else {
+      final terminatorClockwise = waxing ? cosPhi < 0 : cosPhi > 0;
+      path.arcToPoint(
+        Offset(0, -r),
+        radius: Radius.elliptical(rx, r),
+        clockwise: terminatorClockwise,
+      );
+    }
+    return path..close();
+  }
+
+  Path _buildUnlitPath(double r, double phase, double illum) {
+    final rect = Rect.fromCircle(center: Offset.zero, radius: r);
+    if (illum >= 0.992) {
+      return Path();
+    }
+
+    final waxing = phase <= 0.5;
+    final cosPhi = math.cos(2 * math.pi * phase);
+    final rx = r * cosPhi.abs();
+
+    final path = Path()..arcTo(rect, -math.pi / 2, waxing ? -math.pi : math.pi, false);
 
     if (rx < 0.35) {
       path.lineTo(0, -r);
