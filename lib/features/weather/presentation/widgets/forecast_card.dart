@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/hourly_weather.dart';
 import '../../domain/entities/weather_forecast.dart';
 import '../background/scene_foreground.dart';
+import 'forecast_hourly_graph.dart';
 import 'glass_card.dart';
 import 'weather_condition_label.dart';
 import 'weather_icon.dart';
@@ -221,77 +222,19 @@ class _ForecastCardState extends State<ForecastCard> {
             ),
           ),
         ),
-        if (isExpanded) _buildHourlyForecast(item.hourlyForecast),
+        if (isExpanded) _buildHourlyForecast(item.date, item.hourlyForecast),
       ],
     );
   }
 
-  Widget _buildHourlyForecast(List<HourlyWeather> forecast) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6);
+  Widget _buildHourlyForecast(DateTime date, List<HourlyWeather> forecast) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSizes.paddingM),
-      child: SizedBox(
-        height: 48.0 + 72.0 * textScale,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.spaceXS),
-          scrollDirection: Axis.horizontal,
-          itemCount: forecast.length,
-          separatorBuilder: (_, __) => const SizedBox(width: AppSizes.spaceS),
-          itemBuilder: (context, index) {
-            final item = forecast[index];
-            return Container(
-              width: 66,
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-              decoration: BoxDecoration(
-                color: widget.fg.tileFill,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: widget.fg.tileBorder),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${item.time.hour.toString().padLeft(2, '0')}${AppStrings.hourSuffix}',
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: widget.fg.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.spaceXS),
-                  WeatherIcon(
-                    condition: item.condition,
-                    size: 22,
-                    isNight: item.time.hour < 6 || item.time.hour >= 19,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${item.temperature.round()}°',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: widget.fg.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  Text(
-                    item.precipitationProbability == null
-                        ? '-'
-                        : '${item.precipitationProbability}%',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: widget.fg.textTertiary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
+      child: ForecastHourlyGraph(
+        key: ValueKey('forecast_hourly_graph_${date.year}_${date.month}_${date.day}'),
+        date: date,
+        forecast: forecast,
+        fg: widget.fg,
       ),
     );
   }

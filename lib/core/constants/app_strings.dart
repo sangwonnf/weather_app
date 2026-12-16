@@ -57,6 +57,7 @@ class AppStrings {
   static const String radarMinuteIntervalSuffix = '분 간격';
   static const String weatherDetails = '상세 정보';
   static const String precipitationProbability = '강수 확률';
+  static const String precipitationShort = '강수';
   static const String precipitationAmount = '강수량';
   static const String weatherLoadFailed = '날씨를 불러오지 못했어요';
   static const String todayHigh = '오늘 최고';
