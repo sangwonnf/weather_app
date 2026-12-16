@@ -229,7 +229,7 @@ class _ForecastCardState extends State<ForecastCard> {
 
   Widget _buildHourlyForecast(DateTime date, List<HourlyWeather> forecast) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSizes.paddingM),
+      padding: const EdgeInsets.only(bottom: AppSizes.paddingS),
       child: ForecastHourlyGraph(
         key: ValueKey('forecast_hourly_graph_${date.year}_${date.month}_${date.day}'),
         date: date,

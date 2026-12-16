@@ -529,4 +529,75 @@ void main() {
     expect(find.text('09시 · 흐림 · 2° · 강수 30%'), findsNothing);
     expect(find.text('09시 ~ 12시'), findsOneWidget);
   });
+
+  testWidgets(
+    'renders without outer box fill/border and aligns flush with ForecastCard rows',
+    (tester) async {
+      final date = DateTime(2026, 12, 16);
+      final slots = [
+        HourlyWeather(
+          time: DateTime(2026, 12, 16, 6),
+          temperature: 3,
+          condition: 'cloudy',
+          precipitationProbability: 10,
+        ),
+        HourlyWeather(
+          time: DateTime(2026, 12, 16, 15),
+          temperature: 11,
+          condition: 'sunny',
+          precipitationProbability: 40,
+        ),
+      ];
+
+      for (final fg in [lightFg, darkFg]) {
+        await tester.pumpWidget(
+          _wrapHarness(
+            child: ForecastCard(
+              key: ValueKey(fg.isDark),
+              forecast: [_buildDay(date: date, hourlyForecast: slots)],
+              fg: fg,
+            ),
+          ),
+        );
+
+        final dayRow = find
+            .descendant(
+              of: find.byType(ForecastCard),
+              matching: find.byType(InkWell),
+            )
+            .first;
+        await tester.tap(dayRow);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        final graphFinder = find.byType(ForecastHourlyGraph);
+        expect(graphFinder, findsOneWidget);
+
+        // No rounded outer clip/box wrapping the expanded graph.
+        expect(
+          find.descendant(of: graphFinder, matching: find.byType(ClipRRect)),
+          findsNothing,
+        );
+
+        final decoratedBoxes = tester.widgetList<DecoratedBox>(
+          find.descendant(of: graphFinder, matching: find.byType(DecoratedBox)),
+        );
+        for (final box in decoratedBoxes) {
+          final decoration = box.decoration;
+          if (decoration is BoxDecoration) {
+            expect(decoration.color, isNull);
+            expect(decoration.borderRadius, isNull);
+            expect(decoration.border, isNot(Border.all(color: fg.tileBorder)));
+          }
+        }
+
+        // Summary header aligns flush with the ForecastCard day row edges.
+        final rowRect = tester.getRect(dayRow);
+        final rangeRect = tester.getRect(find.text('3° ~ 11°'));
+        final spanRect = tester.getRect(find.text('06시 ~ 15시'));
+        expect(rangeRect.left, closeTo(rowRect.left, 0.5));
+        expect(spanRect.right, closeTo(rowRect.right, 0.5));
+      }
+    },
+  );
 }

@@ -63,7 +63,7 @@ class _ForecastHourlyGraphState extends State<ForecastHourlyGraph> {
     final lineHeight = (scaledLabelSize * 1.5).ceilToDouble();
 
     final baseSlotWidth = 56.0 * widthScale;
-    const horizontalInset = 8.0;
+    const horizontalInset = 4.0;
     const topPadding = 6.0;
     const gap1 = 6.0;
     const iconRowHeight = 22.0;
@@ -93,165 +93,153 @@ class _ForecastHourlyGraphState extends State<ForecastHourlyGraph> {
       selectedSlot: selectedSlot,
     );
 
-    return Container(
-      decoration: BoxDecoration(
-        color: fg.tileFill,
-        borderRadius: BorderRadius.circular(AppSizes.radiusL),
-        border: Border.all(color: fg.tileBorder),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSizes.radiusL - 1),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-              child: Row(
-                children: [
-                  Text(
-                    rangeText,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 8),
+          child: Row(
+            children: [
+              Text(
+                rangeText,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: fg.accentButter,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (trailingSummary.isNotEmpty) ...[
+                const SizedBox(width: AppSizes.spaceS),
+                Expanded(
+                  child: Text(
+                    trailingSummary,
+                    textAlign: TextAlign.end,
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.labelSmall.copyWith(
-                      color: fg.accentButter,
-                      fontWeight: FontWeight.w700,
+                      color: selectedSlot != null ? fg.textPrimary : fg.textTertiary,
+                      fontWeight: selectedSlot != null
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  if (trailingSummary.isNotEmpty) ...[
-                    const SizedBox(width: AppSizes.spaceS),
-                    Expanded(
-                      child: Text(
-                        trailingSummary,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: selectedSlot != null ? fg.textPrimary : fg.textTertiary,
-                          fontWeight: selectedSlot != null
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Divider(
-              height: 1,
-              thickness: 0.5,
-              color: fg.dividerColor.withValues(
-                alpha: fg.dividerColor.a * (fg.isDark ? 0.6 : 0.7),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 6),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final viewportWidth = constraints.maxWidth.isFinite
-                      ? constraints.maxWidth
-                      : (slots.length * baseSlotWidth + horizontalInset * 2);
+                ),
+              ],
+            ],
+          ),
+        ),
+        Divider(
+          height: 1,
+          thickness: 0.5,
+          color: fg.dividerColor.withValues(
+            alpha: fg.dividerColor.a * (fg.isDark ? 0.6 : 0.7),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 2),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final viewportWidth = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : (slots.length * baseSlotWidth + horizontalInset * 2);
 
-                  final double canvasWidth;
-                  final double effectiveSlotWidth;
-                  if (slots.length == 1) {
-                    canvasWidth = math.max(
-                      viewportWidth,
-                      baseSlotWidth + horizontalInset * 2,
+              final double canvasWidth;
+              final double effectiveSlotWidth;
+              if (slots.length == 1) {
+                canvasWidth = math.max(
+                  viewportWidth,
+                  baseSlotWidth + horizontalInset * 2,
+                );
+                effectiveSlotWidth = baseSlotWidth;
+              } else {
+                final naturalWidth = slots.length * baseSlotWidth + horizontalInset * 2;
+                if (naturalWidth < viewportWidth) {
+                  canvasWidth = viewportWidth;
+                  effectiveSlotWidth = (canvasWidth - horizontalInset * 2) / slots.length;
+                } else {
+                  canvasWidth = naturalWidth;
+                  effectiveSlotWidth = baseSlotWidth;
+                }
+              }
+
+              final highlightWidth = slots.length == 1
+                  ? baseSlotWidth
+                  : math.min(
+                      effectiveSlotWidth - 4.0,
+                      baseSlotWidth + 8.0,
                     );
-                    effectiveSlotWidth = baseSlotWidth;
-                  } else {
-                    final naturalWidth =
-                        slots.length * baseSlotWidth + horizontalInset * 2;
-                    if (naturalWidth < viewportWidth) {
-                      canvasWidth = viewportWidth;
-                      effectiveSlotWidth =
-                          (canvasWidth - horizontalInset * 2) / slots.length;
-                    } else {
-                      canvasWidth = naturalWidth;
-                      effectiveSlotWidth = baseSlotWidth;
-                    }
-                  }
 
-                  final highlightWidth = slots.length == 1
-                      ? baseSlotWidth
-                      : math.min(
-                          effectiveSlotWidth - 4.0,
-                          baseSlotWidth + 8.0,
-                        );
+              final points = List<Offset>.generate(slots.length, (i) {
+                final centerX = slots.length == 1
+                    ? canvasWidth / 2
+                    : horizontalInset + effectiveSlotWidth * (i + 0.5);
+                final nodeY = _computeNodeY(
+                  temperature: slots[i].temperature,
+                  minTemp: minTemp,
+                  maxTemp: maxTemp,
+                  curveTop: absCurveTop,
+                  curveBottom: absCurveBottom,
+                );
+                return Offset(centerX, nodeY);
+              });
 
-                  final points = List<Offset>.generate(slots.length, (i) {
-                    final centerX = slots.length == 1
-                        ? canvasWidth / 2
-                        : horizontalInset + effectiveSlotWidth * (i + 0.5);
-                    final nodeY = _computeNodeY(
-                      temperature: slots[i].temperature,
-                      minTemp: minTemp,
-                      maxTemp: maxTemp,
-                      curveTop: absCurveTop,
-                      curveBottom: absCurveBottom,
-                    );
-                    return Offset(centerX, nodeY);
-                  });
-
-                  return SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(
-                      width: canvasWidth,
-                      height: totalGraphHeight,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                painter: _TemperatureGraphPainter(
-                                  points: points,
-                                  fg: fg,
-                                  selectedIndex: _selectedIndex,
-                                  minTempIndex: minIndex,
-                                  maxTempIndex: maxIndex,
-                                  highlightWidth: highlightWidth,
-                                  curveTop: absCurveTop,
-                                  curveBottom: absCurveBottom,
-                                  curveBottomPadding: curveBottomPadding,
-                                  guideTop: iconRowTop + iconRowHeight + 2.0,
-                                  horizontalInset: horizontalInset,
-                                  baseSlotWidth: baseSlotWidth,
-                                ),
-                              ),
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: canvasWidth,
+                  height: totalGraphHeight,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: _TemperatureGraphPainter(
+                              points: points,
+                              fg: fg,
+                              selectedIndex: _selectedIndex,
+                              minTempIndex: minIndex,
+                              maxTempIndex: maxIndex,
+                              highlightWidth: highlightWidth,
+                              curveTop: absCurveTop,
+                              curveBottom: absCurveBottom,
+                              curveBottomPadding: curveBottomPadding,
+                              guideTop: iconRowTop + iconRowHeight + 2.0,
+                              horizontalInset: horizontalInset,
+                              baseSlotWidth: baseSlotWidth,
                             ),
                           ),
-                          for (int i = 0; i < slots.length; i++)
-                            _buildSlotOverlay(
-                              index: i,
-                              slot: slots[i],
-                              centerX: points[i].dx,
-                              nodeY: points[i].dy,
-                              hitWidth: slots.length == 1
-                                  ? math.max(baseSlotWidth, 64.0)
-                                  : effectiveSlotWidth,
-                              timeRowTop: timeRowTop,
-                              iconRowTop: iconRowTop,
-                              iconRowHeight: iconRowHeight,
-                              popRowTop: popRowTop,
-                              lineHeight: lineHeight,
-                              isSelected: _selectedIndex == i,
-                              fg: fg,
-                            ),
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                      for (int i = 0; i < slots.length; i++)
+                        _buildSlotOverlay(
+                          index: i,
+                          slot: slots[i],
+                          centerX: points[i].dx,
+                          nodeY: points[i].dy,
+                          hitWidth: slots.length == 1
+                              ? math.max(baseSlotWidth, 64.0)
+                              : effectiveSlotWidth,
+                          timeRowTop: timeRowTop,
+                          iconRowTop: iconRowTop,
+                          iconRowHeight: iconRowHeight,
+                          popRowTop: popRowTop,
+                          lineHeight: lineHeight,
+                          isSelected: _selectedIndex == i,
+                          fg: fg,
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-      ),
+      ],
     );
   }
 
