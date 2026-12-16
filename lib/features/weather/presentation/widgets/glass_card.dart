@@ -47,6 +47,26 @@ class GlassCard extends StatelessWidget {
       child: child,
     );
 
+    final Widget glassContent;
+    if (skipBlur) {
+      glassContent = surface;
+    } else {
+      final blurFilter = ImageFilter.blur(
+        sigmaX: blurSigma,
+        sigmaY: blurSigma,
+        tileMode: TileMode.clamp,
+      );
+      glassContent = BackdropGroup.of(context) != null
+          ? BackdropFilter.grouped(
+              filter: blurFilter,
+              child: surface,
+            )
+          : BackdropFilter(
+              filter: blurFilter,
+              child: surface,
+            );
+    }
+
     final isLightSurface = tint.computeLuminance() > 0.5;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -61,12 +81,7 @@ class GlassCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: skipBlur
-            ? surface
-            : BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                child: surface,
-              ),
+        child: glassContent,
       ),
     );
   }

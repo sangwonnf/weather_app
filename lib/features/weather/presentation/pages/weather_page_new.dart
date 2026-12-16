@@ -45,6 +45,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     with WidgetsBindingObserver {
   final Map<String, Weather> _lastWeatherByKey = {};
   final Map<String, List<WeatherForecast>> _lastForecastByKey = {};
+  final BackdropKey _backdropKey = BackdropKey();
 
   bool _isRefreshing = false;
   bool _awaitingLocationSwitch = false;
@@ -339,11 +340,14 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
             style: _previewConfig.iconStyle,
             child: SafeArea(
               bottom: false,
-              child: _buildResponsiveContent(
-                displayWeather,
-                fg,
-                forecast,
-                precipitationKind: precipitationKind,
+              child: BackdropGroup(
+                backdropKey: _backdropKey,
+                child: _buildResponsiveContent(
+                  displayWeather,
+                  fg,
+                  forecast,
+                  precipitationKind: precipitationKind,
+                ),
               ),
             ),
           ),
@@ -409,14 +413,17 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       children: [
         Expanded(
           flex: 42,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: AppSizes.spaceL),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopBar(weather, fg, compact: true),
-                _buildHero(weather, fg, compact: true),
-              ],
+          child: ScrollConfiguration(
+            behavior: const _NoStretchScrollBehavior(),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: AppSizes.spaceL),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTopBar(weather, fg, compact: true),
+                  _buildHero(weather, fg, compact: true),
+                ],
+              ),
             ),
           ),
         ),
@@ -428,19 +435,22 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
                 ? AppColors.smokedSurface
                 : AppColors.lightGlassSurface,
             onRefresh: _refreshWeather,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: SizedBox(height: topSpacing),
-                ),
-                ..._buildCardSlivers(
-                  weather,
-                  fg,
-                  forecast,
-                  precipitationKind: precipitationKind,
-                ),
-              ],
+            child: ScrollConfiguration(
+              behavior: const _NoStretchScrollBehavior(),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: SizedBox(height: topSpacing),
+                  ),
+                  ..._buildCardSlivers(
+                    weather,
+                    fg,
+                    forecast,
+                    precipitationKind: precipitationKind,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -576,21 +586,24 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       color: fg.accentButter,
       backgroundColor: fg.isDark ? AppColors.smokedSurface : AppColors.lightGlassSurface,
       onRefresh: _refreshWeather,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(child: _buildTopBar(weather, fg)),
-          SliverToBoxAdapter(child: _buildHero(weather, fg)),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSizes.spaceXL + AppSizes.spaceM * 2),
-          ),
-          ..._buildCardSlivers(
-            weather,
-            fg,
-            forecast,
-            precipitationKind: precipitationKind,
-          ),
-        ],
+      child: ScrollConfiguration(
+        behavior: const _NoStretchScrollBehavior(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(child: _buildTopBar(weather, fg)),
+            SliverToBoxAdapter(child: _buildHero(weather, fg)),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSizes.spaceXL + AppSizes.spaceM * 2),
+            ),
+            ..._buildCardSlivers(
+              weather,
+              fg,
+              forecast,
+              precipitationKind: precipitationKind,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1091,5 +1104,23 @@ class _LoadingView extends StatelessWidget {
         strokeWidth: 2.5,
       ),
     );
+  }
+}
+
+/// Android Material 3의 [StretchingOverscrollIndicator]를 비활성화하는
+/// 날씨 메인 화면 전용 [ScrollBehavior].
+///
+/// Flutter Impeller에서 스트레치 셰이더가 오프스크린 `ImageFiltered(saveLayer)`를
+/// 생성해 하위 [GlassCard]의 [BackdropFilter] 배경 샘플링이 차단되는 문제를 방지한다.
+class _NoStretchScrollBehavior extends MaterialScrollBehavior {
+  const _NoStretchScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
   }
 }
