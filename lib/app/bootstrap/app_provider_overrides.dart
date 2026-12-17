@@ -8,6 +8,7 @@ import '../../features/favorites/data/database/favorites_database.dart';
 import '../../features/favorites/data/datasources/favorites_local_data_source.dart';
 import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
 import '../../features/weather/application/providers/weather_providers.dart';
+import '../../features/weather/application/weather_scene_resolver.dart';
 import '../../features/weather/data/repositories/weather_repository_impl.dart';
 import '../../features/weather/data/services/air_korea_service.dart';
 import '../../features/weather/data/services/kma_uv_index_service.dart';
@@ -76,6 +77,11 @@ final appProviderOverrides = <Override>[
   }),
   locationSearchPortProvider.overrideWith((ref) {
     return _LocationSearchAdapter(ref.watch(locationServiceProvider));
+  }),
+  favoritesAmbientSceneProvider.overrideWith((ref) {
+    final weather = ref.watch(currentWeatherProvider).valueOrNull;
+    if (weather == null) return null;
+    return resolveAtmosphericScene(weather);
   }),
 ];
 

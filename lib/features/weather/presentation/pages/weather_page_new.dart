@@ -9,7 +9,12 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/address_formatter.dart';
 import '../../../../core/utils/logger_utils.dart';
+import '../../../../core/widgets/atmospheric_backdrop.dart';
+import '../../../../core/widgets/no_stretch_scroll_behavior.dart';
+
+export '../../../../core/utils/address_formatter.dart' show splitHeaderAddress;
 import '../../../../shared/errors/failures.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../api/weather_route.dart';
@@ -414,7 +419,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
         Expanded(
           flex: 42,
           child: ScrollConfiguration(
-            behavior: const _NoStretchScrollBehavior(),
+            behavior: const NoStretchScrollBehavior(),
             child: SingleChildScrollView(
               padding: const EdgeInsets.only(bottom: AppSizes.spaceL),
               child: Column(
@@ -436,7 +441,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
                 : AppColors.lightGlassSurface,
             onRefresh: _refreshWeather,
             child: ScrollConfiguration(
-              behavior: const _NoStretchScrollBehavior(),
+              behavior: const NoStretchScrollBehavior(),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
@@ -587,7 +592,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       backgroundColor: fg.isDark ? AppColors.smokedSurface : AppColors.lightGlassSurface,
       onRefresh: _refreshWeather,
       child: ScrollConfiguration(
-        behavior: const _NoStretchScrollBehavior(),
+        behavior: const NoStretchScrollBehavior(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -777,22 +782,13 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     required SceneForeground fg,
     double size = 40.0,
   }) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        key: key,
-        color: fg.circleButtonTint,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(icon, size: 18, color: fg.heroPrimary),
-          ),
-        ),
-      ),
+    return CircleGlassIconButton(
+      key: key,
+      icon: icon,
+      tooltip: tooltip,
+      onTap: onTap,
+      fg: fg,
+      size: size,
     );
   }
 
@@ -954,20 +950,6 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   }
 }
 
-final _sidoTokenPattern = RegExp(r'(특별시|광역시|특별자치시|특별자치도|도)$');
-
-/// Splits `서울특별시 종로구 수송동` into primary `종로구 수송동` and region
-/// `서울특별시`, so the one-line header keeps the 시군구·읍면동 visible
-/// instead of ellipsizing it behind a long 시도 name.
-@visibleForTesting
-({String primary, String? region}) splitHeaderAddress(String address) {
-  final tokens = address.trim().split(RegExp(r'\s+'));
-  if (tokens.length < 2 || !_sidoTokenPattern.hasMatch(tokens.first)) {
-    return (primary: address.trim(), region: null);
-  }
-  return (primary: tokens.skip(1).join(' '), region: tokens.first);
-}
-
 class _PreviewActivePill extends StatelessWidget {
   final SceneForeground fg;
   final VoidCallback onReset;
@@ -1113,23 +1095,5 @@ class _LoadingView extends StatelessWidget {
         strokeWidth: 2.5,
       ),
     );
-  }
-}
-
-/// Android Material 3의 [StretchingOverscrollIndicator]를 비활성화하는
-/// 날씨 메인 화면 전용 [ScrollBehavior].
-///
-/// Flutter Impeller에서 스트레치 셰이더가 오프스크린 `ImageFiltered(saveLayer)`를
-/// 생성해 하위 [GlassCard]의 [BackdropFilter] 배경 샘플링이 차단되는 문제를 방지한다.
-class _NoStretchScrollBehavior extends MaterialScrollBehavior {
-  const _NoStretchScrollBehavior();
-
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
-    return child;
   }
 }

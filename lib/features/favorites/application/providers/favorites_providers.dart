@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../shared/theme/atmospheric_scene.dart';
 import '../../domain/entities/favorite_location.dart';
 import '../../domain/repositories/favorites_repository.dart';
 import '../ports/location_search_port.dart';
@@ -17,6 +18,46 @@ final favoritesRepositoryProvider = FutureProvider<FavoritesRepository>((ref) {
 final locationSearchPortProvider = Provider<LocationSearchPort>((ref) {
   throw StateError('LocationSearchPort has not been configured.');
 });
+
+/// Read-only atmospheric scene token overridden by app composition from the
+/// active weather scene. Returns `null` before weather loads or in isolated
+/// tests, allowing the presentation layer to use a natural theme fallback.
+final favoritesAmbientSceneProvider = Provider<AtmosphericSceneState?>((ref) {
+  return null;
+});
+
+/// Session-scoped recent location searches owned by the favorites feature.
+class RecentLocationSearchesNotifier extends Notifier<List<String>> {
+  static const int maxHistoryCount = 6;
+
+  @override
+  List<String> build() => const [];
+
+  void addSearch(String query) {
+    final normalized = query.trim();
+    if (normalized.length < 2) return;
+    final updated = [
+      normalized,
+      ...state.where((item) => item != normalized),
+    ];
+    state = updated.length > maxHistoryCount
+        ? updated.sublist(0, maxHistoryCount)
+        : updated;
+  }
+
+  void removeSearch(String query) {
+    state = state.where((item) => item != query).toList();
+  }
+
+  void clear() {
+    state = const [];
+  }
+}
+
+final recentLocationSearchesProvider =
+    NotifierProvider<RecentLocationSearchesNotifier, List<String>>(
+      RecentLocationSearchesNotifier.new,
+    );
 
 @Riverpod()
 class FavoritesList extends _$FavoritesList {

@@ -118,15 +118,24 @@ class AppStrings {
 
   // Location
   static const String currentLocation = '현재 위치';
+  static const String currentLocationGpsBadge = 'GPS';
+  static const String currentLocationWeatherHint = '현재 위치의 실시간 날씨 보기';
   static const String seoul = '서울';
   static const String seoulKorea = 'Seoul, Korea';
   static const String currentLocationSubtitle = '현재 위치';
   static const String selectedLocationSubtitle = '선택한 지역';
   static const String countryKorea = '대한민국';
   static const String searchLocation = '위치 검색';
+  static const String searchLocationAction = '지역 검색하기';
   static const String favoriteLocations = '즐겨찾기';
+  static const String savedLocationsSection = '저장한 지역';
+  static const String savedLocationCountSuffix = '곳 저장됨';
   static const String locationSearch = '지역 검색';
   static const String locationSearchHint = '읍·면·동 또는 지역명 검색';
+  static const String recentSearches = '최근 검색';
+  static const String removeRecentSearch = '최근 검색 삭제';
+  static const String searchResultsSection = '검색 결과';
+  static const String searchResultCountSuffix = '건';
   static const String searchPrompt = '어디의 날씨가 궁금하세요?';
   static const String searchPromptDetail = '주소나 지역명을 입력하면\n연관된 읍·면·동을 찾아드려요';
   static const String searchAgain = '지역명이나 읍·면·동으로 다시 검색해 보세요';
@@ -135,6 +144,10 @@ class AppStrings {
   static const String favoriteSaved = '즐겨찾기 저장됨';
   static const String saveFavorite = '즐겨찾기 저장';
   static const String deleteFavorite = '즐겨찾기 삭제';
+  static const String clearAll = '전체 삭제';
+  static const String clearAllFavoritesTitle = '즐겨찾기를 모두 삭제할까요?';
+  static const String clearAllFavoritesMessage = '저장한 모든 지역이 목록에서 삭제돼요.';
+  static const String favoritesCleared = '저장한 지역을 모두 삭제했어요';
   static const String openFavorites = '즐겨찾기 열기';
   static const String openLocationSearch = '지역 검색 열기';
   static const String clearSearch = '검색어 지우기';
@@ -177,6 +190,7 @@ class AppStrings {
   static const String save = '저장';
   static const String delete = '삭제';
   static const String edit = '편집';
+  static const String done = '완료';
   static const String add = '추가';
   static const String search = '검색';
 

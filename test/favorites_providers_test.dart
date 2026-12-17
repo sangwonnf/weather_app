@@ -1,11 +1,14 @@
 import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:weather_app/core/widgets/atmospheric_backdrop.dart';
 import 'package:weather_app/features/favorites/application/providers/favorites_providers.dart';
 import 'package:weather_app/features/favorites/domain/entities/favorite_location.dart';
 import 'package:weather_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:weather_app/shared/errors/failures.dart';
+import 'package:weather_app/shared/theme/atmospheric_scene.dart';
 
 void main() {
   test('favorites notifier rejects duplicate coordinates before persistence', () async {
@@ -46,6 +49,58 @@ void main() {
     );
     expect(repository.addCalls, 1);
   });
+
+  test('recent location searches deduplicate, cap at 6, and support remove/clear', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(recentLocationSearchesProvider.notifier);
+    notifier.addSearch('강'); // ignored (< 2 chars)
+    expect(container.read(recentLocationSearchesProvider), isEmpty);
+
+    for (final term in ['종로구', '강남구', '송파구', '해운대구', '수영구', '애월읍', '연제구']) {
+      notifier.addSearch(term);
+    }
+    expect(container.read(recentLocationSearchesProvider), [
+      '연제구',
+      '애월읍',
+      '수영구',
+      '해운대구',
+      '송파구',
+      '강남구',
+    ]);
+
+    notifier.addSearch('해운대구');
+    expect(container.read(recentLocationSearchesProvider).first, '해운대구');
+
+    notifier.removeSearch('수영구');
+    expect(container.read(recentLocationSearchesProvider), isNot(contains('수영구')));
+
+    notifier.clear();
+    expect(container.read(recentLocationSearchesProvider), isEmpty);
+  });
+
+  test(
+    'resolveAmbientScene uses live scene when present and theme-matched fallback when null',
+    () {
+      const live = AtmosphericSceneState(
+        scene: WeatherScene.rain,
+        band: TimeOfDayBand.sunset,
+      );
+      expect(
+        resolveAmbientScene(live, platformBrightness: Brightness.light),
+        live,
+      );
+      expect(
+        resolveAmbientScene(null, platformBrightness: Brightness.light),
+        AtmosphericSceneState.fallbackDay,
+      );
+      expect(
+        resolveAmbientScene(null, platformBrightness: Brightness.dark),
+        AtmosphericSceneState.fallbackNight,
+      );
+    },
+  );
 }
 
 class _FakeFavoritesRepository implements FavoritesRepository {
