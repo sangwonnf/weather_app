@@ -119,8 +119,8 @@ class SceneForeground {
         heroPrimary: heroPrimary,
         heroSecondary: heroSecondary,
         heroShadows: heroShadows,
-        tileFill: Colors.white.withValues(alpha: 0.08),
-        tileBorder: Colors.white.withValues(alpha: 0.10),
+        tileFill: Colors.white.withValues(alpha: 0.07),
+        tileBorder: Colors.white.withValues(alpha: 0.09),
         isDark: true,
       );
     }

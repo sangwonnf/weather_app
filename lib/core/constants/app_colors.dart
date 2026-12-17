@@ -102,9 +102,9 @@ class AppColors {
   // 파랑/초록/주황/빨강 텍스트용, 라이트·다크 글래스 위 WCAG AA(4.5:1) 기준.
   static const Color airQualityGood = Color(0xFF005FA3);
   static const Color airQualityGoodOnDark = Color(0xFF67D5FF);
-  static const Color airQualityModerate = Color(0xFF137333);
+  static const Color airQualityModerate = Color(0xFF0E682C);
   static const Color airQualityModerateOnDark = Color(0xFF4ADE80);
-  static const Color airQualityBad = Color(0xFFA8390A);
+  static const Color airQualityBad = Color(0xFFA23608);
   static const Color airQualityBadOnDark = Color(0xFFFB923C);
   static const Color airQualityVeryBad = Color(0xFFB01818);
   static const Color airQualityVeryBadOnDark = Color(0xFFFF9A9A);
@@ -117,10 +117,10 @@ class AppColors {
 
   // ───────────────────────── Smoked Glass & Blue Key Accents ─────────────────────────
   static const Color smokedBackground = Color(0xFF0D1117);
-  static const Color smokedGlass = Color(0x94121822);
+  static const Color smokedGlass = Color(0x6C121822);
   static const Color smokedSurface = Color(0xFF161D27);
   static const Color smokedSurfaceElevated = Color(0xFF1E2734);
-  static const Color smokedBorder = Color(0x2EFFFFFF);
+  static const Color smokedBorder = Color(0x2BFFFFFF);
   static const Color smokedTrack = Color(0x1EFFFFFF);
   static const Color smokedTextPrimary = Color(0xFFF4F7FB);
   static const Color smokedTextSecondary = Color(0xFFC0CAD6);
@@ -136,10 +136,10 @@ class AppColors {
   static const Color lightGlassBackground = Color(0xFFF1F5FA);
   static const Color lightGlassSurface = Color(0xFFF9FBFE);
   static const Color lightGlassSurfaceElevated = Color(0xFFEAF0F7);
-  static const Color lightGlassTint = Color(0x78FAFCFF);
-  static const Color lightGlassBorder = Color(0xBDFFFFFF);
-  static const Color lightGlassTileFill = Color(0x47FFFFFF);
-  static const Color lightGlassTileBorder = Color(0x75FFFFFF);
+  static const Color lightGlassTint = Color(0x56FAFCFF);
+  static const Color lightGlassBorder = Color(0xA3FFFFFF);
+  static const Color lightGlassTileFill = Color(0x38FFFFFF);
+  static const Color lightGlassTileBorder = Color(0x61FFFFFF);
   static const Color lightTrack = Color(0x16121822);
   static const Color lightTextPrimary = Color(0xFF131B26);
   static const Color lightTextSecondary = Color(0xFF334152);

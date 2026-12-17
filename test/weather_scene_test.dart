@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/core/constants/app_colors.dart';
 import 'package:weather_app/features/weather/domain/entities/air_quality.dart';
 import 'package:weather_app/features/weather/domain/entities/observation_provenance.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
@@ -523,7 +524,36 @@ void main() {
         final nightClear = SceneForeground.of(WeatherScene.clear, TimeOfDayBand.night);
         expect(nightClear.isDark, isTrue);
         expect(nightClear.heroPrimary, Colors.white);
-        expect(nightClear.tileFill, Colors.white.withValues(alpha: 0.08));
+        expect(nightClear.tileFill, Colors.white.withValues(alpha: 0.07));
+      },
+    );
+
+    test(
+      'CR-08 translucent glass card tints stay in target alpha bands and pass >= 4.5:1 WCAG contrast on all 39 pairs',
+      () {
+        // Light glass ~32%..35% opacity (0x52..0x59), dark smoked glass ~40%..44% (0x66..0x70).
+        expect(AppColors.lightGlassTint.a, inInclusiveRange(0x52 / 255.0, 0x59 / 255.0));
+        expect(AppColors.smokedGlass.a, inInclusiveRange(0x66 / 255.0, 0x70 / 255.0));
+
+        for (final scene in WeatherScene.values) {
+          for (final band in TimeOfDayBand.values) {
+            final palette = paletteFor(scene, band);
+            final fg = SceneForeground.of(scene, band);
+            final top = palette.skyGradient.first;
+            final bottom = palette.skyGradient.last;
+            final mid = Color.lerp(top, bottom, 0.5)!;
+
+            for (final sky in [top, mid, bottom]) {
+              final cardSurface = Color.alphaBlend(fg.glassTint, sky);
+              final primaryRatio = _contrastRatio(fg.textPrimary, cardSurface);
+              expect(
+                primaryRatio,
+                greaterThanOrEqualTo(4.5),
+                reason: '$scene / $band card textPrimary contrast was $primaryRatio',
+              );
+            }
+          }
+        }
       },
     );
 

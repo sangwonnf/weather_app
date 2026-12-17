@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/core/constants/app_colors.dart';
 import 'package:weather_app/core/constants/app_strings.dart';
 import 'package:weather_app/core/theme/app_text_styles.dart';
 import 'package:weather_app/features/weather/api/weather_route.dart';
@@ -517,35 +518,43 @@ void main() {
   testWidgets(
     'GlassCard skips BackdropFilter and boosts tint alpha when disableAnimations is true',
     (tester) async {
-      const baseTint = Color(0x61191F28);
-      const borderColor = Colors.white24;
+      for (final baseTint in const [
+        AppColors.lightGlassTint,
+        AppColors.smokedGlass,
+      ]) {
+        const borderColor = Colors.white24;
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: GlassCard(
-              tint: baseTint,
-              borderColor: borderColor,
-              child: Text('Reduced motion card'),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: GlassCard(
+                key: ValueKey(baseTint.toARGB32()),
+                tint: baseTint,
+                borderColor: borderColor,
+                child: const Text('Reduced motion card'),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      expect(find.byType(BackdropFilter), findsNothing);
-      final container = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(GlassCard),
-          matching: find.byType(Container),
-        ),
-      );
-      final decoration = container.decoration! as BoxDecoration;
-      expect(
-        decoration.color!.a,
-        closeTo((baseTint.a + 0.18).clamp(0.0, 0.92), 0.01),
-      );
+        expect(find.byType(BackdropFilter), findsNothing);
+        final container = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(GlassCard),
+            matching: find.byType(Container),
+          ),
+        );
+        final decoration = container.decoration! as BoxDecoration;
+        expect(
+          decoration.color!.a,
+          closeTo(
+            (baseTint.a + GlassCard.reducedMotionAlphaBoost).clamp(0.0, 0.92),
+            0.01,
+          ),
+        );
+      }
     },
   );
 

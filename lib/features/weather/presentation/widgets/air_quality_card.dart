@@ -11,9 +11,9 @@ import '../background/scene_foreground.dart';
 import 'glass_card.dart';
 
 // Local blue-key glass tokens for AirQualityCard inner surfaces and arcs.
-const Color _lightPillFill = Color(0x99E8F3FF);
+const Color _lightPillFill = Color(0x8AE8F3FF);
 const Color _darkPillFill = Color(0x2B3B82F6);
-const Color _lightTileFill = Color(0x66EDF5FF);
+const Color _lightTileFill = Color(0x59EDF5FF);
 const Color _darkTileFill = Color(0x1C60A5FA);
 const Color _lightTileBorder = Color(0x473B82F6);
 const Color _darkTileBorder = Color(0x3660A5FA);

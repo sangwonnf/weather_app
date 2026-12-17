@@ -148,7 +148,7 @@ void main() {
     final containers = tester.widgetList<Container>(find.byType(Container));
     final hasDarkTile = containers.any((c) {
       final dec = c.decoration;
-      return dec is BoxDecoration && dec.color == Colors.white.withValues(alpha: 0.08);
+      return dec is BoxDecoration && dec.color == Colors.white.withValues(alpha: 0.07);
     });
     expect(hasDarkTile, isTrue);
 

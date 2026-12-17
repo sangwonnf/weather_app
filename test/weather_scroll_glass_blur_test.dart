@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/core/constants/app_colors.dart';
 import 'package:weather_app/features/weather/api/weather_route.dart';
 import 'package:weather_app/features/weather/application/providers/weather_providers.dart';
 import 'package:weather_app/features/weather/domain/entities/air_quality.dart';
@@ -350,7 +351,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: GlassCard(
-                tint: Color(0x78FAFCFF),
+                tint: AppColors.lightGlassTint,
                 borderColor: Colors.white24,
                 child: Text('Standalone glass'),
               ),
@@ -379,7 +380,7 @@ void main() {
             home: Scaffold(
               body: Center(
                 child: GlassCard(
-                  tint: Color(0x78FAFCFF),
+                  tint: AppColors.lightGlassTint,
                   borderColor: Colors.white24,
                   child: Text('Reduced motion glass'),
                 ),
