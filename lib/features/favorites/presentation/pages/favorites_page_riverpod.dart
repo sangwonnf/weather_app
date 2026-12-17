@@ -455,8 +455,8 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
             fg: fg,
             onTap: () => context.go(AppRoutePath.home),
           ),
-          const SizedBox(height: AppSizes.spaceM),
           if (recentSearches.isNotEmpty) ...[
+            const SizedBox(height: AppSizes.spaceM),
             _RecentSearchesCard(
               fg: fg,
               searches: recentSearches,
@@ -465,15 +465,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                   ref.read(recentLocationSearchesProvider.notifier).removeSearch(term),
               onClearAll: () => ref.read(recentLocationSearchesProvider.notifier).clear(),
             ),
-            const SizedBox(height: AppSizes.spaceM),
           ],
-          _SearchStatusGlassCard(
-            fg: fg,
-            icon: Icons.travel_explore_rounded,
-            iconColor: fg.accentButter,
-            title: AppStrings.searchPrompt,
-            message: AppStrings.searchPromptDetail,
-          ),
         ],
       );
     }
@@ -729,39 +721,12 @@ class _SearchCurrentLocationCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          Text(
-                            AppStrings.currentLocation,
-                            style: AppTextStyles.titleMedium.copyWith(
-                              color: fg.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: fg.tileFill,
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusFull,
-                              ),
-                              border: Border.all(color: fg.tileBorder),
-                            ),
-                            child: Text(
-                              AppStrings.currentLocationGpsBadge,
-                              style: AppTextStyles.overline.copyWith(
-                                color: fg.accentButter,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        AppStrings.currentLocation,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: fg.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(

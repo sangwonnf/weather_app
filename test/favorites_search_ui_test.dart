@@ -265,6 +265,13 @@ void main() {
 
           expect(find.byType(AtmosphericBackdrop), findsOneWidget);
           expect(find.byType(GlassCard), findsAtLeastNWidgets(3));
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('favorites_current_location_tile')),
+              matching: find.text(AppStrings.currentLocationGpsBadge),
+            ),
+            findsOneWidget,
+          );
           expect(find.text('종로구 수송동'), findsOneWidget);
           expect(find.text('서울특별시 · 맑음'), findsOneWidget);
           expect(find.text('23°'), findsOneWidget);
@@ -490,10 +497,37 @@ void main() {
 
           expect(find.byType(AtmosphericBackdrop), findsOneWidget);
           expect(find.byKey(const ValueKey('search_input_glass_card')), findsOneWidget);
+          final currentLocationTile = find.byKey(
+            const ValueKey('search_current_location_tile'),
+          );
+          expect(currentLocationTile, findsOneWidget);
           expect(
-            find.byKey(const ValueKey('search_current_location_tile')),
+            find.descendant(
+              of: currentLocationTile,
+              matching: find.text(AppStrings.currentLocation),
+            ),
             findsOneWidget,
           );
+          expect(
+            find.descendant(
+              of: currentLocationTile,
+              matching: find.text(AppStrings.currentLocationWeatherHint),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: currentLocationTile,
+              matching: find.byIcon(Icons.my_location_rounded),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(AppStrings.currentLocationGpsBadge), findsNothing);
+          expect(find.text(AppStrings.searchPrompt), findsNothing);
+          expect(find.text(AppStrings.searchPromptDetail), findsNothing);
+          expect(find.byIcon(Icons.travel_explore_rounded), findsNothing);
+          // Only search input card + current location card when no recent searches exist.
+          expect(find.byType(GlassCard), findsNWidgets(2));
 
           // Enter query and wait for 400ms debounce.
           await tester.enterText(find.byType(TextField), '서울');
@@ -666,6 +700,9 @@ void main() {
           find.byKey(const ValueKey('search_recent_searches_card')),
           findsOneWidget,
         );
+        expect(find.text(AppStrings.currentLocationGpsBadge), findsNothing);
+        expect(find.text(AppStrings.searchPrompt), findsNothing);
+        expect(find.text(AppStrings.searchPromptDetail), findsNothing);
         expect(find.text('종로구 수송동'), findsOneWidget);
         expect(find.text('해운대구 우동'), findsOneWidget);
 
@@ -688,10 +725,20 @@ void main() {
         await tester.pump();
         expect(find.text(AppStrings.noSearchResults), findsOneWidget);
 
-        // Clear search returns to initial view; enter new query for results.
+        // Clear search returns to initial view without GPS chip or prompt box; enter new query for results.
         await tester.tap(find.byTooltip(AppStrings.clearSearch));
         await tester.pump();
-        expect(find.text(AppStrings.searchPrompt), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('search_current_location_tile')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('search_recent_searches_card')),
+          findsOneWidget,
+        );
+        expect(find.text(AppStrings.currentLocationGpsBadge), findsNothing);
+        expect(find.text(AppStrings.searchPrompt), findsNothing);
+        expect(find.text(AppStrings.searchPromptDetail), findsNothing);
 
         searchPort.results = _sampleSearchResults;
         await tester.enterText(find.byType(TextField), '강남');
@@ -707,6 +754,45 @@ void main() {
         expect(args.address, '서울특별시 강남구 역삼1동');
         expect(args.latitude, 37.500);
         expect(args.longitude, 127.036);
+      },
+    );
+
+    testWidgets(
+      'tapping current location card in search view navigates home without GPS badge or prompt box',
+      (tester) async {
+        final repo = _InMemoryFavoritesRepository();
+        final searchPort = _ConfigurableSearchPort();
+        final (:router, :navLog) = _buildRouter(AppRoutePath.locationSearch);
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          _wrapRouterApp(
+            router: router,
+            overrides: [
+              favoritesRepositoryProvider.overrideWith((ref) async => repo),
+              locationSearchPortProvider.overrideWithValue(searchPort),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('search_current_location_tile')),
+          findsOneWidget,
+        );
+        expect(find.text(AppStrings.currentLocation), findsOneWidget);
+        expect(find.text(AppStrings.currentLocationWeatherHint), findsOneWidget);
+        expect(find.text(AppStrings.currentLocationGpsBadge), findsNothing);
+        expect(find.text(AppStrings.searchPrompt), findsNothing);
+        expect(find.text(AppStrings.searchPromptDetail), findsNothing);
+
+        await tester.tap(
+          find.byKey(const ValueKey('search_current_location_tile')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(navLog.last.path, AppRoutePath.home);
+        expect(navLog.last.extra, isNull);
       },
     );
 
