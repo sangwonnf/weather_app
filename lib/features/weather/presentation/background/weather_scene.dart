@@ -39,7 +39,7 @@ class MoonPhaseInfo {
 
 /// Resolved sky coordinates, opacity, and tilt for rendering the sun or moon.
 class CelestialPosition {
-  /// Sky alignment (`x`: `-0.74` East .. `0` South .. `+0.74` West; `y`: `-0.78` high .. `-0.30` horizon).
+  /// Sky alignment (`x`: `-0.76` East .. `0` South .. `+0.76` West; `y`: `-0.74` high .. `-0.44` horizon).
   final Alignment alignment;
 
   /// Normalized elevation in `[0.0, 1.0]` (`0` = near horizon, `1` = high transit).
@@ -109,24 +109,25 @@ extension WeatherSceneAsset on WeatherScene {
   }
 }
 
-/// Subtle horizontal/vertical shift and opacity softening for low-altitude
-/// eastern celestial positions so the sun/moon disc does not collide with the
-/// upper-left hero text block.
+/// Gentle opacity softening when a low-altitude eastern celestial body passes
+/// behind the upper-left hero text block, preserving symmetric arc coordinates
+/// so sunrise/moonrise align naturally with sunset/moonset.
 ({double x, double y, double opacityScale}) _applyHeroClearance(
   double rawX,
   double rawY,
 ) {
-  if (rawX >= -0.35) {
+  if (rawX >= -0.35 || rawY <= -0.62) {
     return (x: rawX, y: rawY, opacityScale: 1.0);
   }
-  // t spans 0.0 at x = -0.35 to 1.0 at x = -0.74 (Eastern horizon).
+  // eastWeight spans 0.0 at x = -0.35 to 1.0 at x = -_skyXSpan (Eastern horizon).
   final eastWeight = ((-0.35 - rawX) / (_skyXSpan - 0.35)).clamp(0.0, 1.0);
-  // Shift eastern horizon slightly inward and higher in the sky header band
-  // while keeping x < -0.65 at sunrise.
-  final adjustedX = rawX + 0.055 * eastWeight;
-  final adjustedY = rawY - 0.08 * eastWeight;
-  final opacityScale = 1.0 - 0.12 * eastWeight;
-  return (x: adjustedX, y: adjustedY, opacityScale: opacityScale);
+  // heroBandWeight peaks near the lower hero text band (_skyHorizonY) and fades out above -0.62.
+  final heroBandWeight = ((rawY - (-0.62)) / (_skyHorizonY - (-0.62))).clamp(
+    0.0,
+    1.0,
+  );
+  final opacityScale = 1.0 - 0.14 * eastWeight * heroBandWeight;
+  return (x: rawX, y: rawY, opacityScale: opacityScale);
 }
 
 const double _synodicMonthDays = MoonPhaseInfo.synodicMonthDays;
@@ -170,9 +171,13 @@ MoonPhaseInfo resolveMoonPhase(DateTime time) {
   return moonPhaseForAge(lunarAgeDays(time));
 }
 
-const double _skyXSpan = 0.74;
-const double _skyHorizonY = -0.30;
-const double _skyZenithRange = 0.48;
+const double _skyXSpan = 0.76;
+const double _skyHorizonY = -0.44;
+const double _skyZenithRange = 0.30;
+const double _sunTwilightDipMax = 0.045;
+const double _lunarBelowHorizonCutoff = -0.03;
+const double _lunarFullVisibleAlt = 0.08;
+const double _lunarHorizonDipMax = 0.04;
 
 /// Computes the Sun's sky alignment and elevation along the East -> South -> West arc.
 ///
@@ -199,7 +204,7 @@ CelestialPosition resolveSunPosition({
   if (solar == null) {
     if (band == TimeOfDayBand.sunset) {
       return const CelestialPosition(
-        alignment: Alignment(0.70, -0.34),
+        alignment: Alignment(0.74, _skyHorizonY),
         elevationFactor: 0.14,
       );
     }
@@ -222,29 +227,34 @@ CelestialPosition resolveSunPosition({
       latitude: latitude,
       longitude: longitude,
     );
-    seasonalPeak = (noonAlt / (math.pi * 0.44)).clamp(0.45, 1.0);
+    // Preserve seasonal noon height separation (summer > winter) while ensuring
+    // winter midday still forms a clear parabolic arc above the open horizon.
+    final rawSeasonal = (noonAlt / (math.pi * 0.44)).clamp(0.0, 1.0);
+    seasonalPeak = (0.56 + 0.44 * rawSeasonal).clamp(0.68, 1.0);
   }
 
-  // Attenuate sun opacity smoothly during pre-sunrise / post-sunset twilight.
-  double twilightOpacity = 1.0;
+  // Smoothly dip slightly below the horizon and fade during pre-sunrise /
+  // post-sunset twilight so the transition into night has no abrupt pop.
+  double twilightFrac = 0.0;
   final twilightMs = twilightMargin.inMilliseconds;
   if (twilightMs > 0) {
     if (t.isBefore(sr)) {
       final beforeMs = sr.difference(t).inMilliseconds;
-      final frac = (beforeMs / twilightMs).clamp(0.0, 1.0);
-      twilightOpacity = 1.0 - 0.80 * frac;
+      twilightFrac = (beforeMs / twilightMs).clamp(0.0, 1.0);
     } else if (t.isAfter(ss)) {
       final afterMs = t.difference(ss).inMilliseconds;
-      final frac = (afterMs / twilightMs).clamp(0.0, 1.0);
-      twilightOpacity = 1.0 - 0.80 * frac;
+      twilightFrac = (afterMs / twilightMs).clamp(0.0, 1.0);
     }
   }
+  final twilightOpacity = (1.0 - twilightFrac).clamp(0.0, 1.0);
+  final twilightDip = _sunTwilightDipMax * twilightFrac;
 
   final rawX = -_skyXSpan + 2.0 * _skyXSpan * progress;
   final arcElev = math.sin(progress * math.pi).clamp(0.0, 1.0);
   final elevFactor = (arcElev * seasonalPeak).clamp(0.0, 1.0);
   final peakY = _skyHorizonY - _skyZenithRange * seasonalPeak;
-  final rawY = _skyHorizonY + (peakY - _skyHorizonY) * math.pow(arcElev, 0.85);
+  final rawY =
+      _skyHorizonY + (peakY - _skyHorizonY) * math.pow(arcElev, 0.85) + twilightDip;
   final cleared = _applyHeroClearance(rawX, rawY);
 
   return CelestialPosition(
@@ -256,12 +266,13 @@ CelestialPosition resolveSunPosition({
 
 /// Computes the Moon's sky alignment, elevation, and natural limb tilt.
 ///
-/// During live astronomical night with coordinates and an above-horizon moon,
-/// uses real lunar horizontal coordinates ([SolarTimes.moonPosition]). Otherwise
-/// (preview overrides, missing coordinates, or moon below horizon) places the
-/// moon along a phase-accurate night arc: waxing crescent in the West, first
-/// quarter in the South-West, full moon East->South->West, last quarter in the
-/// South-East, and waning crescent in the East.
+/// During live astronomical night with coordinates, uses real lunar horizontal
+/// coordinates ([SolarTimes.moonPosition]): mapping East (`-pi/2`) -> `-span`,
+/// South (`0`) -> `0`, West (`+pi/2`) -> `+span`, fading smoothly across the
+/// horizon (`-0.03..+0.08 rad`), and hiding (`opacityMultiplier == 0.0`) when
+/// the moon is below the horizon (`<= -0.03 rad`). Otherwise (preview overrides,
+/// missing coordinates, or daytime preview) places the moon along a
+/// phase-accurate night arc in the same open-sky band.
 CelestialPosition resolveMoonPosition({
   required MoonPhaseInfo moonPhase,
   DateTime? now,
@@ -285,29 +296,53 @@ CelestialPosition resolveMoonPosition({
         latitude: latitude,
         longitude: longitude,
       );
-      if (lunar.altitudeRadians > -0.02) {
-        // In the Southern Hemisphere, the Moon transits across the North (±pi).
-        // Unwrap the azimuth around North so East (-pi/2) -> North (0) -> West (+pi/2)
-        // is continuous instead of jumping from -1 to +1 at ±pi.
-        final unwrappedAzimuth = latitude < 0
-            ? -math.atan2(
-                math.sin(lunar.azimuthRadians),
-                -math.cos(lunar.azimuthRadians),
-              )
-            : lunar.azimuthRadians;
-        final normX = (unwrappedAzimuth / (0.68 * math.pi)).clamp(-1.0, 1.0);
-        final rawX = normX * _skyXSpan;
-        final elevFactor = (lunar.altitudeRadians / (math.pi * 0.42)).clamp(0.0, 1.0);
-        final rawY = _skyHorizonY - _skyZenithRange * math.pow(elevFactor, 0.78);
-        final cleared = _applyHeroClearance(rawX, rawY);
-        final tilt = lunar.parallacticAngleRadians.clamp(-0.62, 0.62);
+      // In the Southern Hemisphere, the Moon transits across the North (±pi).
+      // Unwrap the azimuth around North so the sky arc stays continuous
+      // instead of jumping from -1 to +1 at ±pi.
+      final unwrappedAzimuth = latitude < 0
+          ? -math.atan2(
+              math.sin(lunar.azimuthRadians),
+              -math.cos(lunar.azimuthRadians),
+            )
+          : lunar.azimuthRadians;
+      final normX = (unwrappedAzimuth / (math.pi * 0.5)).clamp(-1.0, 1.0);
+      final rawX = normX * _skyXSpan;
+      final tilt = lunar.parallacticAngleRadians.clamp(-0.62, 0.62);
+
+      if (lunar.altitudeRadians <= _lunarBelowHorizonCutoff) {
         return CelestialPosition(
-          alignment: Alignment(cleared.x, cleared.y),
-          elevationFactor: elevFactor,
+          alignment: Alignment(rawX, _skyHorizonY + _lunarHorizonDipMax),
+          elevationFactor: 0.0,
           tiltRadians: tilt,
-          opacityMultiplier: cleared.opacityScale,
+          opacityMultiplier: 0.0,
         );
       }
+
+      final horizonFade =
+          ((lunar.altitudeRadians - _lunarBelowHorizonCutoff) /
+                  (_lunarFullVisibleAlt - _lunarBelowHorizonCutoff))
+              .clamp(0.0, 1.0);
+      final elevFactor = (lunar.altitudeRadians / (math.pi * 0.42)).clamp(
+        0.0,
+        1.0,
+      );
+      final belowHorizonFrac = lunar.altitudeRadians < 0
+          ? ((-lunar.altitudeRadians) / (-_lunarBelowHorizonCutoff)).clamp(
+              0.0,
+              1.0,
+            )
+          : 0.0;
+      final rawY =
+          _skyHorizonY -
+          _skyZenithRange * math.pow(elevFactor, 0.78) +
+          _lunarHorizonDipMax * belowHorizonFrac;
+      final cleared = _applyHeroClearance(rawX, rawY);
+      return CelestialPosition(
+        alignment: Alignment(cleared.x, cleared.y),
+        elevationFactor: elevFactor,
+        tiltRadians: tilt,
+        opacityMultiplier: (horizonFade * cleared.opacityScale).clamp(0.0, 1.0),
+      );
     }
   }
 

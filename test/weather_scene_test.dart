@@ -1,20 +1,68 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/core/constants/app_colors.dart';
+import 'package:weather_app/features/weather/api/weather_route.dart';
+import 'package:weather_app/features/weather/application/providers/weather_providers.dart';
 import 'package:weather_app/features/weather/domain/entities/air_quality.dart';
+import 'package:weather_app/features/weather/domain/entities/hourly_weather.dart';
 import 'package:weather_app/features/weather/domain/entities/observation_provenance.dart';
 import 'package:weather_app/features/weather/domain/entities/weather.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_condition_type.dart';
+import 'package:weather_app/features/weather/domain/entities/weather_forecast.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_warning.dart';
+import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
 import 'package:weather_app/features/weather/domain/solar_times.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_foreground.dart';
 import 'package:weather_app/features/weather/presentation/background/scene_palette.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_background.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_effect_overlay.dart';
 import 'package:weather_app/features/weather/presentation/background/weather_scene.dart';
+import 'package:weather_app/features/weather/presentation/pages/weather_page_new.dart';
+import 'package:weather_app/features/weather/presentation/widgets/hourly_forecast_card.dart';
+import 'package:weather_app/shared/errors/failures.dart';
+
+class _StubSceneWeatherRepository implements WeatherRepository {
+  final Weather weather;
+
+  const _StubSceneWeatherRepository(this.weather);
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentWeather(
+    String location, {
+    bool forceRefresh = false,
+  }) async => Right(weather);
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentLocationWeather({
+    bool forceRefresh = false,
+  }) async => Right(weather);
+
+  @override
+  Future<Either<Failure, Weather>> getCurrentWeatherByCoordinates(
+    double lat,
+    double lon, {
+    String? address,
+    bool forceRefresh = false,
+  }) async => Right(weather);
+
+  @override
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecast(
+    String location, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
+
+  @override
+  Future<Either<Failure, List<WeatherForecast>>> getWeatherForecastByCoordinates(
+    double lat,
+    double lon, {
+    bool forceRefresh = false,
+  }) async => const Right([]);
+}
 
 Weather _makeWeather({
   String condition = 'sunny',
@@ -614,47 +662,31 @@ void main() {
     });
 
     test(
-      'resolveSunPosition traces East -> high South -> West arc and seasonal height',
+      'resolveSunPosition traces symmetric East -> high South -> West arc above card horizon and preserves seasonal height',
       () {
-        final summerSr = DateTime(2026, 6, 21, 5, 11);
-        final summerSs = DateTime(2026, 6, 21, 19, 57);
-        final summerNoon = DateTime(2026, 6, 21, 12, 34);
+        final winterSr = DateTime(2026, 12, 18, 7, 42);
+        final winterMorning = DateTime(2026, 12, 18, 10, 0);
+        final winterNoon = DateTime(2026, 12, 18, 12, 30);
+        final winterAfternoon = DateTime(2026, 12, 18, 15, 0);
+        final winterSs = DateTime(2026, 12, 18, 17, 16);
 
-        final atSunrise = resolveSunPosition(
+        final wSunrise = resolveSunPosition(
           band: TimeOfDayBand.sunset,
-          now: summerSr,
-          sunrise: summerSr,
-          sunset: summerSs,
+          now: winterSr,
+          sunrise: winterSr,
+          sunset: winterSs,
           latitude: 37.5665,
           longitude: 126.9780,
         );
-        final atNoon = resolveSunPosition(
+        final wMorning = resolveSunPosition(
           band: TimeOfDayBand.day,
-          now: summerNoon,
-          sunrise: summerSr,
-          sunset: summerSs,
+          now: winterMorning,
+          sunrise: winterSr,
+          sunset: winterSs,
           latitude: 37.5665,
           longitude: 126.9780,
         );
-        final atSunset = resolveSunPosition(
-          band: TimeOfDayBand.sunset,
-          now: summerSs,
-          sunrise: summerSr,
-          sunset: summerSs,
-          latitude: 37.5665,
-          longitude: 126.9780,
-        );
-
-        expect(atSunrise.alignment.x, lessThan(-0.65));
-        expect(atNoon.alignment.x.abs(), lessThan(0.05));
-        expect(atSunset.alignment.x, greaterThan(0.65));
-        expect(atNoon.alignment.y, lessThan(atSunrise.alignment.y));
-        expect(atNoon.alignment.y, lessThan(atSunset.alignment.y));
-
-        final winterSr = DateTime(2026, 12, 21, 7, 44);
-        final winterSs = DateTime(2026, 12, 21, 17, 17);
-        final winterNoon = DateTime(2026, 12, 21, 12, 30);
-        final winterAtNoon = resolveSunPosition(
+        final wNoon = resolveSunPosition(
           band: TimeOfDayBand.day,
           now: winterNoon,
           sunrise: winterSr,
@@ -662,12 +694,259 @@ void main() {
           latitude: 37.5665,
           longitude: 126.9780,
         );
-        expect(atNoon.alignment.y, lessThan(winterAtNoon.alignment.y));
+        final wAfternoon = resolveSunPosition(
+          band: TimeOfDayBand.day,
+          now: winterAfternoon,
+          sunrise: winterSr,
+          sunset: winterSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final wSunset = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: winterSs,
+          sunrise: winterSr,
+          sunset: winterSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+
+        // Monotonic East -> South -> West horizontal progression across full span.
+        expect(wSunrise.alignment.x, lessThanOrEqualTo(-0.74));
+        expect(wSunrise.alignment.x, lessThan(wMorning.alignment.x));
+        expect(wMorning.alignment.x, lessThan(wNoon.alignment.x));
+        expect(wNoon.alignment.x.abs(), lessThan(0.05));
+        expect(wNoon.alignment.x, lessThan(wAfternoon.alignment.x));
+        expect(wAfternoon.alignment.x, lessThan(wSunset.alignment.x));
+        expect(wSunset.alignment.x, greaterThanOrEqualTo(0.74));
+
+        // Open-sky horizon stays clearly above the HourlyForecastCard (y <= -0.42),
+        // sunrise and sunset sit at the same horizon height, and winter noon still
+        // forms a distinct parabolic arc.
+        expect(wSunrise.alignment.y, inInclusiveRange(-0.48, -0.42));
+        expect(wSunset.alignment.y, closeTo(wSunrise.alignment.y, 0.01));
+        expect(wMorning.alignment.y, lessThan(wSunrise.alignment.y));
+        expect(wAfternoon.alignment.y, lessThan(wSunset.alignment.y));
+        expect(wNoon.alignment.y, lessThan(wMorning.alignment.y));
+        expect(wNoon.alignment.y, lessThan(wAfternoon.alignment.y));
+        expect(wSunrise.alignment.y - wNoon.alignment.y, greaterThanOrEqualTo(0.18));
+
+        // Summer noon rises noticeably higher than winter noon without clipping the AppBar.
+        final summerSr = DateTime(2026, 6, 21, 5, 11);
+        final summerSs = DateTime(2026, 6, 21, 19, 57);
+        final summerNoon = DateTime(2026, 6, 21, 12, 34);
+        final sNoon = resolveSunPosition(
+          band: TimeOfDayBand.day,
+          now: summerNoon,
+          sunrise: summerSr,
+          sunset: summerSs,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        expect(sNoon.alignment.x.abs(), lessThan(0.05));
+        expect(sNoon.alignment.y, lessThan(wNoon.alignment.y - 0.05));
+        expect(sNoon.alignment.y, greaterThanOrEqualTo(-0.76));
       },
     );
 
     test(
-      'resolveMoonPosition places waxing/full/waning phases in astronomically coherent quadrants',
+      'resolveSunPosition dips slightly below horizon and fades smoothly during dawn/dusk twilight',
+      () {
+        final sr = DateTime(2026, 12, 18, 7, 42);
+        final ss = DateTime(2026, 12, 18, 17, 16);
+
+        final atSunrise = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: sr,
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final midDawn = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: sr.subtract(const Duration(minutes: 20)),
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final edgeDawn = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: sr.subtract(const Duration(minutes: 45)),
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+
+        expect(midDawn.alignment.y, greaterThan(atSunrise.alignment.y));
+        expect(edgeDawn.alignment.y, greaterThan(midDawn.alignment.y));
+        expect(edgeDawn.alignment.y, lessThanOrEqualTo(-0.38));
+        expect(midDawn.opacityMultiplier, greaterThan(0.0));
+        expect(midDawn.opacityMultiplier, lessThan(atSunrise.opacityMultiplier));
+        expect(edgeDawn.opacityMultiplier, 0.0);
+
+        final atSunset = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: ss,
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final midDusk = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: ss.add(const Duration(minutes: 20)),
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final edgeDusk = resolveSunPosition(
+          band: TimeOfDayBand.sunset,
+          now: ss.add(const Duration(minutes: 45)),
+          sunrise: sr,
+          sunset: ss,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+
+        expect(midDusk.alignment.y, greaterThan(atSunset.alignment.y));
+        expect(edgeDusk.alignment.y, greaterThan(midDusk.alignment.y));
+        expect(edgeDusk.alignment.y, lessThanOrEqualTo(-0.38));
+        expect(midDusk.opacityMultiplier, greaterThan(0.0));
+        expect(midDusk.opacityMultiplier, lessThan(atSunset.opacityMultiplier));
+        expect(edgeDusk.opacityMultiplier, 0.0);
+      },
+    );
+
+    test(
+      'resolveMoonPosition live astronomy maps East rise -> South transit -> West set across full sky span, fades at horizon, and hides below horizon',
+      () {
+        DateTime kst(int y, int m, int d, int h, int min) =>
+            DateTime.utc(y, m, d, h, min).subtract(const Duration(hours: 9)).toLocal();
+
+        // Dec 24, 2026 Full Moon in Seoul: rise (East), midnight transit (South), set (West).
+        final riseTime = kst(2026, 12, 24, 18, 10);
+        final transitTime = kst(2026, 12, 24, 0, 5);
+        final setTime = kst(2026, 12, 24, 6, 50);
+
+        final atRise = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(riseTime),
+          now: riseTime,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+        final atTransit = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(transitTime),
+          now: transitTime,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+        final atSet = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(setTime),
+          now: setTime,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+
+        // Full East -> South -> West width matches the Sun's open-sky arc.
+        expect(atRise.alignment.x, lessThanOrEqualTo(-0.74));
+        expect(atTransit.alignment.x.abs(), lessThan(0.08));
+        expect(atSet.alignment.x, greaterThanOrEqualTo(0.74));
+
+        // Open-sky Y range stays above card at rise/set and below AppBar at transit.
+        expect(atRise.alignment.y, inInclusiveRange(-0.56, -0.44));
+        expect(atSet.alignment.y, inInclusiveRange(-0.56, -0.44));
+        expect(atTransit.alignment.y, inInclusiveRange(-0.76, -0.70));
+        expect(atTransit.alignment.y, lessThan(atRise.alignment.y));
+        expect(atTransit.alignment.y, lessThan(atSet.alignment.y));
+        expect(atRise.opacityMultiplier, greaterThan(0.8));
+        expect(atTransit.opacityMultiplier, 1.0);
+        expect(atSet.opacityMultiplier, 1.0);
+
+        // First quarter moon setting across the horizon on Dec 16-17, 2026 (deep night).
+        final evening1Q = kst(2026, 12, 16, 19, 30);
+        final nearHorizonSet = kst(2026, 12, 16, 23, 55);
+        final belowHorizon = kst(2026, 12, 17, 2, 30);
+
+        final posEvening = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(evening1Q),
+          now: evening1Q,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+        final lunarNear = SolarTimes.moonPosition(
+          time: nearHorizonSet,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        );
+        final posNearHorizon = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(nearHorizonSet),
+          now: nearHorizonSet,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+        final posBelow = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(belowHorizon),
+          now: belowHorizon,
+          latitude: 37.5665,
+          longitude: 126.9780,
+          useLiveAstronomy: true,
+        );
+
+        // First quarter sits naturally in the SSW sky (not compressed toward center).
+        expect(posEvening.alignment.x, greaterThan(0.22));
+        expect(posEvening.alignment.y, lessThan(-0.58));
+        expect(posEvening.opacityMultiplier, 1.0);
+
+        // Smooth horizon fade inside (-0.03 .. +0.08 rad).
+        expect(lunarNear.altitudeRadians, inInclusiveRange(-0.03, 0.08));
+        expect(posNearHorizon.opacityMultiplier, greaterThan(0.0));
+        expect(posNearHorizon.opacityMultiplier, lessThan(1.0));
+
+        // Below horizon (<= -0.03 rad) hides cleanly instead of teleporting to fallback.
+        expect(posBelow.opacityMultiplier, 0.0);
+        expect(posBelow.elevationFactor, 0.0);
+      },
+    );
+
+    test(
+      'resolveMoonPosition unwraps Southern Hemisphere northern transit smoothly without jumping across ±pi',
+      () {
+        // Sydney (-33.8688, 151.2093), near full moon northern transit on 2026-12-24 ~13:30 UTC (~00:30 AEDT).
+        final beforeTransit = DateTime.utc(2026, 12, 24, 13, 0);
+        final afterTransit = DateTime.utc(2026, 12, 24, 14, 0);
+
+        final posBefore = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(beforeTransit),
+          now: beforeTransit,
+          latitude: -33.8688,
+          longitude: 151.2093,
+          useLiveAstronomy: true,
+        );
+        final posAfter = resolveMoonPosition(
+          moonPhase: resolveMoonPhase(afterTransit),
+          now: afterTransit,
+          latitude: -33.8688,
+          longitude: 151.2093,
+          useLiveAstronomy: true,
+        );
+
+        expect(posBefore.opacityMultiplier, greaterThan(0.9));
+        expect(posAfter.opacityMultiplier, greaterThan(0.9));
+        expect((posAfter.alignment.x - posBefore.alignment.x).abs(), lessThan(0.45));
+      },
+    );
+
+    test(
+      'resolveMoonPosition preview and missing-coordinate fallback preserves phase-accurate quadrants in open sky',
       () {
         final midnight = DateTime(2026, 6, 16, 0, 0);
         final sr = DateTime(2026, 6, 16, 5, 10);
@@ -694,18 +973,227 @@ void main() {
           sunset: ss,
           useLiveAstronomy: false,
         );
+        final noCoordFallback = resolveMoonPosition(
+          moonPhase: moonPhaseForAge(14.765),
+          now: midnight,
+          sunrise: sr,
+          sunset: ss,
+          latitude: null,
+          longitude: null,
+          useLiveAstronomy: true,
+        );
 
-        // Full moon culminates high near South at midnight
+        // Full moon culminates high near South at midnight inside open-sky band.
         expect(fullAtMidnight.alignment.x.abs(), lessThan(0.12));
-        expect(fullAtMidnight.alignment.y, lessThan(-0.70));
+        expect(fullAtMidnight.alignment.y, inInclusiveRange(-0.76, -0.70));
+        expect(noCoordFallback.alignment, fullAtMidnight.alignment);
 
-        // Waxing crescent sits in the western sky (+x) with positive clockwise tilt
+        // Waxing crescent sits in the western sky (+x) above open horizon with positive tilt.
         expect(waxingCrescent.alignment.x, greaterThan(0.35));
+        expect(waxingCrescent.alignment.y, lessThanOrEqualTo(-0.44));
         expect(waxingCrescent.tiltRadians, greaterThan(0.0));
 
-        // Waning crescent sits in the eastern sky (-x) with negative tilt
+        // Waning crescent sits in the eastern sky (-x) above open horizon with negative tilt.
         expect(waningCrescent.alignment.x, lessThan(-0.35));
+        expect(waningCrescent.alignment.y, lessThanOrEqualTo(-0.44));
         expect(waningCrescent.tiltRadians, lessThan(0.0));
+      },
+    );
+
+    testWidgets(
+      'WeatherBackground hides moon widget completely during live night when moon is below horizon',
+      (tester) async {
+        final belowHorizonTime = DateTime.utc(
+          2026,
+          12,
+          17,
+          2,
+          30,
+        ).subtract(const Duration(hours: 9)).toLocal();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: WeatherBackground(
+                scene: WeatherScene.clear,
+                band: TimeOfDayBand.night,
+                now: belowHorizonTime,
+                latitude: 37.5665,
+                longitude: 126.9780,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('celestial_opacity')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'WeatherPageNew keeps sun and moon cleanly above HourlyForecastCard across sunrise, noon, sunset, and moon transit',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.viewPadding = const FakeViewPadding(top: 44);
+        tester.view.padding = const FakeViewPadding(top: 44);
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.view.resetViewPadding();
+          tester.view.resetPadding();
+        });
+
+        final winterSr = DateTime(2026, 12, 18, 7, 42);
+        final winterSs = DateTime(2026, 12, 18, 17, 16);
+        final moonTransit = DateTime.utc(
+          2026,
+          12,
+          24,
+          0,
+          5,
+        ).subtract(const Duration(hours: 9)).toLocal();
+        final moonSolar = SolarTimes.forDate(
+          date: moonTransit,
+          latitude: 37.5665,
+          longitude: 126.9780,
+        )!;
+
+        final samples =
+            <
+              ({
+                String label,
+                DateTime now,
+                DateTime sr,
+                DateTime ss,
+                Key celestialKey,
+              })
+            >[
+              (
+                label: 'sunrise',
+                now: winterSr,
+                sr: winterSr,
+                ss: winterSs,
+                celestialKey: const ValueKey('sun_body'),
+              ),
+              (
+                label: 'noon',
+                now: DateTime(2026, 12, 18, 12, 30),
+                sr: winterSr,
+                ss: winterSs,
+                celestialKey: const ValueKey('sun_body'),
+              ),
+              (
+                label: 'sunset',
+                now: winterSs,
+                sr: winterSr,
+                ss: winterSs,
+                celestialKey: const ValueKey('sun_body'),
+              ),
+              (
+                label: 'moon_transit',
+                now: moonTransit,
+                sr: moonSolar.sunrise,
+                ss: moonSolar.sunset,
+                celestialKey: ValueKey(
+                  'moon_${resolveMoonPhase(moonTransit).stage.name}',
+                ),
+              ),
+            ];
+
+        final rects = <String, Rect>{};
+        for (final sample in samples) {
+          final weather = Weather(
+            location: '서울특별시 중구 명동',
+            latitude: 37.5665,
+            longitude: 126.9780,
+            temperature: 2,
+            condition: 'sunny',
+            description: '맑음',
+            maxTemperature: 4,
+            minTemperature: -5,
+            feelsLike: 0,
+            humidity: 45,
+            windSpeed: 2.0,
+            windDirection: 270,
+            pressure: 1020,
+            visibility: 15.0,
+            uvIndex: 3,
+            precipitation: 0,
+            precipitationType: 'none',
+            precipitationTypeCode: 0,
+            skyCondition: 'clear',
+            skyCode: 1,
+            sunrise: sample.sr,
+            sunset: sample.ss,
+            icon: 'sunny',
+            lastUpdated: sample.now,
+            dataSource: 'korea_weather_api',
+            hourlyForecast: [
+              HourlyWeather(
+                time: sample.now,
+                temperature: 2,
+                condition: 'clear',
+                precipitationProbability: 0,
+              ),
+              HourlyWeather(
+                time: sample.now.add(const Duration(hours: 1)),
+                temperature: 3,
+                condition: 'clear',
+                precipitationProbability: 0,
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                weatherRepositoryProvider.overrideWithValue(
+                  _StubSceneWeatherRepository(weather),
+                ),
+                weatherRadarFramesProvider.overrideWith((_) async => const []),
+              ],
+              child: MaterialApp(
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                  child: child!,
+                ),
+                home: WeatherPageNew(
+                  routeArgs: const WeatherRouteArgs(
+                    latitude: 37.5665,
+                    longitude: 126.9780,
+                    address: '서울특별시 중구 명동',
+                  ),
+                  nowOverride: sample.now,
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+
+          final hourlyRect = tester.getRect(find.byType(HourlyForecastCard));
+          final celestialRect = tester.getRect(find.byKey(sample.celestialKey));
+          rects[sample.label] = celestialRect;
+
+          expect(
+            celestialRect.bottom,
+            lessThan(hourlyRect.top),
+            reason: '${sample.label} celestial disc must stay above HourlyForecastCard',
+          );
+          expect(
+            celestialRect.top,
+            greaterThanOrEqualTo(96.0),
+            reason: '${sample.label} celestial disc must not collide with the top AppBar',
+          );
+          expect(tester.takeException(), isNull);
+        }
+
+        // Verify full East -> high center -> West geometry in actual screen pixels.
+        expect(rects['sunrise']!.center.dx, lessThan(rects['noon']!.center.dx - 90));
+        expect(rects['sunset']!.center.dx, greaterThan(rects['noon']!.center.dx + 90));
+        expect(rects['noon']!.top, lessThan(rects['sunrise']!.top - 60));
+        expect(rects['sunrise']!.top, closeTo(rects['sunset']!.top, 2.0));
       },
     );
 

@@ -36,10 +36,13 @@ import '../widgets/weather_scene_preview_sheet.dart';
 /// 날씨 메인 페이지 — 날씨/시간대별 5레이어 배경 위 토스 스타일 글래스 UI
 class WeatherPageNew extends ConsumerStatefulWidget {
   final WeatherRouteArgs? routeArgs;
+  @visibleForTesting
+  final DateTime? nowOverride;
 
   const WeatherPageNew({
     super.key,
     this.routeArgs,
+    this.nowOverride,
   });
 
   @override
@@ -235,6 +238,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
   }
 
   void _scheduleNextBoundaryTimer(Weather weather) {
+    if (widget.nowOverride != null) return;
     final nextBoundary = nextTimeOfDayBoundary(weather);
     _boundaryTimer?.cancel();
     _boundaryTimer = null;
@@ -318,10 +322,15 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       );
     }
 
-    final displayWeather = _previewConfig.applyTo(weather);
+    final displayWeather = _previewConfig.applyTo(
+      weather,
+      nowOverride: widget.nowOverride,
+    );
     final scene =
         _previewConfig.sceneOverride ?? _effectiveScene ?? resolveScene(displayWeather);
-    final band = _previewConfig.bandOverride ?? resolveTimeOfDay(displayWeather);
+    final band =
+        _previewConfig.bandOverride ??
+        resolveTimeOfDay(displayWeather, now: widget.nowOverride);
     final precipitationKind = resolvePrecipitationKind(displayWeather, scene);
     final fg = SceneForeground.of(
       scene,
@@ -338,6 +347,7 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
               weather: displayWeather,
               scene: scene,
               band: band,
+              now: widget.nowOverride,
               moonAgeOverride: _previewConfig.moonAgeOverride,
             ),
           ),
