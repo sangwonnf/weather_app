@@ -640,6 +640,10 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
       ],
       SliverToBoxAdapter(
+        child: WeatherDetailsCard(weather: weather, fg: fg),
+      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
+      SliverToBoxAdapter(
         child: WeatherSummaryCard(weather: weather, fg: fg),
       ),
       const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
@@ -648,17 +652,11 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
       ),
       const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
       SliverToBoxAdapter(
-        child: WeatherDetailsCard(weather: weather, fg: fg),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
-      SliverToBoxAdapter(
-        child: WeatherRadarCard(
+        child: _RadarThumbnailSection(
           fg: fg,
-          isThumbnail: true,
           onOpenDetails: () => context.push(AppRoutePath.radar),
         ),
       ),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSizes.spaceM)),
       SliverToBoxAdapter(
         child: Center(
           child: TextButton(
@@ -947,6 +945,37 @@ class _WeatherPageNewState extends ConsumerState<WeatherPageNew>
     }
     final region = splitHeaderAddress(raw).region;
     return region == null ? label : '$region · $label';
+  }
+}
+
+class _RadarThumbnailSection extends ConsumerWidget {
+  final SceneForeground fg;
+  final VoidCallback onOpenDetails;
+
+  const _RadarThumbnailSection({
+    required this.fg,
+    required this.onOpenDetails,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasRadarError = ref.watch(
+      weatherRadarFramesProvider.select((state) => state.hasError),
+    );
+    if (hasRadarError) return const SizedBox.shrink();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WeatherRadarCard(
+          fg: fg,
+          isThumbnail: true,
+          onOpenDetails: onOpenDetails,
+        ),
+        const SizedBox(height: AppSizes.spaceM),
+      ],
+    );
   }
 }
 
