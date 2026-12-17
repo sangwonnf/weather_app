@@ -579,15 +579,15 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
           tint: fg.glassTint,
           borderColor: fg.glassBorder,
           radius: AppSizes.radiusXL,
-          padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+          padding: const EdgeInsets.fromLTRB(10, 16, 10, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         AppStrings.searchResultsSection,
                         maxLines: 1,
@@ -598,31 +598,29 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: fg.tileFill,
-                        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-                        border: Border.all(color: fg.tileBorder),
-                      ),
-                      child: Text(
-                        '${_results.length}${AppStrings.searchResultCountSuffix}',
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: fg.textSecondary,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${_results.length}',
+                      style: AppTextStyles.titleSmall.copyWith(
+                        color: fg.textTertiary,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               for (int i = 0; i < _results.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSizes.spaceS),
+                if (i > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Divider(
+                      height: 1,
+                      thickness: AppSizes.dividerThickness,
+                      color: fg.dividerColor,
+                    ),
+                  ),
                 _SearchResultTile(
                   result: _results[i],
                   query: query,
@@ -944,35 +942,20 @@ class _SearchResultTile extends StatelessWidget {
     final split = splitHeaderAddress(address);
 
     return Material(
-      color: fg.tileFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.radiusL),
-        side: BorderSide(color: fg.tileBorder),
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusM),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
+          constraints: const BoxConstraints(minHeight: AppSizes.listItemHeight),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            padding: const EdgeInsets.fromLTRB(8, 10, 2, 10),
             child: Row(
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: fg.accentButter.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: fg.accentButter.withValues(alpha: 0.34),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.location_on_rounded,
-                    color: fg.accentButter,
-                    size: 19,
-                  ),
+                Icon(
+                  Icons.location_on_rounded,
+                  color: fg.textTertiary,
+                  size: 19,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1004,41 +987,21 @@ class _SearchResultTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSizes.spaceXS),
-                Tooltip(
-                  message: isFavorite
+                IconButton(
+                  onPressed: onToggleFavorite,
+                  tooltip: isFavorite
                       ? AppStrings.deleteFavorite
                       : AppStrings.saveFavorite,
-                  child: Material(
-                    color: isFavorite
-                        ? fg.accentButter.withValues(alpha: 0.18)
-                        : Colors.transparent,
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: isFavorite
-                            ? fg.accentButter.withValues(alpha: 0.48)
-                            : fg.tileBorder,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onToggleFavorite,
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Icon(
-                          isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                          size: 20,
-                          color: isFavorite ? fg.accentButter : fg.textSecondary,
-                        ),
-                      ),
-                    ),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: fg.textTertiary,
+                  icon: Icon(
+                    isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                    size: 22,
+                    color: isFavorite ? fg.accentButter : fg.textTertiary,
+                  ),
                 ),
               ],
             ),

@@ -501,9 +501,106 @@ void main() {
           await tester.pump();
 
           expect(searchPort.queries, ['서울']);
-          expect(find.byKey(const ValueKey('search_results_glass_card')), findsOneWidget);
+          final resultsCardFinder = find.byKey(
+            const ValueKey('search_results_glass_card'),
+          );
+          expect(resultsCardFinder, findsOneWidget);
           expect(find.text('종로구 수송동', findRichText: true), findsOneWidget);
           expect(find.text('강남구 역삼1동', findRichText: true), findsOneWidget);
+
+          // Simplified flat list inside single outer GlassCard:
+          // - Plain header count text without capsule pill
+          // - 1px dividers between rows, no nested boxed tiles or chevrons
+          // - Standalone pin icon and borderless 44dp star IconButton
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.text(AppStrings.searchResultsSection),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.text('${_sampleSearchResults.length}'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byType(Divider),
+            ),
+            findsNWidgets(_sampleSearchResults.length - 1),
+          );
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byIcon(Icons.chevron_right_rounded),
+            ),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byIcon(Icons.location_on_rounded),
+            ),
+            findsNWidgets(_sampleSearchResults.length),
+          );
+          // Inside the results Column, no Container or Material draws a nested
+          // pill, tile box, or icon box (only the 1px Divider hairline exists).
+          final resultsColumnFinder = find.descendant(
+            of: resultsCardFinder,
+            matching: find.byType(Column),
+          );
+          final nestedBoxContainers = find.descendant(
+            of: resultsColumnFinder,
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is! Container) return false;
+              final decoration = widget.decoration;
+              if (decoration is! BoxDecoration) return false;
+              return decoration.color != null ||
+                  decoration.borderRadius != null ||
+                  decoration.shape != BoxShape.rectangle;
+            }),
+          );
+          expect(nestedBoxContainers, findsNothing);
+          final nestedBoxMaterials = find.descendant(
+            of: resultsColumnFinder,
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is! Material) return false;
+              final color = widget.color;
+              final hasFill = color != null && color != Colors.transparent;
+              final shape = widget.shape;
+              final hasBorder = shape is OutlinedBorder && shape.side != BorderSide.none;
+              return hasFill || hasBorder;
+            }),
+          );
+          expect(nestedBoxMaterials, findsNothing);
+          final starButtons = find.descendant(
+            of: resultsCardFinder,
+            matching: find.byType(IconButton),
+          );
+          expect(starButtons, findsNWidgets(_sampleSearchResults.length));
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byIcon(Icons.star_rounded),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byIcon(Icons.star_outline_rounded),
+            ),
+            findsOneWidget,
+          );
+          for (var i = 0; i < _sampleSearchResults.length; i++) {
+            final buttonSize = tester.getSize(starButtons.at(i));
+            expect(buttonSize.width, greaterThanOrEqualTo(40));
+            expect(buttonSize.height, greaterThanOrEqualTo(40));
+          }
 
           // Keyboard dismiss behavior and Android stretch suppression.
           final listView = tester.widget<ListView>(find.byType(ListView));
@@ -531,6 +628,13 @@ void main() {
           await tester.tap(find.byTooltip(AppStrings.saveFavorite).first);
           await tester.pump();
           expect(find.byType(SnackBar), findsOneWidget);
+          expect(
+            find.descendant(
+              of: resultsCardFinder,
+              matching: find.byIcon(Icons.star_rounded),
+            ),
+            findsNWidgets(2),
+          );
           expect(tester.takeException(), isNull);
         }
       },
