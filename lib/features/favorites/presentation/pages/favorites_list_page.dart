@@ -391,7 +391,7 @@ class _FavoritesListPageState extends ConsumerState<FavoritesListPage> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSizes.screenPaddingH,
-              AppSizes.spaceL - 4,
+              AppSizes.spaceM,
               AppSizes.screenPaddingH,
               AppSizes.spaceS,
             ),
@@ -450,7 +450,7 @@ class _FavoritesListPageState extends ConsumerState<FavoritesListPage> {
             ),
             sliver: SliverList.separated(
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceS + 2),
+              separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceS),
               itemBuilder: (context, index) {
                 final favorite = items[index];
                 return _FavoriteGlassCard(
@@ -523,90 +523,97 @@ class _CurrentLocationGlassCard extends StatelessWidget {
       key: const ValueKey('favorites_current_location_tile'),
       tint: fg.glassTint,
       borderColor: fg.glassBorder,
-      radius: AppSizes.radiusXL,
+      radius: AppSizes.radiusL,
       padding: EdgeInsets.zero,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: fg.accentButter.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: fg.accentButter.withValues(alpha: 0.36),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 62),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: fg.accentButter.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: fg.accentButter.withValues(alpha: 0.36),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.my_location_rounded,
+                      color: fg.accentButter,
+                      size: 20,
                     ),
                   ),
-                  child: Icon(
-                    Icons.my_location_rounded,
-                    color: fg.accentButter,
-                    size: 21,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          Text(
-                            AppStrings.currentLocation,
-                            style: AppTextStyles.titleMedium.copyWith(
-                              color: fg.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: fg.tileFill,
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusFull,
-                              ),
-                              border: Border.all(color: fg.tileBorder),
-                            ),
-                            child: Text(
-                              AppStrings.currentLocationGpsBadge,
-                              style: AppTextStyles.overline.copyWith(
-                                color: fg.accentButter,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            Text(
+                              AppStrings.currentLocation,
+                              style: AppTextStyles.titleMedium.copyWith(
+                                color: fg.textPrimary,
                                 fontWeight: FontWeight.w700,
+                                height: 1.3,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppStrings.currentLocationWeatherHint,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: fg.textSecondary,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: fg.tileFill,
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusFull,
+                                ),
+                                border: Border.all(color: fg.tileBorder),
+                              ),
+                              child: Text(
+                                AppStrings.currentLocationGpsBadge,
+                                style: AppTextStyles.overline.copyWith(
+                                  color: fg.accentButter,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          AppStrings.currentLocationWeatherHint,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: fg.textSecondary,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSizes.spaceXS),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: fg.textTertiary,
-                  size: 22,
-                ),
-              ],
+                  const SizedBox(width: AppSizes.spaceXS),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: fg.textTertiary,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -640,132 +647,168 @@ class _FavoriteGlassCard extends StatelessWidget {
         : null;
     final subtitle = conditionLabel == null ? region : '$region · $conditionLabel';
     final isLargeText = MediaQuery.textScalerOf(context).scale(1.0) > 1.25;
-    final badgeSize = isLargeText ? 38.0 : 44.0;
-    final deleteSize = isLargeText ? 36.0 : 40.0;
+    final badgeSize = isLargeText ? 34.0 : 38.0;
+    final deleteVisualSize = isLargeText ? 30.0 : 32.0;
 
     return GlassCard(
+      key: ValueKey('favorite_location_card_${favorite.id}'),
       tint: fg.glassTint,
       borderColor: isEditMode ? fg.accentCoral.withValues(alpha: 0.40) : fg.glassBorder,
-      radius: AppSizes.radiusXL,
+      radius: AppSizes.radiusL,
       padding: EdgeInsets.zero,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              isLargeText ? 12 : 16,
-              14,
-              isLargeText ? 8 : 10,
-              14,
-            ),
-            child: Row(
-              children: [
-                if (hasWeather)
-                  Container(
-                    width: badgeSize,
-                    height: badgeSize,
-                    decoration: BoxDecoration(
-                      color: fg.tileFill,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: fg.tileBorder),
-                    ),
-                    child: Center(
-                      child: WeatherIcon(
-                        condition: favorite.condition!,
-                        size: isLargeText ? 24 : 28,
-                        styleOverride: WeatherIconStyle.flatVector,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 58),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                isLargeText ? 12 : 14,
+                7,
+                isLargeText ? 4 : 6,
+                7,
+              ),
+              child: Row(
+                children: [
+                  if (hasWeather)
+                    Container(
+                      width: badgeSize,
+                      height: badgeSize,
+                      decoration: BoxDecoration(
+                        color: fg.tileFill,
+                        borderRadius: BorderRadius.circular(AppSizes.radiusS),
+                        border: Border.all(color: fg.tileBorder),
                       ),
-                    ),
-                  )
-                else
-                  Container(
-                    width: badgeSize,
-                    height: badgeSize,
-                    decoration: BoxDecoration(
-                      color: fg.accentButter.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: fg.accentButter.withValues(alpha: 0.32),
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.star_rounded,
-                      color: fg.accentButter,
-                      size: isLargeText ? 19 : 21,
-                    ),
-                  ),
-                SizedBox(width: isLargeText ? 10 : 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        split.primary,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.titleMedium.copyWith(
-                          color: fg.textPrimary,
-                          fontWeight: FontWeight.w700,
+                      child: Center(
+                        child: WeatherIcon(
+                          condition: favorite.condition!,
+                          size: isLargeText ? 21 : 24,
+                          styleOverride: WeatherIconStyle.flatVector,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: fg.textSecondary,
+                    )
+                  else
+                    Container(
+                      width: badgeSize,
+                      height: badgeSize,
+                      decoration: BoxDecoration(
+                        color: fg.accentButter.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(AppSizes.radiusS),
+                        border: Border.all(
+                          color: fg.accentButter.withValues(alpha: 0.32),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                if (hasWeather) ...[
-                  SizedBox(width: isLargeText ? 6 : AppSizes.spaceS),
-                  Text(
-                    '${favorite.temperature!.round()}°',
-                    style:
-                        (isLargeText
-                                ? AppTextStyles.titleLarge
-                                : AppTextStyles.headlineMedium)
-                            .copyWith(
+                      child: Icon(
+                        Icons.star_rounded,
+                        color: fg.accentButter,
+                        size: isLargeText ? 16 : 18,
+                      ),
+                    ),
+                  SizedBox(width: isLargeText ? 8 : 11),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            split.primary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.titleSmall.copyWith(
                               color: fg.textPrimary,
                               fontWeight: FontWeight.w700,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              height: 1.3,
                             ),
-                  ),
-                ],
-                SizedBox(width: isLargeText ? 4 : AppSizes.spaceXS),
-                Tooltip(
-                  message: AppStrings.deleteFavorite,
-                  child: Material(
-                    color: isEditMode
-                        ? fg.accentCoral.withValues(alpha: 0.16)
-                        : fg.tileFill,
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: isEditMode
-                            ? fg.accentCoral.withValues(alpha: 0.45)
-                            : fg.tileBorder,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: fg.textSecondary,
+                              fontWeight: FontWeight.w400,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onRemove,
-                      child: SizedBox(
-                        width: deleteSize,
-                        height: deleteSize,
-                        child: Icon(
-                          isEditMode ? Icons.delete_outline_rounded : Icons.close_rounded,
-                          size: 18,
-                          color: isEditMode ? fg.accentCoral : fg.textSecondary,
+                  ),
+                  if (hasWeather) ...[
+                    SizedBox(width: isLargeText ? 6 : AppSizes.spaceS),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isLargeText ? 76 : 64,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '${favorite.temperature!.round()}°',
+                          maxLines: 1,
+                          softWrap: false,
+                          style:
+                              (isLargeText
+                                      ? AppTextStyles.titleMedium
+                                      : AppTextStyles.titleLarge)
+                                  .copyWith(
+                                    color: fg.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.15,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  SizedBox(width: isLargeText ? 0 : 2),
+                  Tooltip(
+                    message: AppStrings.deleteFavorite,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: ValueKey('favorite_delete_button_${favorite.id}'),
+                        onTap: onRemove,
+                        customBorder: const CircleBorder(),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Center(
+                            child: Container(
+                              width: deleteVisualSize,
+                              height: deleteVisualSize,
+                              decoration: BoxDecoration(
+                                color: isEditMode
+                                    ? fg.accentCoral.withValues(alpha: 0.16)
+                                    : fg.tileFill,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isEditMode
+                                      ? fg.accentCoral.withValues(alpha: 0.45)
+                                      : fg.tileBorder,
+                                ),
+                              ),
+                              child: Icon(
+                                isEditMode
+                                    ? Icons.delete_outline_rounded
+                                    : Icons.close_rounded,
+                                size: isLargeText ? 15 : 16,
+                                color: isEditMode ? fg.accentCoral : fg.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

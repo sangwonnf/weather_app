@@ -416,10 +416,45 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        final repo = _InMemoryFavoritesRepository(initialItems: _seededFavorites);
+        final repo = _InMemoryFavoritesRepository(
+          initialItems: [
+            FavoriteLocation(
+              id: 10,
+              name: '서울특별시 영등포구 당산제1동',
+              country: '대한민국',
+              latitude: 37.526,
+              longitude: 126.901,
+              createdAt: DateTime(2026, 8, 13),
+              temperature: -12,
+              condition: 'snow',
+              description: '눈',
+            ),
+            FavoriteLocation(
+              id: 11,
+              name: '강원특별자치도 춘천시 남산면',
+              country: '대한민국',
+              latitude: 37.807,
+              longitude: 127.643,
+              createdAt: DateTime(2026, 8, 12),
+              temperature: 14,
+              condition: 'rain',
+              description: '비',
+            ),
+            FavoriteLocation(
+              id: 12,
+              name: '제주특별자치도 제주시 애월읍',
+              country: '대한민국',
+              latitude: 33.462,
+              longitude: 126.329,
+              createdAt: DateTime(2026, 8, 11),
+            ),
+          ],
+        );
         final scenarios = <({Size size, double scale})>[
+          (size: const Size(360, 800), scale: 1.0),
           (size: const Size(360, 800), scale: 1.3),
           (size: const Size(360, 800), scale: 1.5),
+          (size: const Size(800, 360), scale: 1.3),
           (size: const Size(800, 360), scale: 1.5),
           (size: const Size(1024, 768), scale: 1.0),
         ];
@@ -430,6 +465,7 @@ void main() {
 
           await tester.pumpWidget(
             _wrapApp(
+              scopeKey: ValueKey('favorites_scope_${scenario.size}_${scenario.scale}'),
               overrides: [
                 favoritesRepositoryProvider.overrideWith((ref) async => repo),
               ],
@@ -449,10 +485,157 @@ void main() {
           expect(
             tester.takeException(),
             isNull,
-            reason: '${scenario.size} @ ${scenario.scale}x',
+            reason: 'normal mode ${scenario.size} @ ${scenario.scale}x',
           );
           expect(find.byType(BackdropFilter), findsNothing);
+
+          // Verify long address + negative two-digit temperature layout geometry.
+          final firstCardFinder = find.byKey(
+            const ValueKey('favorite_location_card_10'),
+          );
+          expect(firstCardFinder, findsOneWidget);
+          final cardRect = tester.getRect(firstCardFinder);
+          expect(cardRect.left, greaterThanOrEqualTo(0));
+          expect(cardRect.right, lessThanOrEqualTo(scenario.size.width + 0.1));
+
+          final titleRect = tester.getRect(find.text('영등포구 당산제1동'));
+          final subtitleRect = tester.getRect(find.text('서울특별시 · 눈'));
+          final tempRect = tester.getRect(find.text('-12°'));
+          final deleteFinder = find.byKey(
+            const ValueKey('favorite_delete_button_10'),
+          );
+          final deleteRect = tester.getRect(deleteFinder);
+
+          expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom - 0.1));
+          expect(tempRect.left, greaterThanOrEqualTo(titleRect.right - 0.1));
+          expect(tempRect.right, lessThanOrEqualTo(deleteRect.left + 0.1));
+          expect(deleteRect.width, greaterThanOrEqualTo(44.0));
+          expect(deleteRect.height, greaterThanOrEqualTo(44.0));
+
+          // Switch to edit mode and ensure zero overflow / stable button hit target.
+          await tester.tap(
+            find.byKey(const ValueKey('favorites_edit_toggle_button')),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'edit mode ${scenario.size} @ ${scenario.scale}x',
+          );
+          expect(
+            find.byKey(const ValueKey('favorites_clear_all_button')),
+            findsOneWidget,
+          );
+          final editDeleteRect = tester.getRect(deleteFinder);
+          expect(editDeleteRect.width, greaterThanOrEqualTo(44.0));
+          expect(editDeleteRect.height, greaterThanOrEqualTo(44.0));
         }
+      },
+    );
+
+    testWidgets(
+      'renders slim ~60dp favorite cards with proportional WeatherIcon, no-weather height parity, 44dp delete target, and zero height jump in edit mode',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final repo = _InMemoryFavoritesRepository(
+          initialItems: [
+            FavoriteLocation(
+              id: 1,
+              name: '서울특별시 종로구 수송동',
+              country: '대한민국',
+              latitude: 37.573,
+              longitude: 126.979,
+              createdAt: DateTime(2026, 8, 13),
+              temperature: 23,
+              condition: 'sunny',
+              description: '맑음',
+            ),
+            FavoriteLocation(
+              id: 2,
+              name: '제주특별자치도 제주시 애월읍',
+              country: '대한민국',
+              latitude: 33.462,
+              longitude: 126.329,
+              createdAt: DateTime(2026, 8, 12),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _wrapApp(
+            overrides: [
+              favoritesRepositoryProvider.overrideWith((ref) async => repo),
+            ],
+            child: const FavoritesListPage(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final weatherCardFinder = find.byKey(
+          const ValueKey('favorite_location_card_1'),
+        );
+        final noWeatherCardFinder = find.byKey(
+          const ValueKey('favorite_location_card_2'),
+        );
+        final currentLocationFinder = find.byKey(
+          const ValueKey('favorites_current_location_tile'),
+        );
+
+        final weatherCardRect = tester.getRect(weatherCardFinder);
+        final noWeatherCardRect = tester.getRect(noWeatherCardFinder);
+        final currentLocationRect = tester.getRect(currentLocationFinder);
+
+        // Slimmed ~20% down from 76dp baseline to 60dp while preserving >=58dp inner minHeight.
+        expect(weatherCardRect.height, inInclusiveRange(58.0, 64.0));
+        expect(noWeatherCardRect.height, inInclusiveRange(58.0, 64.0));
+        expect(noWeatherCardRect.height, closeTo(weatherCardRect.height, 0.5));
+        expect(currentLocationRect.height, inInclusiveRange(62.0, 70.0));
+
+        // Consistent 8dp list separator between saved cards.
+        expect(noWeatherCardRect.top - weatherCardRect.bottom, closeTo(8.0, 0.5));
+
+        // Scaled WeatherIcon (24dp at 1.0x) and preserved 44x44 delete touch targets.
+        final weatherIcon = tester.widget<WeatherIcon>(
+          find.descendant(
+            of: weatherCardFinder,
+            matching: find.byType(WeatherIcon),
+          ),
+        );
+        expect(weatherIcon.size, 24.0);
+
+        for (final id in const [1, 2]) {
+          final deleteSize = tester.getSize(
+            find.byKey(ValueKey('favorite_delete_button_$id')),
+          );
+          expect(deleteSize.width, greaterThanOrEqualTo(44.0));
+          expect(deleteSize.height, greaterThanOrEqualTo(44.0));
+        }
+
+        // Toggle edit mode: icon swaps cleanly with zero card height change.
+        expect(find.byIcon(Icons.close_rounded), findsNWidgets(2));
+        await tester.tap(
+          find.byKey(const ValueKey('favorites_edit_toggle_button')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.byIcon(Icons.delete_outline_rounded), findsNWidgets(2));
+        expect(
+          tester.getRect(weatherCardFinder).height,
+          closeTo(weatherCardRect.height, 0.1),
+        );
+        expect(
+          tester.getRect(noWeatherCardFinder).height,
+          closeTo(noWeatherCardRect.height, 0.1),
+        );
+        expect(tester.takeException(), isNull);
       },
     );
   });
