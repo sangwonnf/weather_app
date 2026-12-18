@@ -404,19 +404,7 @@ class _FavoritesPageRiverpodState extends ConsumerState<FavoritesPageRiverpod> {
             horizontal: AppSizes.paddingM,
             vertical: 15,
           ),
-          suffixIcon: _isSearching
-              ? Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      color: fg.accentButter,
-                      strokeWidth: 2,
-                    ),
-                  ),
-                )
-              : hasQuery
+          suffixIcon: hasQuery
               ? IconButton(
                   onPressed: _clearSearch,
                   tooltip: AppStrings.clearSearch,

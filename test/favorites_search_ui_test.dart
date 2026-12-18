@@ -904,6 +904,114 @@ void main() {
       expect(find.text('해운대구 우동', findRichText: true), findsOneWidget);
       expect(find.text('종로구 수송동', findRichText: true), findsNothing);
     });
+
+    testWidgets(
+      'keeps only the clear button inside the search field without a progress indicator while typing and loading',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+          final completer = Completer<List<LocationSearchResult>>();
+          final port = _CallbackSearchPort((_) => completer.future);
+          final repo = _InMemoryFavoritesRepository();
+
+          await tester.pumpWidget(
+            _wrapApp(
+              scopeKey: ValueKey('search_loading_scope_${mode.name}'),
+              themeMode: mode,
+              overrides: [
+                favoritesRepositoryProvider.overrideWith((ref) async => repo),
+                locationSearchPortProvider.overrideWithValue(port),
+                favoritesAmbientSceneProvider.overrideWithValue(
+                  mode == ThemeMode.dark
+                      ? AtmosphericSceneState.fallbackNight
+                      : const AtmosphericSceneState(
+                          scene: WeatherScene.clear,
+                          band: TimeOfDayBand.day,
+                        ),
+                ),
+              ],
+              child: FavoritesPageRiverpod(
+                key: ValueKey('search_loading_${mode.name}'),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          final searchCard = find.byKey(
+            const ValueKey('search_input_glass_card'),
+          );
+          final searchField = find.descendant(
+            of: searchCard,
+            matching: find.byType(TextField),
+          );
+          final fieldSpinner = find.descendant(
+            of: searchCard,
+            matching: find.byType(CircularProgressIndicator),
+          );
+          final fieldClearButton = find.descendant(
+            of: searchCard,
+            matching: find.byTooltip(AppStrings.clearSearch),
+          );
+          final fieldClearIcon = find.descendant(
+            of: searchCard,
+            matching: find.byIcon(Icons.cancel_rounded),
+          );
+
+          // Empty query: neither spinner nor clear button in search field.
+          expect(searchField, findsOneWidget);
+          expect(fieldSpinner, findsNothing);
+          expect(fieldClearButton, findsNothing);
+
+          // While query is entered (before debounce completes): X button only, no spinner.
+          await tester.enterText(searchField, '서울');
+          await tester.pump();
+          expect(fieldSpinner, findsNothing);
+          expect(fieldClearButton, findsOneWidget);
+          expect(fieldClearIcon, findsOneWidget);
+
+          // Advance past 400ms debounce so search enters loading state.
+          await tester.pump(const Duration(milliseconds: 450));
+          await tester.pump();
+
+          // Body loading card shows its own progress indicator, while the text field shows only X.
+          expect(find.text(AppStrings.loading), findsOneWidget);
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          expect(fieldSpinner, findsNothing);
+          expect(fieldClearButton, findsOneWidget);
+          expect(fieldClearIcon, findsOneWidget);
+
+          final clearButtonSize = tester.getSize(fieldClearButton);
+          expect(clearButtonSize.width, greaterThanOrEqualTo(48));
+          expect(clearButtonSize.height, greaterThanOrEqualTo(48));
+
+          // Tapping X during loading cancels active search and restores initial state.
+          await tester.tap(fieldClearButton);
+          await tester.pump();
+
+          expect(
+            tester.widget<TextField>(searchField).controller?.text,
+            isEmpty,
+          );
+          expect(fieldSpinner, findsNothing);
+          expect(fieldClearButton, findsNothing);
+          expect(find.text(AppStrings.loading), findsNothing);
+          expect(
+            find.byKey(const ValueKey('search_current_location_tile')),
+            findsOneWidget,
+          );
+
+          // Completing the cancelled request afterwards must not show stale results.
+          completer.complete(_sampleSearchResults);
+          await tester.pump();
+          expect(find.byKey(const ValueKey('search_results_glass_card')), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 }
 
