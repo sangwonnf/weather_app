@@ -318,6 +318,16 @@ class KmaWarningService {
     '서북권': ['종로', '중구', '용산', '서대문', '마포', '은평'],
   };
 
+  /// KMA 특보 구역명 that [SidoNameMapper] cannot resolve to the right 시·도
+  /// (prefix lookup turns '전남광주통합시' into '전남').
+  static const Map<String, String> _kmaRegionSido = {
+    '전남광주통합시': '전남광주',
+    '서해5도': '인천',
+  };
+
+  static String? _regionSido(String name) =>
+      _kmaRegionSido[name] ?? SidoNameMapper.fromAddress(name);
+
   static bool _matchesAddress(String areasRaw, String address) {
     final trimmedAreas = areasRaw.trim();
     if (trimmedAreas.isEmpty) return false;
@@ -342,7 +352,7 @@ class KmaWarningService {
         final subAreaText = segment.substring(openParen + 1, closeParen).trim();
         if (_isMarineSegment(regionName)) continue;
 
-        final regionSido = SidoNameMapper.fromAddress(regionName) ?? regionName;
+        final regionSido = _regionSido(regionName) ?? regionName;
         final regionMatchesSido =
             sido != null &&
             (isAddressSido(regionSido) ||
@@ -379,7 +389,7 @@ class KmaWarningService {
         continue;
       }
 
-      final segmentSido = SidoNameMapper.fromAddress(segment);
+      final segmentSido = _regionSido(segment);
       if (sido != null &&
           (isAddressSido(segmentSido) ||
               segment == sido ||
@@ -465,7 +475,7 @@ class KmaWarningService {
     for (final raw in address.split(RegExp(r'\s+'))) {
       final token = raw.trim();
       if (token.isEmpty) continue;
-      if (sido != null && (token == sido || SidoNameMapper.fromAddress(token) == sido)) {
+      if (sido != null && (token == sido || SidoNameMapper.mapLevel1(token) == sido)) {
         continue;
       }
       final stripped = _stripAdminSuffix(token);

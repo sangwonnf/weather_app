@@ -289,6 +289,40 @@ void main() {
       expect(await titlesFor(merged, '전남광주통합특별시 목포시 용당1동'), isEmpty);
     });
 
+    // Area strings copied from real getWthrWrnMsg t6 snapshots (2026-12-17~23).
+    test('real KMA area names match real addresses', () async {
+      const jg = 'o 강풍주의보 : 전남광주통합시(흑산도.홍도)';
+      expect(await titlesFor(jg, '전남광주통합특별시 신안군 흑산면'), ['강풍주의보']);
+      expect(await titlesFor(jg, '전남광주통합특별시 북구 용봉동'), isEmpty);
+      expect(await titlesFor(jg, '전남광주통합특별시 목포시 용당1동'), isEmpty);
+      const jgAll = 'o 한파주의보 : 전남광주통합시';
+      expect(await titlesFor(jgAll, '전남광주통합특별시 북구 용봉동'), ['한파주의보']);
+      expect(await titlesFor(jgAll, '전남광주통합특별시 여수시 돌산읍'), ['한파주의보']);
+      expect(await titlesFor(jgAll, '경기도 광주시 오포읍'), isEmpty);
+      const jgSub = 'o 폭염주의보 : 전남광주통합시(광주, 나주)';
+      expect(await titlesFor(jgSub, '전남광주통합특별시 서구 치평동'), isEmpty);
+      expect(await titlesFor(jgSub, '전남광주통합특별시 나주시 빛가람동'), ['폭염주의보']);
+      expect(await titlesFor(jgSub, '경기도 광주시 오포읍'), isEmpty);
+
+      const jeju = 'o 강풍주의보 : 제주도(제주시동부)';
+      expect(await titlesFor(jeju, '제주특별자치도 제주시 조천읍'), ['강풍주의보']);
+      expect(await titlesFor(jeju, '제주특별자치도 서귀포시 중문동'), isEmpty);
+
+      const west = 'o 강풍주의보 : 서해5도(백령도.대청도)';
+      expect(await titlesFor(west, '인천광역시 옹진군 백령면'), ['강풍주의보']);
+      expect(await titlesFor(west, '인천광역시 연수구 송도동'), isEmpty);
+
+      const ul = 'o 강풍주의보 : 울릉도.독도, 전북자치도(군산어청도)';
+      expect(await titlesFor(ul, '경상북도 울릉군 울릉읍'), ['강풍주의보']);
+      expect(await titlesFor(ul, '전북특별자치도 군산시 옥도면'), ['강풍주의보']);
+      expect(await titlesFor(ul, '전북특별자치도 전주시 완산구'), isEmpty);
+
+      const gw = 'o 강풍주의보 : 강원도(강릉평지, 평창산지)';
+      expect(await titlesFor(gw, '강원특별자치도 강릉시 교동'), ['강풍주의보']);
+      expect(await titlesFor(gw, '강원특별자치도 평창군 대관령면'), ['강풍주의보']);
+      expect(await titlesFor(gw, '강원특별자치도 원주시 단계동'), isEmpty);
+    });
+
     test('bare 시·도 segment does not match a same-named 시·군', () async {
       expect(await titlesFor('o 폭염경보 : 광주', '경기도 광주시 경안동'), isEmpty);
       expect(
