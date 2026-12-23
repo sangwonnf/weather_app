@@ -13,7 +13,7 @@ typedef RadarImageFetcher = Future<http.Response> Function(Uri uri);
 class KoreaRadarService implements WeatherRadarPort {
   static const _defaultApiKey = String.fromEnvironment('KMA_RADAR_API_KEY');
   static const _endpoint = 'https://apihub.kma.go.kr/api/typ03/cgi/rdr/nph-qpf_ana_img';
-  static const _generationDelay = Duration(minutes: 5);
+  static const _generationDelay = Duration(minutes: 15);
   static const _cacheTtl = Duration(minutes: 10);
   static const _forecastMinutes = [0, 10, 20, 30, 40, 50, 60];
   static const int _maxCachedBaseTimes = 2;
@@ -144,8 +144,9 @@ class KoreaRadarService implements WeatherRadarPort {
     }
   }
 
-  /// Applies a `-5m` generation delay in KST (UTC+9) before flooring to the
-  /// latest 10m interval so newly published radar frames do not fail with HTTP 404.
+  /// Applies a `-15m` generation delay in KST (UTC+9) before flooring to the
+  /// latest 10m interval. API Hub publishes a `tm` ~10-11m late and until then
+  /// silently serves the previous analysis, which mislabels every frame by 10m.
   static DateTime computeBaseTime(DateTime now) {
     final kstNow = now.toUtc().add(const Duration(hours: 9));
     final adjusted = kstNow.subtract(_generationDelay);
