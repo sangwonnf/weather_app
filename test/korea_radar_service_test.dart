@@ -7,7 +7,7 @@ import 'package:weather_app/features/weather/data/services/korea_radar_service.d
 import 'package:weather_app/shared/errors/failures.dart';
 
 void main() {
-  test('applies -5m delay offset and loads 7 forecast frames (ef=0..60)', () async {
+  test('applies -15m delay offset and loads 7 forecast frames (ef=0..60)', () async {
     final requests = <Uri>[];
     final service = KoreaRadarService(
       apiKey: 'test-key',
@@ -17,15 +17,16 @@ void main() {
       },
     );
 
-    // 12:02 minus 5m = 11:57 -> floored to 10m = 11:50 (avoids newly published 12:00 404)
+    // 12:12 minus 15m = 11:57 -> floored to 10m = 11:50 (12:00 not yet published)
     final result = await service.getForecastFrames(
-      now: DateTime(2026, 9, 1, 12, 2),
+      now: DateTime.utc(2026, 9, 1, 3, 12), // 12:12 KST
     );
     final frames = result.fold((_) => const [], (value) => value);
 
     expect(frames, hasLength(7));
-    expect(frames.first.time, DateTime(2026, 9, 1, 11, 50));
-    expect(frames.last.time, DateTime(2026, 9, 1, 12, 50));
+    expect(frames.first.time.toUtc(), DateTime.utc(2026, 9, 1, 2, 50));
+    expect(frames.last.time.toUtc(), DateTime.utc(2026, 9, 1, 3, 50));
+    expect(frames.first.time.isUtc, isFalse);
     expect(requests.map((uri) => uri.queryParameters['tm']).toSet(), {'202609011150'});
     expect(requests.map((uri) => uri.queryParameters['ef']), [
       '0',
@@ -45,7 +46,13 @@ void main() {
     'reuses global tm-keyed shared cache within 10m TTL and refreshes after 10m',
     () async {
       var networkRequests = 0;
-      var currentNow = DateTime(2026, 9, 1, 14, 7); // -5m -> 14:02 -> tm 14:00
+      var currentNow = DateTime.utc(
+        2026,
+        9,
+        1,
+        5,
+        17,
+      ); // 14:17 KST, -15m -> 14:02 -> tm 14:00
       final service = KoreaRadarService(
         apiKey: 'test-key',
         nowProvider: () => currentNow,
@@ -60,13 +67,25 @@ void main() {
       expect(networkRequests, 7);
 
       // 5 minutes later (still same tm=14:00 and <10m TTL) -> cache hit (0 new calls)
-      currentNow = DateTime(2026, 9, 1, 14, 12); // -5m -> 14:07 -> tm 14:00
+      currentNow = DateTime.utc(
+        2026,
+        9,
+        1,
+        5,
+        22,
+      ); // 14:22 KST, -15m -> 14:07 -> tm 14:00
       final second = await service.getForecastFrames();
       expect(second.isRight(), isTrue);
       expect(networkRequests, 7);
 
       // 11 minutes later -> new tm bucket (14:10) -> fetches fresh frames
-      currentNow = DateTime(2026, 9, 1, 14, 18); // -5m -> 14:13 -> tm 14:10
+      currentNow = DateTime.utc(
+        2026,
+        9,
+        1,
+        5,
+        28,
+      ); // 14:28 KST, -15m -> 14:13 -> tm 14:10
       final third = await service.getForecastFrames();
       expect(third.isRight(), isTrue);
       expect(networkRequests, 14);
@@ -86,13 +105,13 @@ void main() {
     );
 
     final result = await service.getForecastFrames(
-      now: DateTime(2026, 9, 1, 12, 18),
+      now: DateTime.utc(2026, 9, 1, 3, 28), // 12:28 KST
     );
     final frames = result.fold((_) => const [], (value) => value);
 
     expect(frames, hasLength(5));
-    expect(frames.first.time, DateTime(2026, 9, 1, 12, 10));
-    expect(frames.last.time, DateTime(2026, 9, 1, 12, 50));
+    expect(frames.first.time.toUtc(), DateTime.utc(2026, 9, 1, 3, 10));
+    expect(frames.last.time.toUtc(), DateTime.utc(2026, 9, 1, 3, 50));
   });
 
   test('returns a validation failure when the radar key is missing', () async {

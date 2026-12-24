@@ -313,7 +313,7 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
       children: [
         Image.memory(
           frame.imageBytes,
-          fit: widget.isThumbnail ? BoxFit.cover : BoxFit.contain,
+          fit: BoxFit.contain,
           gaplessPlayback: true,
           errorBuilder: (_, __, ___) => Center(
             child: Text(
@@ -370,7 +370,10 @@ class _WeatherRadarCardState extends ConsumerState<WeatherRadarCard>
             : Colors.black.withValues(alpha: 0.05),
         child: AspectRatio(
           aspectRatio: widget.isThumbnail ? 1 : 16 / 9,
-          child: image,
+          // Inset keeps the rounded clip off the image's top-left title.
+          child: widget.isThumbnail
+              ? Padding(padding: const EdgeInsets.all(AppSizes.spaceS), child: image)
+              : image,
         ),
       ),
     );

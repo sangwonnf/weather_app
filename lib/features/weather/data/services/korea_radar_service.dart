@@ -13,7 +13,7 @@ typedef RadarImageFetcher = Future<http.Response> Function(Uri uri);
 class KoreaRadarService implements WeatherRadarPort {
   static const _defaultApiKey = String.fromEnvironment('KMA_RADAR_API_KEY');
   static const _endpoint = 'https://apihub.kma.go.kr/api/typ03/cgi/rdr/nph-qpf_ana_img';
-  static const _generationDelay = Duration(minutes: 5);
+  static const _generationDelay = Duration(minutes: 15);
   static const _cacheTtl = Duration(minutes: 10);
   static const _forecastMinutes = [0, 10, 20, 30, 40, 50, 60];
   static const int _maxCachedBaseTimes = 2;
@@ -46,7 +46,7 @@ class KoreaRadarService implements WeatherRadarPort {
 
     final currentNow = now ?? _now();
     final baseTime = computeBaseTime(currentNow);
-    final tmKey = _formatTime(baseTime);
+    final tmKey = _formatTime(baseTime.add(_kstOffset));
 
     final cached = _tmCache[tmKey];
     if (cached != null && currentNow.difference(cached.fetchedAt) < _cacheTtl) {
@@ -136,7 +136,7 @@ class KoreaRadarService implements WeatherRadarPort {
       final response = await _fetch(uri).timeout(const Duration(seconds: 10));
       if (response.statusCode != 200 || !_isImage(response)) return null;
       return WeatherRadarFrame(
-        time: baseTime.add(Duration(minutes: forecastMinutes)),
+        time: baseTime.add(Duration(minutes: forecastMinutes)).toLocal(),
         imageBytes: response.bodyBytes,
       );
     } catch (_) {
@@ -144,18 +144,20 @@ class KoreaRadarService implements WeatherRadarPort {
     }
   }
 
-  /// Applies a `-5m` generation delay in KST (UTC+9) before flooring to the
-  /// latest 10m interval so newly published radar frames do not fail with HTTP 404.
+  static const _kstOffset = Duration(hours: 9);
+
+  /// Returns the UTC instant of the radar `tm` to request: now in KST minus a
+  /// `-15m` generation delay, floored to 10m. API Hub publishes a `tm` ~10-11m
+  /// late and until then silently serves the previous analysis.
   static DateTime computeBaseTime(DateTime now) {
-    final kstNow = now.toUtc().add(const Duration(hours: 9));
-    final adjusted = kstNow.subtract(_generationDelay);
-    return DateTime(
-      adjusted.year,
-      adjusted.month,
-      adjusted.day,
-      adjusted.hour,
-      adjusted.minute - adjusted.minute % 10,
-    );
+    final kst = now.toUtc().add(_kstOffset).subtract(_generationDelay);
+    return DateTime.utc(
+      kst.year,
+      kst.month,
+      kst.day,
+      kst.hour,
+      kst.minute - kst.minute % 10,
+    ).subtract(_kstOffset);
   }
 
   static String _formatTime(DateTime time) {
