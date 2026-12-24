@@ -300,7 +300,10 @@ void main() {
       expect(await titlesFor(jgAll, '전남광주통합특별시 여수시 돌산읍'), ['한파주의보']);
       expect(await titlesFor(jgAll, '경기도 광주시 오포읍'), isEmpty);
       const jgSub = 'o 폭염주의보 : 전남광주통합시(광주, 나주)';
-      expect(await titlesFor(jgSub, '전남광주통합특별시 서구 치평동'), isEmpty);
+      // (광주) = former 광주광역시 → every 자치구.
+      expect(await titlesFor(jgSub, '전남광주통합특별시 서구 치평동'), ['폭염주의보']);
+      expect(await titlesFor(jgSub, '전남광주통합특별시 광산구 송정2동'), ['폭염주의보']);
+      expect(await titlesFor(jgSub, '전남광주통합특별시 목포시 용당1동'), isEmpty);
       expect(await titlesFor(jgSub, '전남광주통합특별시 나주시 빛가람동'), ['폭염주의보']);
       expect(await titlesFor(jgSub, '경기도 광주시 오포읍'), isEmpty);
 
@@ -311,6 +314,16 @@ void main() {
       const west = 'o 강풍주의보 : 서해5도(백령도.대청도)';
       expect(await titlesFor(west, '인천광역시 옹진군 백령면'), ['강풍주의보']);
       expect(await titlesFor(west, '인천광역시 연수구 송도동'), isEmpty);
+      expect(await titlesFor(west, '인천광역시 옹진군 연평면'), isEmpty);
+      const westBare = 'o 강풍주의보 : 서해5도';
+      expect(await titlesFor(westBare, '인천광역시 옹진군 연평면'), ['강풍주의보']);
+      expect(await titlesFor(westBare, '인천광역시 옹진군 대청면'), ['강풍주의보']);
+      expect(await titlesFor(westBare, '인천광역시 연수구 송도동'), isEmpty);
+      expect(await titlesFor(westBare, '인천광역시 옹진군 영흥면'), isEmpty);
+      const westMixed = 'o 강풍주의보 : 인천(강화), 서해5도';
+      expect(await titlesFor(westMixed, '인천광역시 연수구 송도동'), isEmpty);
+      expect(await titlesFor(westMixed, '인천광역시 강화군 강화읍'), ['강풍주의보']);
+      expect(await titlesFor(westMixed, '인천광역시 옹진군 백령면'), ['강풍주의보']);
 
       const ul = 'o 강풍주의보 : 울릉도.독도, 전북자치도(군산어청도)';
       expect(await titlesFor(ul, '경상북도 울릉군 울릉읍'), ['강풍주의보']);

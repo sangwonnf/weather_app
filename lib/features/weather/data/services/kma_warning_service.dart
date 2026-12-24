@@ -320,10 +320,14 @@ class KmaWarningService {
 
   /// KMA 특보 구역명 that [SidoNameMapper] cannot resolve to the right 시·도
   /// (prefix lookup turns '전남광주통합시' into '전남').
-  static const Map<String, String> _kmaRegionSido = {
-    '전남광주통합시': '전남광주',
-    '서해5도': '인천',
-  };
+  static const Map<String, String> _kmaRegionSido = {'전남광주통합시': '전남광주'};
+
+  /// '서해5도' covers only 옹진군's 백령·대청(소청)·연평 islands, never the rest of 인천.
+  static const String _westSeaRegion = '서해5도';
+  static const List<String> _westSeaIslands = ['백령', '대청', '연평'];
+
+  static bool _isWestSeaIslandAddress(String? sido, String address) =>
+      sido == '인천' && address.contains('옹진') && _westSeaIslands.any(address.contains);
 
   static String? _regionSido(String name) =>
       _kmaRegionSido[name] ?? SidoNameMapper.fromAddress(name);
@@ -353,11 +357,12 @@ class KmaWarningService {
         if (_isMarineSegment(regionName)) continue;
 
         final regionSido = _regionSido(regionName) ?? regionName;
-        final regionMatchesSido =
-            sido != null &&
-            (isAddressSido(regionSido) ||
-                (legacySido == null &&
-                    (regionName.contains(sido) || sido.contains(regionName))));
+        final regionMatchesSido = regionName == _westSeaRegion
+            ? _isWestSeaIslandAddress(sido, address)
+            : sido != null &&
+                  (isAddressSido(regionSido) ||
+                      (legacySido == null &&
+                          (regionName.contains(sido) || sido.contains(regionName))));
         if (!regionMatchesSido) continue;
 
         if (subAreaText.isEmpty || subAreaText.contains('전역')) {
@@ -373,6 +378,10 @@ class KmaWarningService {
             .where((e) => e.isNotEmpty);
         for (final sub in subAreas) {
           if (_isMarineSegment(sub)) continue;
+          // '전남광주통합시(광주)' names the former 광주광역시, i.e. every 자치구.
+          if (legacySido != null && _stripAdminSuffix(sub) == legacySido) {
+            return true;
+          }
           final seoulDistricts = _seoulZones[sub];
           if (seoulDistricts != null) {
             if (tokens.any(
@@ -389,6 +398,10 @@ class KmaWarningService {
         continue;
       }
 
+      if (segment == _westSeaRegion) {
+        if (_isWestSeaIslandAddress(sido, address)) return true;
+        continue;
+      }
       final segmentSido = _regionSido(segment);
       if (sido != null &&
           (isAddressSido(segmentSido) ||
